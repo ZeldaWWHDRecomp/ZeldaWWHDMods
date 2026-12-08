@@ -18,8 +18,9 @@ There are two ways to bring original art:
    output. See [the minimap's generator](../../gc-minimap/generate_art.py).
 2. **Licensed assets.** Painted pictures and 3D models that can't come from a generator are
    committed in the mod's `assets/` folder:
-   - flat files, lowercase names (`a-z`, `0-9`, `_`, `-`), only `.png` and `.glb` (binary glTF 2.0);
-   - at most 4 MiB per file and 16 MiB per mod;
+   - flat files, lowercase names (`a-z`, `0-9`, `_`, `-`), only `.png`, `.glb` (binary glTF 2.0) and
+     `.rmc` music ([Creating a mod: Music](../creating-a-mod.md#music));
+   - at most 8 MiB per file and 16 MiB per mod (96 MiB for a mod with stages of its own);
    - `assets/ASSETS.md` lists every file with its **author** and its **licence type** (for example
      the package's licence, or CC BY 4.0). The author must hold the rights;
    - the maintainer opens every file before it is merged, and the packages refuse game archive

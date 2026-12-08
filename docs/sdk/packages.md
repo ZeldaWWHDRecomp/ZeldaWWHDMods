@@ -22,8 +22,8 @@ my-mod/
 
 - The packager compiles **only** `src/mod.c` (or a root-level `mod.c`). Include other `.c` files or
   implementation headers from it, as [dragon](../../dragon/src/mod.c) does. Keep sources flat in `src/`.
-- `assets/` is flat: lowercase names (`a-z`, `0-9`, `_`, `-`), `.png` and `.glb` only, at most 4 MiB
-  per file and 16 MiB per mod, each listed in `assets/ASSETS.md`. See [Art, layouts and licences](art.md).
+- `assets/` is flat: lowercase names (`a-z`, `0-9`, `_`, `-`), `.png`, `.glb` and `.rmc` only, at most
+  8 MiB per file and 16 MiB per mod (96 MiB with stages of its own), each listed in `assets/ASSETS.md`. See [Art, layouts and licences](art.md).
 - Never commit compiled files (`.o`, `.elf`, libraries), archives, generated images, game files,
   saves or keys. The catalogue build compiles the ELF and packages the ZIP.
 

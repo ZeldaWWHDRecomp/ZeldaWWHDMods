@@ -1,3 +1,4 @@
+import json
 import sys
 from pathlib import Path
 from guard import check, load_release_guard
@@ -82,7 +83,8 @@ assert not check('notebook/assets/icon.png',b'\x89PNG\r\n\x1a\nauthored',release
 assert not check('notebook/assets/model.glb',b'glTF\x02\x00\x00\x00authored',release,source=True)
 assert check('notebook/assets/model.glb',b'\x89PNG\r\n\x1a\nwrong type',release,source=True)
 assert check('notebook/assets/icon.png',b'Yaz'+b'0'+b'renamed game archive',release,source=True)
-assert check('notebook/assets/icon.png',b'\x89PNG\r\n\x1a\n'+b'x'*(4*1024*1024),release,source=True)
+assert not check('notebook/assets/icon.png',b'\x89PNG\r\n\x1a\n'+b'x'*(4*1024*1024),release,source=True)  # 8 MiB per file
+assert check('notebook/assets/icon.png',b'\x89PNG\r\n\x1a\n'+b'x'*(8*1024*1024),release,source=True)
 assert check('notebook/icon.png',b'\x89PNG\r\n\x1a\nauthored',release,source=True)
 with tempfile.TemporaryDirectory(prefix='licensed-assets-') as temporary:
     root=Path(temporary)
@@ -100,3 +102,76 @@ with tempfile.TemporaryDirectory(prefix='licensed-assets-') as temporary:
     (mod/'assets'/'ASSETS.md').write_text('icon.png and model.glb: by the author. Licence: as LICENSE.\n')
     assert not problems(),problems()
 print('Licensed asset checks passed: location, type, size, game magic and provenance listing')
+
+# Music assets: flat .rmc (rime codec) in assets/, decoding fully, stated original and listed; .bin and other embedded data refused.
+import struct
+from guard import MAX_STAGE_MOD_ASSETS
+import rmc
+STEP=[i*99 for i in range(41)]+[4096]          # authored synthetic tables: every symbol possible
+COEF=[i*256 for i in range(16)]+[4096]
+def rans(symbols):
+    """byte-wise rANS (the encoder side of rmc.h's decoder) for (start, freq) pairs of a 4096 total"""
+    x,out=1<<23,bytearray()
+    for start,freq in reversed(symbols):
+        while x>=freq<<19: out.append(x&255);x>>=8
+        x=(x//freq<<12)+x%freq+start
+    return x.to_bytes(4,'big')+bytes(reversed(out))
+def silent_frame():
+    flat=[(0,2048)]*4                                  # long window, no slopes, left/right
+    step=[(STEP[20],STEP[21]-STEP[20])]*25             # every band's step unchanged
+    zero=[(0,256)]*968                                  # every coefficient zero
+    return flat+(step+zero)*2
+def silent_rmc(names=('theme',),frames=2,loop=0,extra=b''):
+    tracks=[]
+    for _ in names:
+        assert 2<=frames<=9                                # frames 0..frames-2 form one chunk, the last frame its own
+        first=rans(sum((silent_frame() for _ in range(frames-1)),[]))
+        tracks.append((first,rans(silent_frame())))
+    head=b'RMC1'+struct.pack('<HHII',1,len(names),32000,sum(len(a)+len(b) for a,b in tracks)+len(extra))
+    head+=struct.pack('<84H',*(STEP+STEP))+struct.pack('<765H',*(COEF*45))+b'\0\0'
+    at=0
+    for name,(a,b) in zip(names,tracks):
+        head+=name.encode().ljust(28,b'\0')+struct.pack('<5I',at,len(a)+len(b),frames,len(a),loop);at+=len(a)+len(b)
+    return head+b''.join(a+b for a,b in tracks)+extra
+good=silent_rmc(('theme','hold'),frames=5,loop=1)
+assert rmc.check(good)==[],rmc.check(good)
+assert rmc.check(silent_rmc(extra=b'xx'))                                    # trailing data
+assert rmc.check(good[:-1])                                                  # truncated
+assert rmc.check(b'RMC1'+good[4:6]+b'\0\0'+good[8:])                        # no tracks
+assert licensed_asset('island/assets/isle_day.rmc') and not licensed_asset('island/assets/isle_day.ogg')
+assert not check('island/assets/isle_day.rmc',good,release,source=True)
+assert check('island/assets/isle_day.rmc',b'RIFF....WAVE',release,source=True)            # not .rmc
+assert check('island/assets/isle_day.rmc',good+b'x',release,source=True)                  # trailing byte
+assert check('island/assets/isle_day.rmc',good+b'x'*(8*1024*1024),release,source=True)   # over 8 MiB
+assert check('island/sky_music.bin',b'synthetic',release,source=True)                     # .bin refused
+assert check('island/src/music.c',b'__asm__(".incbin \\"sky_music.bin\\"\\n");',release,source=True)    # embedded blob
+assert check('island/src/music.c',b'__asm__(".incbin \\"../assets/sky.png\\"\\n");',release,source=True) # only .rmc
+assert check('island/src/music.c',b'#em'+b'bed "../../other/assets/sky.rmc"',release,source=True)
+assert not check('island/src/music.c',b'__asm__(".incbin \\"../assets/sky.rmc\\"\\n");',release,source=True)
+with tempfile.TemporaryDirectory(prefix='music-assets-') as temporary:
+    root=Path(temporary)
+    subprocess.check_output(['git','-C',str(root),'init','-q'])
+    def mod(name,stages,files):
+        folder=root/name;(folder/'assets').mkdir(parents=True);(folder/'src').mkdir()
+        manifest={'id':name,'kind':'guest'}
+        if stages: manifest['stages']=[{'id':'isle'}]
+        (folder/'manifest.json').write_text(json.dumps(manifest));(folder/'README.md').write_text('a');(folder/'LICENSE').write_text('a')
+        for file,size in files: (folder/'assets'/file).write_bytes(b'\x89PNG\r\n\x1a\n'+b'x'*size)
+        return folder
+    big=7*1024*1024
+    small=mod('small',False,[('a.png',big),('b.png',big),('c.png',big)])          # 21 MiB, no stages: over 16
+    island=mod('island',True,[('a.png',big),('b.png',big),('c.png',big)])         # 21 MiB with stages: within 96
+    (island/'assets'/'theme.rmc').write_bytes(good)
+    (island/'src'/'mod.c').write_text('__asm__(".incbin \\"../assets/theme.rmc\\"\\n.incbin \\"../assets/gone.rmc\\"\\n");\n')
+    listing='| a.png, b.png, c.png | by the author | Licence: CC BY 4.0 |\n'
+    (small/'assets'/'ASSETS.md').write_text(listing);(island/'assets'/'ASSETS.md').write_text(listing+'| theme.rmc | music by the author | CC BY 4.0 |\n')
+    found=[p for p in scan(root,Path(sys.argv[1])) if 'assets' in p]
+    assert any(p.startswith('small: licensed assets exceed 16 MiB') for p in found),found
+    assert not any(p.startswith('island: licensed assets exceed') for p in found),found
+    assert any('theme.rmc: its line in assets/ASSETS.md must say it is original, not game audio' in p for p in found),found
+    assert any('embeds ../assets/gone.rmc' in p for p in found),found                       # incbin only of an existing asset
+    (island/'assets'/'ASSETS.md').write_text(listing+'| theme.rmc | music by the author: original, not game audio | CC BY 4.0 |\n')
+    (island/'src'/'mod.c').write_text('__asm__(".incbin \\"../assets/theme.rmc\\"\\n");\n')
+    assert not any(p.startswith('island') for p in scan(root,Path(sys.argv[1])) if 'assets' in p),scan(root,Path(sys.argv[1]))
+assert MAX_STAGE_MOD_ASSETS==96*1024*1024
+print('Music asset checks passed: .rmc decodes fully, 8 MiB per file, 16/96 MiB per mod, original stated, incbin only of a listed .rmc')
