@@ -84,15 +84,21 @@ static void gate(void* link) {
  * The coordinator (try 5), the game's way: a room cleared by defeating its enemies keeps its switch while you stay in the stage, so a lamp's catch
  * (the game's Search_Light_Find event reloads the island) keeps the beaten first pair: PAIR2_SWITCH stays on, the first pair's Armos are taken away
  * again as they reappear, and the count starts at 2. Only a Game Over or leaving the island starts the court over. */
-static int am_dead, am_fresh = 1, am_keep, am_skip;
+static int am_dead, am_fresh = 1, am_keep;
 static u32 isle_steps, isle_found_at;   /* sl_step's clock; the step a lamp last found Link (0: none since the last court load) */
 static u32 am_last_play;
 static void say_n(const char* w, int n) { char b[80]; int q = 0; while (*w && q < 70) b[q++] = *w++; b[q++] = ' '; b[q++] = '0' + n; b[q] = 0; wwhd_log(b); }
 WWHD_HOOK(WWHD_ADDR_daAM2_Delete, isle_am_del, (void* ac)) {
-    u32 p = (u32)wwhd_play_get(), i = WWHD_GAME_DATA(0x101F84DC, u32), n; (void)ac;
+    u32 p = (u32)wwhd_play_get(), i = WWHD_GAME_DATA(0x101F84DC, u32), n, a = (u32)ac;
     if (!p || !i || !same(p + WWHD_GAME_INFO_OFFSET(0x5134), ISLE)) return;
     n = p + WWHD_GAME_INFO_OFFSET(0x5140); if (*(volatile u8*)(n + 12)) return;               /* the stage is being left or reloaded: not a defeat */
-    if (am_skip > 0) { am_skip--; return; }                                                     /* a first-pair Armos the court took away again after a catch: not a defeat */
+    /* the game's way (the limits helper: a room unloaded by the game or a live room swap deleted all four and "beat" the court): d_a_am2's
+     * own death sets health <= 0 before it deletes itself (and marks itself beaten in the save); a fall out of its home room, a room's unload
+     * and our own taking away of the first pair after a catch delete it alive. Its room deleting (dStage_roomStatus_c mFlags bit 4,
+     * mStatus at 0x1047E8E8, 0x22C a room, mFlags at 0x21C) is never a defeat either. */
+    { s8 room = *(volatile s8*)(a + 0x2FE), hp = *(volatile s8*)(a + 0x3A1);                    /* fopAc_ac_c home.roomNo, health */
+      if (room >= 0 && room < 64 && ((&WWHD_GAME_DATA(0x1047E8E8, u8))[room * 0x22C + 0x21C] & 4)) return;
+      if (hp > 0) return; }
     am_dead++; say_n("isle: an Armos is defeated, defeated so far", am_dead);
     if (am_dead >= 2 && !wwhd_dSv_info_c_isSwitch(i + 0x20, PAIR2_SWITCH, 0)) { wwhd_dSv_info_c_onSwitch(i + 0x20, PAIR2_SWITCH, 0); wwhd_log("isle: the first pair of Armos is beaten: the second pair wakes"); }
     if (am_dead >= 4 && !wwhd_dSv_info_c_isSwitch(i + 0x20, CLEAR_SWITCH, 0)) { wwhd_dSv_info_c_onSwitch(i + 0x20, CLEAR_SWITCH, 0); wwhd_log("isle: all four Armos are beaten: the door's bars open"); }
@@ -106,7 +112,7 @@ WWHD_HOOK(WWHD_ADDR_daAM2_Execute, isle_am_run, (void* ac)) {
     for (k = 0; k < NAM && f < 0; k++) if (!am_a[k] || am_tick > am_seen[k] + 30) { f = k; am_a[k] = a; am_x0[k] = x; am_z0[k] = z; am_moved[k] = 0; am_gone[k] = 0; }
     if (f < 0) return; am_seen[f] = am_tick;
     if (am_keep && !am_gone[f] && (am_z0[f] + 1200.f) * (am_z0[f] + 1200.f) < 200.f * 200.f && (am_x0[f] * am_x0[f] - 640000.f) * (am_x0[f] * am_x0[f] - 640000.f) < 1e11f) {   /* watcher-1/2 (x -800 / 800, z -1200) */
-        am_gone[f] = 1; am_skip++; wwhd_fopAcM_delete_actor(a); wwhd_log("isle: a first-pair Armos stays beaten (after a catch)"); if (++am_keep > 2) am_keep = 0; return; }
+        am_gone[f] = 1; wwhd_fopAcM_delete_actor(a); wwhd_log("isle: a first-pair Armos stays beaten (after a catch)"); if (++am_keep > 2) am_keep = 0; return; }
     if (!am_moved[f] && (x - am_x0[f]) * (x - am_x0[f]) + (z - am_z0[f]) * (z - am_z0[f]) > 900.f) am_moved[f] = 1;
 }
 static void say_i(const char* w, int a, int b, int c) { char t[120]; int q = 0, v, d, i; int xs[3] = {a, b, c}; while (*w && q < 80) t[q++] = *w++;
