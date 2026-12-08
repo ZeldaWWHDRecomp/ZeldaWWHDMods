@@ -4,6 +4,7 @@ import argparse
 import ast
 import importlib.util
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -18,13 +19,22 @@ FORBIDDEN = (b'NOT FOR '+b'PUBLICATION', b'gabi::'+b'call<')
 PATTERNS = [re.compile(rb'WWHD_'+rb'FUNC\s*\(\s*0x'),re.compile(rb'VER'+rb'IFY\s*\(\s*0x')]
 MAX_FILE = 2 * 1024 * 1024
 MAX_TOTAL = 32 * 1024 * 1024
-# Licensed original artwork (images, 3D models) that cannot come from a generator: flat files in <mod>/assets/,
-# each listed with its author and licence in <mod>/assets/ASSETS.md. Never game material.
-ASSET_MAGIC = {'.png': b'\x89PNG\r\n\x1a\n', '.glb': b'glTF\x02\x00\x00\x00'}
-ASSET_NAME = re.compile(r'[a-z0-9][a-z0-9_-]{0,63}\.(png|glb)')
-MAX_ASSET = 4 * 1024 * 1024
+# Licensed original artwork and music (images, 3D models, .rmc music in the rime codec, see rmc.py) that cannot come
+# from a generator: flat files in <mod>/assets/, each listed with its author and licence in <mod>/assets/ASSETS.md, music
+# also stated "original, not game audio" on its line. Never game material.
+ASSET_MAGIC = {'.png': b'\x89PNG\r\n\x1a\n', '.glb': b'glTF\x02\x00\x00\x00', '.rmc': b'RMC1'}
+ASSET_NAME = re.compile(r'[a-z0-9][a-z0-9_-]{0,63}\.(png|glb|rmc)')
+AUDIO = {'.rmc'}
+# .incbin/#embed in guest source: only a .rmc asset of the same mod, from src/ (../assets/) or a flat mod.c (assets/)
+EMBED = re.compile(r'(?:\.incbin|#\s*embed)\s*\\?["<]([^"\\>]*)')
+EMBED_ASSET = re.compile(r'(?:\.\./)?assets/[a-z0-9][a-z0-9_-]{0,63}\.rmc')
+MAX_ASSET = 8 * 1024 * 1024
 MAX_MOD_ASSETS = 16 * 1024 * 1024
-MAX_ASSETS = 64 * 1024 * 1024
+# A mod that brings stages of its own (its manifest's "stages": rooms, their models and textures, its music) may use
+# more: the sky island's island and dungeon together (80.1 MiB of art plus its music), rounded up to the next 16 MiB step, at most 96 MiB.
+MAX_STAGE_MOD_ASSETS = 96 * 1024 * 1024
+MAX_ASSETS = 256 * 1024 * 1024
+assert MAX_STAGE_MOD_ASSETS <= 96 * 1024 * 1024 and MAX_STAGE_MOD_ASSETS % (16 * 1024 * 1024) == 0
 SETUP_MODULES = {'argparse','struct','zlib','math','json','hashlib','binascii','collections','itertools','functools','re','safe_io','bz2','lzma','compression'}
 DANGEROUS = {'exec','eval','compile','__import__','getattr','setattr','delattr','globals','locals','vars','open','breakpoint','input','help','memoryview','FileIO','BufferedWriter','TextIOWrapper','BZ2File','LZMAFile','ZstdFile','GzipFile','FileType'}
 
@@ -37,16 +47,37 @@ def load_release_guard(sdk):
 
 
 def licensed_asset(name):
-    """<mod>/assets/<flat name>.png|.glb: the only place binary artwork may be committed."""
+    """<mod>/assets/<flat name>.png|.glb|.rmc: the only place binary artwork and music may be committed."""
     parts=Path(name).parts
     return len(parts)==3 and parts[1]=='assets' and bool(ASSET_NAME.fullmatch(parts[2]))
 
 
+def _rmc():
+    """the .rmc checker beside this file (CI copies the trusted base's guard.py and rmc.py together)"""
+    spec=importlib.util.spec_from_file_location('wwhd_mods_rmc',Path(__file__).resolve().parent/'rmc.py')
+    if spec is None or not Path(spec.origin).is_file(): return None
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
+
+
+rmc=_rmc()
+
+
 def check_asset(name, data):
     problems=[]
-    if not data.startswith(ASSET_MAGIC[Path(name).suffix.lower()]): problems.append(name+': asset content does not match its type')
-    if len(data)>MAX_ASSET: problems.append(name+': asset exceeds 4 MiB')
+    suffix=Path(name).suffix.lower()
+    if not data.startswith(ASSET_MAGIC[suffix]): problems.append(name+': asset content does not match its type')
+    elif suffix=='.rmc' and len(data)<=MAX_ASSET:      # music: must decode fully with the reference decoder
+        if rmc is None: problems.append(name+': tools/rmc.py (the .rmc checker) missing')
+        else: problems.extend(name+': '+problem for problem in rmc.check(data))
+    if len(data)>MAX_ASSET: problems.append(name+': asset exceeds 8 MiB')
     return problems
+
+
+def mod_asset_limit(root, mod):
+    """16 MiB per mod; a mod with stages of its own (manifest "stages") MAX_STAGE_MOD_ASSETS"""
+    try: manifest=json.loads((root/mod/'manifest.json').read_text())
+    except (OSError,ValueError): return MAX_MOD_ASSETS
+    return MAX_STAGE_MOD_ASSETS if isinstance(manifest,dict) and manifest.get('stages') else MAX_MOD_ASSETS
 
 
 def check(name, data, release, source=False):
@@ -71,6 +102,9 @@ def check(name, data, release, source=False):
             # Long encoded payloads and minified lines need a readable source representation.
             if re.search(r'[A-Za-z0-9+/]{1024,}={0,2}',text) or re.search(r'(?:\\x[0-9a-fA-F]{2}){128,}',text): problems.append(name+': encoded blob refused')
             if re.search(r'(?:0x[0-9a-fA-F]{2}\s*,\s*){128,}',text): problems.append(name+': encoded byte array refused')
+            # .incbin / #embed only of a .rmc asset of the mod (scan() checks that it exists and is listed); never of other data
+            for embedded in EMBED.findall(text):
+                if not EMBED_ASSET.fullmatch(embedded): problems.append(name+': embedded data refused ('+embedded+'): only a .rmc asset of the mod')
             if any(len(line)>4096 for line in text.splitlines()): problems.append(name+': minified/oversized source line')
     return problems
 
@@ -142,13 +176,18 @@ def scan(root,sdk,packages=False):
         size=path.stat().st_size
         if not packages and licensed_asset(name):
             assets.setdefault(Path(name).parts[0],[]).append((Path(name).parts[2],size))
-            if size>MAX_ASSET: problems.append(name+': asset exceeds 4 MiB');continue
+            if size>MAX_ASSET: problems.append(name+': asset exceeds 8 MiB');continue
         else:
             total+=size
             if not packages and size>MAX_FILE: problems.append(name+': source exceeds 2 MiB');continue
         if packages and size>256*1024*1024: problems.append(name+': package artifact exceeds 256 MiB');continue
         data=path.read_bytes()
         problems.extend(check(name,data,release,source=not packages))
+        if not packages and path.suffix.lower() in {'.c','.h','.s'}:
+            for embedded in EMBED.findall(data.decode('utf-8','replace')):
+                target=os.path.normpath(os.path.join(os.path.dirname(name),embedded)).replace(os.sep,'/')
+                if EMBED_ASSET.fullmatch(embedded) and not (licensed_asset(target) and target.split('/')[0]==name.split('/')[0] and (root/target).is_file()):
+                    problems.append(name+': embeds '+embedded+', which is not a .rmc asset of this mod')
         if packages and path.suffix.lower()=='.zip':
             with zipfile.ZipFile(path) as archive:
                 if len(archive.infolist())>4096 or sum(info.file_size for info in archive.infolist())>512*1024*1024:
@@ -160,15 +199,20 @@ def scan(root,sdk,packages=False):
                     problems.extend(check(name+'/'+info.filename,archive.read(info),release))
     if not packages:
         if total>MAX_TOTAL: problems.append('source inventory exceeds 32 MiB')
-        if sum(size for files in assets.values() for _,size in files)>MAX_ASSETS: problems.append('licensed asset inventory exceeds 64 MiB')
+        if sum(size for files in assets.values() for _,size in files)>MAX_ASSETS: problems.append('licensed asset inventory exceeds %d MiB'%(MAX_ASSETS>>20))
         for mod,files in sorted(assets.items()):
-            if sum(size for _,size in files)>MAX_MOD_ASSETS: problems.append(mod+': licensed assets exceed 16 MiB')
+            limit=mod_asset_limit(root,mod)
+            if sum(size for _,size in files)>limit: problems.append(mod+': licensed assets exceed %d MiB'%(limit>>20))
             provenance=root/mod/'assets'/'ASSETS.md'
             if provenance.is_symlink() or not provenance.is_file(): problems.append(mod+': assets/ASSETS.md (author and licence of each asset) missing');continue
             text=provenance.read_text(errors='replace')
             if not re.search(r'licen[cs]e',text,re.I): problems.append(mod+': assets/ASSETS.md must state the licence')
             for file,_ in files:
                 if not re.search(r'(?<![A-Za-z0-9_.-])'+re.escape(file)+r'(?![A-Za-z0-9_.-])',text): problems.append(mod+'/assets/'+file+': not listed in assets/ASSETS.md')
+            # music: on its own line, the statement that it is original (composed for the mod), not game audio
+            for file,_ in files:
+                if Path(file).suffix in AUDIO and not any(file in line and re.search(r'\boriginal\b',line,re.I) and re.search(r'not\s+(?:the\s+)?game(?:\'s)?\s+audio',line,re.I) for line in text.splitlines()):
+                    problems.append(mod+'/assets/'+file+': its line in assets/ASSETS.md must say it is original, not game audio')
         for manifest_path in sorted(root.glob('*/manifest.json')):
             folder=manifest_path.parent
             manifest=json.loads(manifest_path.read_text())

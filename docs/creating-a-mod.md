@@ -68,7 +68,7 @@ my-mod/
     feature_impl.h        optional implementation included by mod.c
     feature.c             optional C helper included by mod.c
   generate_art.py          optional pure original-art generator
-  assets/                 optional licensed original artwork (.png, .glb), flat
+  assets/                 optional licensed original artwork (.png, .glb) and music (.rmc), flat
     ASSETS.md             required with assets: author and licence of each file
   tools/                  optional reviewed Python setup modules
 ```
@@ -125,11 +125,12 @@ places the results under `assets/`. See [the minimap generator](../gc-minimap/ge
 Commit the readable generator, not its PNG output. It cannot read files, use setup I/O,
 import arbitrary local code, access the network or start other programs.
 
-Original artwork that can't come from a generator (painted images, 3D models) may be committed
-as **licensed assets**:
-- flat files in `<mod>/assets/`, named in lowercase (`a-z`, `0-9`, `_`, `-`), only `.png` and
-  `.glb` (binary glTF 2.0);
-- at most 4 MiB per file and 16 MiB per mod;
+Original artwork that can't come from a generator (painted images, 3D models, music) may be
+committed as **licensed assets**:
+- flat files in `<mod>/assets/`, named in lowercase (`a-z`, `0-9`, `_`, `-`), only `.png`,
+  `.glb` (binary glTF 2.0) and `.rmc` (music, see below);
+- at most 8 MiB per file and 16 MiB per mod. A mod that brings stages of its own (`"stages"` in
+  its manifest) may use up to 96 MiB. All mods together hold at most 256 MiB;
 - `assets/ASSETS.md` names every file with its author and its licence type (for example the
   package's licence, or CC BY 4.0). The author must hold the rights.
 - Never game material: no extracted, traced or converted game textures, models, fonts or
@@ -140,6 +141,37 @@ A small text file that belongs to the pictures, such as the Story Notebook's pag
 (`assets/notebook.json`), may sit beside them; it is checked and reviewed like source.
 
 The packager copies these files and `ASSETS.md` unchanged into the package's `assets/`.
+
+### Music
+
+Music is committed as an `.rmc` asset: one or more named tracks of 32 kHz stereo in the rime codec, a
+small transform codec of the port's own (the format is described in [tools/rmc.py](../tools/rmc.py)).
+- The guard decodes every track of every `.rmc` with the reference decoder and refuses a file whose
+  header, tables or tracks don't decode exactly, or that has bytes left over.
+- Its line in `ASSETS.md` names the author and licence and says that it is **original, not game
+  audio**, for example `| theme.rmc | music by Jane Doe: original, not game audio | CC BY 4.0 |`.
+  Never the game's music or sounds, or anything recorded, converted or re-encoded from them.
+- To listen to one: `cc -O2 -o rmc_decode tools/rmc/rmc_decode.c`, then `./rmc_decode music.rmc`
+  lists its tracks and `./rmc_decode music.rmc theme theme.wav` writes one as a WAV.
+
+The mod links the asset into its code with `.incbin` and plays it with the decoder in
+[tools/rmc/rmc.h](../tools/rmc/rmc.h), which you copy into your `src/`. Decoded frames go to the
+port's PCM stream (`wwhd_audio_open(48000, 2)` / `wwhd_audio_submit`), resampled from 32 kHz:
+
+```c
+#include "rmc.h"
+__asm__(".section .rodata.my_music,\"a\",@progbits\n.balign 4\n.globl my_music\nmy_music:\n"
+        ".incbin \"../assets/my_music.rmc\"\n.previous\n");
+extern const u8 my_music[];
+static rmc_pack pack; static rc_dec dec;
+/* once: */ rmc_load(&pack, my_music);
+/* start a track: */ rmc_open(&dec, &pack, (u32)rmc_find(&pack, "theme"));
+/* per 1024 samples: */ rc_frame(&dec, left, right);
+```
+
+`.incbin` (and `#embed`) is allowed only for a `.rmc` asset of the same mod: `../assets/<name>.rmc`
+from `src/`, or `assets/<name>.rmc` from a flat `mod.c`. Other embedded data, `.bin` files and
+encoded byte arrays are refused.
 
 The `build_guest_mod` step translates the packaged PowerPC ELF into native code for the
 player's installation. Catalogue CI performs the earlier guest C → PowerPC ELF compilation.
