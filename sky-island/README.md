@@ -22,6 +22,7 @@ thaws, and Wren flies home with Link.
 - The scaffold stair has room at its foot and climbs a little more steeply; the ward's crates no longer stand under its landing.
 - The moon's chasm has a floor you can climb out of; its broken brass ring is gone.
 - Icicles hang from the faces above them; the back of the island has round boulders in snow drifts; the snow is smoother.
+- Pots along the night route, as at the Forsaken Fortress: two at each stop before a fight, and one with a sure heart before the court's Armos.
 - New faces in the cutscenes.
 
 All models, pictures, music and sounds in this mod are original (see [assets/ASSETS.md](assets/ASSETS.md)); the game's own models,

@@ -456,6 +456,96 @@
        "drops": "random"
       },
       {
+       "id": "pot-r1",
+       "actor": "pot",
+       "position": {
+        "x": -3680,
+        "y": 2,
+        "z": 5740
+       },
+       "drops": "random"
+      },
+      {
+       "id": "pot-r2",
+       "actor": "pot",
+       "position": {
+        "x": -3600,
+        "y": 5,
+        "z": 5660
+       },
+       "drops": "random"
+      },
+      {
+       "id": "pot-r3",
+       "actor": "pot",
+       "position": {
+        "x": -2500,
+        "y": 600,
+        "z": 3860
+       },
+       "drops": "random"
+      },
+      {
+       "id": "pot-r4",
+       "actor": "pot",
+       "position": {
+        "x": -2420,
+        "y": 600,
+        "z": 3930
+       },
+       "drops": "random"
+      },
+      {
+       "id": "pot-r5",
+       "actor": "pot",
+       "position": {
+        "x": -1080,
+        "y": 1200,
+        "z": 2730
+       },
+       "drops": "random"
+      },
+      {
+       "id": "pot-r6",
+       "actor": "pot",
+       "position": {
+        "x": -1020,
+        "y": 1200,
+        "z": 2800
+       },
+       "drops": "random"
+      },
+      {
+       "id": "pot-r7",
+       "actor": "pot",
+       "position": {
+        "x": -2825,
+        "y": 1805,
+        "z": -300
+       },
+       "drops": "random"
+      },
+      {
+       "id": "pot-r8",
+       "actor": "pot",
+       "position": {
+        "x": -2360,
+        "y": 1800,
+        "z": -440
+       },
+       "drops": "random"
+      },
+      {
+       "id": "pot-court-heart",
+       "actor": "pot",
+       "position": {
+        "x": -2440,
+        "y": 1800,
+        "z": -360
+       },
+       "drops": "heart"
+      },
+      {
        "id": "snowfall",
        "actor": "ambient",
        "position": {
@@ -1638,7 +1728,7 @@
      ],
      "actors": [
       {
-       "id": "light-36",
+       "id": "light-45",
        "actor": "light",
        "position": {
         "x": -2240,
@@ -1648,7 +1738,7 @@
        "brightness": 1.2
       },
       {
-       "id": "light-37",
+       "id": "light-46",
        "actor": "light",
        "position": {
         "x": -2290,
@@ -1658,7 +1748,7 @@
        "brightness": 1.2
       },
       {
-       "id": "light-38",
+       "id": "light-47",
        "actor": "light",
        "position": {
         "x": -2390,
@@ -1668,7 +1758,7 @@
        "brightness": 0.9
       },
       {
-       "id": "light-39",
+       "id": "light-48",
        "actor": "light",
        "position": {
         "x": -3400,
@@ -1678,7 +1768,7 @@
        "brightness": 0.8
       },
       {
-       "id": "light-40",
+       "id": "light-49",
        "actor": "light",
        "position": {
         "x": -2600,
@@ -1688,7 +1778,7 @@
        "brightness": 0.8
       },
       {
-       "id": "light-41",
+       "id": "light-50",
        "actor": "light",
        "position": {
         "x": -2000,
@@ -1698,7 +1788,7 @@
        "brightness": 0.8
       },
       {
-       "id": "light-42",
+       "id": "light-51",
        "actor": "light",
        "position": {
         "x": 2000,
@@ -1708,7 +1798,7 @@
        "brightness": 0.8
       },
       {
-       "id": "light-43",
+       "id": "light-52",
        "actor": "light",
        "position": {
         "x": 3000,
@@ -1718,7 +1808,7 @@
        "brightness": 0.8
       },
       {
-       "id": "light-44",
+       "id": "light-53",
        "actor": "light",
        "position": {
         "x": -226,
@@ -1728,7 +1818,7 @@
        "brightness": 0.8
       },
       {
-       "id": "light-45",
+       "id": "light-54",
        "actor": "light",
        "position": {
         "x": 226,
@@ -1738,7 +1828,7 @@
        "brightness": 0.8
       },
       {
-       "id": "light-46",
+       "id": "light-55",
        "actor": "light",
        "position": {
         "x": -255,
@@ -1748,7 +1838,7 @@
        "brightness": 0.8
       },
       {
-       "id": "light-47",
+       "id": "light-56",
        "actor": "light",
        "position": {
         "x": -255,
@@ -1758,7 +1848,7 @@
        "brightness": 0.8
       },
       {
-       "id": "light-48",
+       "id": "light-57",
        "actor": "light",
        "position": {
         "x": 255,
@@ -1768,7 +1858,7 @@
        "brightness": 0.8
       },
       {
-       "id": "light-49",
+       "id": "light-58",
        "actor": "light",
        "position": {
         "x": 255,
@@ -1778,7 +1868,7 @@
        "brightness": 0.8
       },
       {
-       "id": "light-50",
+       "id": "light-59",
        "actor": "light",
        "position": {
         "x": -731,
@@ -1788,7 +1878,7 @@
        "brightness": 0.8
       },
       {
-       "id": "light-51",
+       "id": "light-60",
        "actor": "light",
        "position": {
         "x": -1650,
@@ -1798,7 +1888,7 @@
        "brightness": 0.9
       },
       {
-       "id": "light-52",
+       "id": "light-61",
        "actor": "light",
        "position": {
         "x": 600,
@@ -1808,7 +1898,7 @@
        "brightness": 1.6
       },
       {
-       "id": "light-53",
+       "id": "light-62",
        "actor": "light",
        "position": {
         "x": -2440,
@@ -1818,7 +1908,7 @@
        "brightness": 0.9
       },
       {
-       "id": "light-54",
+       "id": "light-63",
        "actor": "light",
        "position": {
         "x": -1170,
@@ -1828,7 +1918,7 @@
        "brightness": 0.9
       },
       {
-       "id": "light-55",
+       "id": "light-64",
        "actor": "light",
        "position": {
         "x": -2512,
@@ -1838,7 +1928,7 @@
        "brightness": 0.9
       },
       {
-       "id": "light-56",
+       "id": "light-65",
        "actor": "light",
        "position": {
         "x": 1780,
@@ -1848,7 +1938,7 @@
        "brightness": 0.9
       },
       {
-       "id": "light-57",
+       "id": "light-66",
        "actor": "light",
        "position": {
         "x": 2780,
@@ -1858,7 +1948,7 @@
        "brightness": 0.9
       },
       {
-       "id": "light-58",
+       "id": "light-67",
        "actor": "light",
        "position": {
         "x": 2500,
@@ -1868,7 +1958,7 @@
        "brightness": 0.9
       },
       {
-       "id": "light-59",
+       "id": "light-68",
        "actor": "light",
        "position": {
         "x": -1712,
@@ -1878,7 +1968,7 @@
        "brightness": 0.9
       },
       {
-       "id": "light-60",
+       "id": "light-69",
        "actor": "light",
        "position": {
         "x": 1000,
@@ -1888,7 +1978,7 @@
        "brightness": 1.6
       },
       {
-       "id": "light-61",
+       "id": "light-70",
        "actor": "light",
        "position": {
         "x": -365,
@@ -1898,7 +1988,7 @@
        "brightness": 0.8
       },
       {
-       "id": "light-62",
+       "id": "light-71",
        "actor": "light",
        "position": {
         "x": 365,
@@ -1908,7 +1998,7 @@
        "brightness": 0.8
       },
       {
-       "id": "light-63",
+       "id": "light-72",
        "actor": "light",
        "position": {
         "x": 3700,
@@ -1918,7 +2008,7 @@
        "brightness": 1.1
       },
       {
-       "id": "light-64",
+       "id": "light-73",
        "actor": "light",
        "position": {
         "x": 3713,
@@ -1928,7 +2018,7 @@
        "brightness": 1.0
       },
       {
-       "id": "light-65",
+       "id": "light-74",
        "actor": "light",
        "position": {
         "x": 3030,
@@ -1938,7 +2028,7 @@
        "brightness": 1.0
       },
       {
-       "id": "light-66",
+       "id": "light-75",
        "actor": "light",
        "position": {
         "x": 4135,
@@ -1948,7 +2038,7 @@
        "brightness": 1.4
       },
       {
-       "id": "light-67",
+       "id": "light-76",
        "actor": "light",
        "position": {
         "x": -1904,
@@ -1958,7 +2048,7 @@
        "brightness": 1.0
       },
       {
-       "id": "light-68",
+       "id": "light-77",
        "actor": "light",
        "position": {
         "x": -1898,
@@ -1968,7 +2058,7 @@
        "brightness": 1.0
       },
       {
-       "id": "light-69",
+       "id": "light-78",
        "actor": "light",
        "position": {
         "x": 810,
@@ -1978,7 +2068,7 @@
        "brightness": 0.6
       },
       {
-       "id": "light-70",
+       "id": "light-79",
        "actor": "light",
        "position": {
         "x": 1410,
@@ -1988,7 +2078,7 @@
        "brightness": 0.6
       },
       {
-       "id": "light-71",
+       "id": "light-80",
        "actor": "light",
        "position": {
         "x": 1630,
@@ -1998,7 +2088,7 @@
        "brightness": 0.6
       },
       {
-       "id": "light-72",
+       "id": "light-81",
        "actor": "light",
        "position": {
         "x": 1410,
@@ -2008,7 +2098,7 @@
        "brightness": 0.6
       },
       {
-       "id": "light-73",
+       "id": "light-82",
        "actor": "light",
        "position": {
         "x": 810,
@@ -2018,7 +2108,7 @@
        "brightness": 0.6
       },
       {
-       "id": "light-74",
+       "id": "light-83",
        "actor": "light",
        "position": {
         "x": -810,
@@ -2028,7 +2118,7 @@
        "brightness": 0.6
       },
       {
-       "id": "light-75",
+       "id": "light-84",
        "actor": "light",
        "position": {
         "x": -1630,
@@ -2038,7 +2128,7 @@
        "brightness": 0.6
       },
       {
-       "id": "light-76",
+       "id": "light-85",
        "actor": "light",
        "position": {
         "x": -1410,
@@ -2048,7 +2138,7 @@
        "brightness": 0.6
       },
       {
-       "id": "light-77",
+       "id": "light-86",
        "actor": "light",
        "position": {
         "x": -820,
@@ -2058,7 +2148,7 @@
        "brightness": 0.6
       },
       {
-       "id": "light-78",
+       "id": "light-87",
        "actor": "light",
        "position": {
         "x": -345,
@@ -2068,7 +2158,7 @@
        "brightness": 1.2
       },
       {
-       "id": "light-79",
+       "id": "light-88",
        "actor": "light",
        "position": {
         "x": 345,
@@ -2078,7 +2168,7 @@
        "brightness": 1.2
       },
       {
-       "id": "light-80",
+       "id": "light-89",
        "actor": "light",
        "position": {
         "x": -2144,
@@ -2853,16 +2943,10 @@
       "crag": "x_crag"
      },
      "extra_materials": {
-      "x_burlap": {
+      "x_trim": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/isle_burlap.png"
-       }
-      },
-      "x_wall": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/r0_blocks_wet.png"
+        "Txy_koori6": "assets/isle_trim.png"
        }
       },
       "x_pale": {
@@ -2871,46 +2955,22 @@
         "Txy_koori6": "assets/isle_pale_wet.png"
        }
       },
-      "x_moonnight": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_moonnight.png"
-       }
-      },
-      "x_blocks": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_blocks_wet.png"
-       }
-      },
-      "x_rock": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_rock_thaw.png"
-       }
-      },
-      "x_wood": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_wood.png"
-       }
-      },
       "x_rope": {
        "from": "lambert5_v",
        "textures": {
         "Txy_koori6": "assets/isle_rope.png"
        }
       },
-      "x_trim": {
+      "x_wall": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/isle_trim.png"
+        "Txy_koori6": "assets/r0_blocks_wet.png"
        }
       },
-      "x_twig": {
+      "x_slush": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/isle_twig.png"
+        "Txy_koori6": "assets/isle_slush.png"
        }
       },
       "x_brass": {
@@ -2919,16 +2979,10 @@
         "Txy_koori6": "assets/rime_brass.png"
        }
       },
-      "x_crag": {
+      "x_wood": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/isle_rock_thaw.png"
-       }
-      },
-      "x_stone": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/r0_stone_wet.png"
+        "Txy_koori6": "assets/isle_wood.png"
        }
       },
       "x_moonst": {
@@ -2937,10 +2991,46 @@
         "Txy_koori6": "assets/isle_moonst.png"
        }
       },
-      "x_slush": {
+      "x_blocks": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/isle_slush.png"
+        "Txy_koori6": "assets/isle_blocks_wet.png"
+       }
+      },
+      "x_burlap": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_burlap.png"
+       }
+      },
+      "x_moonnight": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_moonnight.png"
+       }
+      },
+      "x_crag": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_rock_thaw.png"
+       }
+      },
+      "x_twig": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_twig.png"
+       }
+      },
+      "x_stone": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/r0_stone_wet.png"
+       }
+      },
+      "x_rock": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_rock_thaw.png"
        }
       }
      },
@@ -3167,10 +3257,10 @@
       "stone": "x_stone"
      },
      "extra_materials": {
-      "x_wall": {
+      "x_trim": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/r0_blocks_wet.png"
+        "Txy_koori6": "assets/isle_trim.png"
        }
       },
       "x_pale": {
@@ -3179,22 +3269,10 @@
         "Txy_koori6": "assets/isle_pale_wet.png"
        }
       },
-      "x_blocks": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_blocks_wet.png"
-       }
-      },
       "x_slate": {
        "from": "lambert5_v",
        "textures": {
         "Txy_koori6": "assets/isle_slate.png"
-       }
-      },
-      "x_wood": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_wood.png"
        }
       },
       "x_rope": {
@@ -3203,10 +3281,10 @@
         "Txy_koori6": "assets/isle_rope.png"
        }
       },
-      "x_trim": {
+      "x_wall": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/isle_trim.png"
+        "Txy_koori6": "assets/r0_blocks_wet.png"
        }
       },
       "x_brass": {
@@ -3215,16 +3293,28 @@
         "Txy_koori6": "assets/rime_brass.png"
        }
       },
-      "x_stone": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/r0_stone_wet.png"
-       }
-      },
       "x_slush": {
        "from": "lambert5_v",
        "textures": {
         "Txy_koori6": "assets/isle_slush.png"
+       }
+      },
+      "x_wood": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_wood.png"
+       }
+      },
+      "x_blocks": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_blocks_wet.png"
+       }
+      },
+      "x_stone": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/r0_stone_wet.png"
        }
       }
      },
@@ -3281,28 +3371,10 @@
       "rope": "x_rope"
      },
      "extra_materials": {
-      "x_wall": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/r0_blocks_wet.png"
-       }
-      },
       "x_slate": {
        "from": "lambert5_v",
        "textures": {
         "Txy_koori6": "assets/isle_slate.png"
-       }
-      },
-      "x_wood": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_wood.png"
-       }
-      },
-      "x_grass": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_grass.png"
        }
       },
       "x_rope": {
@@ -3311,10 +3383,10 @@
         "Txy_koori6": "assets/isle_rope.png"
        }
       },
-      "x_twig": {
+      "x_wall": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/isle_twig.png"
+        "Txy_koori6": "assets/r0_blocks_wet.png"
        }
       },
       "x_brass": {
@@ -3323,16 +3395,34 @@
         "Txy_koori6": "assets/rime_brass.png"
        }
       },
+      "x_slush": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_slush.png"
+       }
+      },
+      "x_wood": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_wood.png"
+       }
+      },
+      "x_twig": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_twig.png"
+       }
+      },
       "x_stone": {
        "from": "lambert5_v",
        "textures": {
         "Txy_koori6": "assets/r0_stone_wet.png"
        }
       },
-      "x_slush": {
+      "x_grass": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/isle_slush.png"
+        "Txy_koori6": "assets/isle_grass.png"
        }
       }
      },
@@ -3357,7 +3447,7 @@
      ],
      "actors": [
       {
-       "id": "light-36",
+       "id": "light-45",
        "actor": "light",
        "position": {
         "x": -2240,
@@ -3367,7 +3457,7 @@
        "brightness": 1.2
       },
       {
-       "id": "light-37",
+       "id": "light-46",
        "actor": "light",
        "position": {
         "x": -2290,
@@ -3377,7 +3467,7 @@
        "brightness": 1.2
       },
       {
-       "id": "light-38",
+       "id": "light-47",
        "actor": "light",
        "position": {
         "x": -2390,
@@ -3387,7 +3477,7 @@
        "brightness": 0.9
       },
       {
-       "id": "light-39",
+       "id": "light-48",
        "actor": "light",
        "position": {
         "x": -3400,
@@ -3397,7 +3487,7 @@
        "brightness": 0.8
       },
       {
-       "id": "light-40",
+       "id": "light-49",
        "actor": "light",
        "position": {
         "x": -2600,
@@ -3407,7 +3497,7 @@
        "brightness": 0.8
       },
       {
-       "id": "light-41",
+       "id": "light-50",
        "actor": "light",
        "position": {
         "x": -2000,
@@ -3417,7 +3507,7 @@
        "brightness": 0.8
       },
       {
-       "id": "light-42",
+       "id": "light-51",
        "actor": "light",
        "position": {
         "x": 2000,
@@ -3427,7 +3517,7 @@
        "brightness": 0.8
       },
       {
-       "id": "light-43",
+       "id": "light-52",
        "actor": "light",
        "position": {
         "x": 3000,
@@ -3437,7 +3527,7 @@
        "brightness": 0.8
       },
       {
-       "id": "light-44",
+       "id": "light-53",
        "actor": "light",
        "position": {
         "x": -226,
@@ -3447,7 +3537,7 @@
        "brightness": 0.8
       },
       {
-       "id": "light-45",
+       "id": "light-54",
        "actor": "light",
        "position": {
         "x": 226,
@@ -3457,7 +3547,7 @@
        "brightness": 0.8
       },
       {
-       "id": "light-46",
+       "id": "light-55",
        "actor": "light",
        "position": {
         "x": -255,
@@ -3467,7 +3557,7 @@
        "brightness": 0.8
       },
       {
-       "id": "light-47",
+       "id": "light-56",
        "actor": "light",
        "position": {
         "x": -255,
@@ -3477,7 +3567,7 @@
        "brightness": 0.8
       },
       {
-       "id": "light-48",
+       "id": "light-57",
        "actor": "light",
        "position": {
         "x": 255,
@@ -3487,7 +3577,7 @@
        "brightness": 0.8
       },
       {
-       "id": "light-49",
+       "id": "light-58",
        "actor": "light",
        "position": {
         "x": 255,
@@ -3497,7 +3587,7 @@
        "brightness": 0.8
       },
       {
-       "id": "light-50",
+       "id": "light-59",
        "actor": "light",
        "position": {
         "x": -731,
@@ -3507,7 +3597,7 @@
        "brightness": 0.8
       },
       {
-       "id": "light-51",
+       "id": "light-60",
        "actor": "light",
        "position": {
         "x": -1650,
@@ -3517,7 +3607,7 @@
        "brightness": 0.9
       },
       {
-       "id": "light-52",
+       "id": "light-61",
        "actor": "light",
        "position": {
         "x": 600,
@@ -3527,7 +3617,7 @@
        "brightness": 1.6
       },
       {
-       "id": "light-53",
+       "id": "light-62",
        "actor": "light",
        "position": {
         "x": -2440,
@@ -3537,7 +3627,7 @@
        "brightness": 0.9
       },
       {
-       "id": "light-54",
+       "id": "light-63",
        "actor": "light",
        "position": {
         "x": -1170,
@@ -3547,7 +3637,7 @@
        "brightness": 0.9
       },
       {
-       "id": "light-55",
+       "id": "light-64",
        "actor": "light",
        "position": {
         "x": -2512,
@@ -3557,7 +3647,7 @@
        "brightness": 0.9
       },
       {
-       "id": "light-56",
+       "id": "light-65",
        "actor": "light",
        "position": {
         "x": 1780,
@@ -3567,7 +3657,7 @@
        "brightness": 0.9
       },
       {
-       "id": "light-57",
+       "id": "light-66",
        "actor": "light",
        "position": {
         "x": 2780,
@@ -3577,7 +3667,7 @@
        "brightness": 0.9
       },
       {
-       "id": "light-58",
+       "id": "light-67",
        "actor": "light",
        "position": {
         "x": 2500,
@@ -3587,7 +3677,7 @@
        "brightness": 0.9
       },
       {
-       "id": "light-59",
+       "id": "light-68",
        "actor": "light",
        "position": {
         "x": -1712,
@@ -3597,7 +3687,7 @@
        "brightness": 0.9
       },
       {
-       "id": "light-60",
+       "id": "light-69",
        "actor": "light",
        "position": {
         "x": 1000,
@@ -3607,7 +3697,7 @@
        "brightness": 1.6
       },
       {
-       "id": "light-61",
+       "id": "light-70",
        "actor": "light",
        "position": {
         "x": -365,
@@ -3617,7 +3707,7 @@
        "brightness": 0.8
       },
       {
-       "id": "light-62",
+       "id": "light-71",
        "actor": "light",
        "position": {
         "x": 365,
@@ -3627,7 +3717,7 @@
        "brightness": 0.8
       },
       {
-       "id": "light-63",
+       "id": "light-72",
        "actor": "light",
        "position": {
         "x": 3700,
@@ -3637,7 +3727,7 @@
        "brightness": 1.1
       },
       {
-       "id": "light-64",
+       "id": "light-73",
        "actor": "light",
        "position": {
         "x": 3713,
@@ -3647,7 +3737,7 @@
        "brightness": 1.0
       },
       {
-       "id": "light-65",
+       "id": "light-74",
        "actor": "light",
        "position": {
         "x": 3030,
@@ -3657,7 +3747,7 @@
        "brightness": 1.0
       },
       {
-       "id": "light-66",
+       "id": "light-75",
        "actor": "light",
        "position": {
         "x": 4135,
@@ -3667,7 +3757,7 @@
        "brightness": 1.4
       },
       {
-       "id": "light-67",
+       "id": "light-76",
        "actor": "light",
        "position": {
         "x": -1904,
@@ -3677,7 +3767,7 @@
        "brightness": 1.0
       },
       {
-       "id": "light-68",
+       "id": "light-77",
        "actor": "light",
        "position": {
         "x": -1898,
@@ -3687,7 +3777,7 @@
        "brightness": 1.0
       },
       {
-       "id": "light-69",
+       "id": "light-78",
        "actor": "light",
        "position": {
         "x": 810,
@@ -3697,7 +3787,7 @@
        "brightness": 0.6
       },
       {
-       "id": "light-70",
+       "id": "light-79",
        "actor": "light",
        "position": {
         "x": 1410,
@@ -3707,7 +3797,7 @@
        "brightness": 0.6
       },
       {
-       "id": "light-71",
+       "id": "light-80",
        "actor": "light",
        "position": {
         "x": 1630,
@@ -3717,7 +3807,7 @@
        "brightness": 0.6
       },
       {
-       "id": "light-72",
+       "id": "light-81",
        "actor": "light",
        "position": {
         "x": 1410,
@@ -3727,7 +3817,7 @@
        "brightness": 0.6
       },
       {
-       "id": "light-73",
+       "id": "light-82",
        "actor": "light",
        "position": {
         "x": 810,
@@ -3737,7 +3827,7 @@
        "brightness": 0.6
       },
       {
-       "id": "light-74",
+       "id": "light-83",
        "actor": "light",
        "position": {
         "x": -810,
@@ -3747,7 +3837,7 @@
        "brightness": 0.6
       },
       {
-       "id": "light-75",
+       "id": "light-84",
        "actor": "light",
        "position": {
         "x": -1630,
@@ -3757,7 +3847,7 @@
        "brightness": 0.6
       },
       {
-       "id": "light-76",
+       "id": "light-85",
        "actor": "light",
        "position": {
         "x": -1410,
@@ -3767,7 +3857,7 @@
        "brightness": 0.6
       },
       {
-       "id": "light-77",
+       "id": "light-86",
        "actor": "light",
        "position": {
         "x": -820,
@@ -3777,7 +3867,7 @@
        "brightness": 0.6
       },
       {
-       "id": "light-78",
+       "id": "light-87",
        "actor": "light",
        "position": {
         "x": -345,
@@ -3787,7 +3877,7 @@
        "brightness": 1.2
       },
       {
-       "id": "light-79",
+       "id": "light-88",
        "actor": "light",
        "position": {
         "x": 345,
@@ -3797,7 +3887,7 @@
        "brightness": 1.2
       },
       {
-       "id": "light-80",
+       "id": "light-89",
        "actor": "light",
        "position": {
         "x": -2144,
@@ -3853,16 +3943,16 @@
         "Txy_koori6": "assets/isle_cliff_wet.png"
        }
       },
+      "x_slush": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_slush.png"
+       }
+      },
       "x_wood": {
        "from": "lambert5_v",
        "textures": {
         "Txy_koori6": "assets/isle_wood.png"
-       }
-      },
-      "x_grass": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_grass.png"
        }
       },
       "x_pine": {
@@ -3871,10 +3961,10 @@
         "Txy_koori6": "assets/isle_pine.png"
        }
       },
-      "x_slush": {
+      "x_grass": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/isle_slush.png"
+        "Txy_koori6": "assets/isle_grass.png"
        }
       }
      },
