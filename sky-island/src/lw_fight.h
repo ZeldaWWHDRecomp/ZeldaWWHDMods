@@ -510,6 +510,10 @@ static void step_warden(void) {
     if (W.slow > (W.phase == 1 ? HINT_1 : HINT_2) && !(W.hinted & W.phase) && here && !event_running()) { W.hinted |= (int)W.phase; W.hint = 180; say_i("lampwarden: the hint, round", (int)W.phase); }
     switch (W.state) {
     case S_WAIT:
+        /* a save from the sky island's switch bug (try 5: its searchlight test aid turned switches 62 and 63 off in every stage):
+         * hall-open is set only by the Lampwarden's defeat (and turned off when a fight begins), so hall-open without
+         * lampwarden-down is a beaten Lampwarden whose switch was lost: it is set again, and the chest appears */
+        if (!sw_on(SW_DOWN) && sw_on(SW_OPEN)) { sw_set(SW_DOWN, 1); say("lampwarden: hall-open on without lampwarden-down (the sky island's switch bug): he was beaten, lampwarden-down on again"); }
         if (sw_on(SW_DOWN)) { to(S_DONE); sw_set(SW_OPEN, 1); break; }
         if (event_running() || !here || lk[1] > HALL_Y + 150.0f) break;
         say_i("lampwarden: Link in the Lamp Works, the fight begins; step", (int)wwhd_logic_step()); sw_set(SW_OPEN, 0); music_logging(); W.life = link_life(); W.hit_t = HIT_WAIT;
