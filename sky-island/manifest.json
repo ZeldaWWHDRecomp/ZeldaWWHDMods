@@ -2,7 +2,7 @@
  "format_version": 1,
  "game_id": "wwhd",
  "id": "sky-island",
- "name": "The sky island and the Rime Observatory",
+ "name": "Sky Island",
  "version": "0.5.0",
  "author": "Lukas S",
  "description": "A quest to a frozen keep above the clouds, guarded by searchlights, and the Rime Observatory, a dungeon of ice and brass below it, with the Rime Boomerang and Ophion, the Star-Eel.",
@@ -45,8 +45,8 @@
       "snow": "lambert105_v",
       "rock": "x_rock",
       "flag": "x_flag",
-      "pale": "x_pale",
       "blocks": "x_blocks",
+      "pale": "x_pale",
       "wood": "x_wood",
       "wall": "x_wall",
       "moonst": "x_moonst",
@@ -1661,9 +1661,9 @@
        "id": "light-38",
        "actor": "light",
        "position": {
-        "x": -2560,
+        "x": -2390,
         "y": 840,
-        "z": 3490
+        "z": 3630
        },
        "brightness": 0.9
       },
@@ -2282,17 +2282,9 @@
       "ice": "x_ice",
       "wood": "x_wood",
       "pine": "x_pine",
-      "blocks": "x_blocks",
-      "black": "x_wall",
       "scarf": "x_scarf"
      },
      "extra_materials": {
-      "x_blocks": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_blocks.png"
-       }
-      },
       "x_cliff": {
        "from": "lambert5_v",
        "textures": {
@@ -2315,12 +2307,6 @@
        "from": "lambert5_v",
        "textures": {
         "Txy_koori6": "assets/isle_scarf.png"
-       }
-      },
-      "x_wall": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/r0_blocks.png"
        }
       },
       "x_wood": {
@@ -2851,8 +2837,8 @@
      "materials": {
       "snow": "x_slush",
       "rock": "x_rock",
-      "pale": "x_pale",
       "blocks": "x_blocks",
+      "pale": "x_pale",
       "wood": "x_wood",
       "wall": "x_wall",
       "moonst": "x_moonst",
@@ -2867,16 +2853,28 @@
       "crag": "x_crag"
      },
      "extra_materials": {
+      "x_burlap": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_burlap.png"
+       }
+      },
+      "x_wall": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/r0_blocks_wet.png"
+       }
+      },
       "x_pale": {
        "from": "lambert5_v",
        "textures": {
         "Txy_koori6": "assets/isle_pale_wet.png"
        }
       },
-      "x_stone": {
+      "x_moonnight": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/r0_stone_wet.png"
+        "Txy_koori6": "assets/isle_moonnight.png"
        }
       },
       "x_blocks": {
@@ -2885,16 +2883,10 @@
         "Txy_koori6": "assets/isle_blocks_wet.png"
        }
       },
-      "x_trim": {
+      "x_rock": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/isle_trim.png"
-       }
-      },
-      "x_slush": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_slush.png"
+        "Txy_koori6": "assets/isle_rock_thaw.png"
        }
       },
       "x_wood": {
@@ -2909,28 +2901,16 @@
         "Txy_koori6": "assets/isle_rope.png"
        }
       },
+      "x_trim": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_trim.png"
+       }
+      },
       "x_twig": {
        "from": "lambert5_v",
        "textures": {
         "Txy_koori6": "assets/isle_twig.png"
-       }
-      },
-      "x_wall": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/r0_blocks_wet.png"
-       }
-      },
-      "x_moonnight": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_moonnight.png"
-       }
-      },
-      "x_moonst": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_moonst.png"
        }
       },
       "x_brass": {
@@ -2939,22 +2919,28 @@
         "Txy_koori6": "assets/rime_brass.png"
        }
       },
-      "x_rock": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_rock_thaw.png"
-       }
-      },
-      "x_burlap": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_burlap.png"
-       }
-      },
       "x_crag": {
        "from": "lambert5_v",
        "textures": {
         "Txy_koori6": "assets/isle_rock_thaw.png"
+       }
+      },
+      "x_stone": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/r0_stone_wet.png"
+       }
+      },
+      "x_moonst": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_moonst.png"
+       }
+      },
+      "x_slush": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_slush.png"
        }
       }
      },
@@ -3181,16 +3167,16 @@
       "stone": "x_stone"
      },
      "extra_materials": {
+      "x_wall": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/r0_blocks_wet.png"
+       }
+      },
       "x_pale": {
        "from": "lambert5_v",
        "textures": {
         "Txy_koori6": "assets/isle_pale_wet.png"
-       }
-      },
-      "x_stone": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/r0_stone_wet.png"
        }
       },
       "x_blocks": {
@@ -3199,16 +3185,10 @@
         "Txy_koori6": "assets/isle_blocks_wet.png"
        }
       },
-      "x_trim": {
+      "x_slate": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/isle_trim.png"
-       }
-      },
-      "x_slush": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_slush.png"
+        "Txy_koori6": "assets/isle_slate.png"
        }
       },
       "x_wood": {
@@ -3223,10 +3203,10 @@
         "Txy_koori6": "assets/isle_rope.png"
        }
       },
-      "x_wall": {
+      "x_trim": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/r0_blocks_wet.png"
+        "Txy_koori6": "assets/isle_trim.png"
        }
       },
       "x_brass": {
@@ -3235,10 +3215,16 @@
         "Txy_koori6": "assets/rime_brass.png"
        }
       },
-      "x_slate": {
+      "x_stone": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/isle_slate.png"
+        "Txy_koori6": "assets/r0_stone_wet.png"
+       }
+      },
+      "x_slush": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_slush.png"
        }
       }
      },
@@ -3295,10 +3281,46 @@
       "rope": "x_rope"
      },
      "extra_materials": {
+      "x_wall": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/r0_blocks_wet.png"
+       }
+      },
+      "x_slate": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_slate.png"
+       }
+      },
+      "x_wood": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_wood.png"
+       }
+      },
       "x_grass": {
        "from": "lambert5_v",
        "textures": {
         "Txy_koori6": "assets/isle_grass.png"
+       }
+      },
+      "x_rope": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_rope.png"
+       }
+      },
+      "x_twig": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_twig.png"
+       }
+      },
+      "x_brass": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/rime_brass.png"
        }
       },
       "x_stone": {
@@ -3311,42 +3333,6 @@
        "from": "lambert5_v",
        "textures": {
         "Txy_koori6": "assets/isle_slush.png"
-       }
-      },
-      "x_wood": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_wood.png"
-       }
-      },
-      "x_twig": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_twig.png"
-       }
-      },
-      "x_rope": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_rope.png"
-       }
-      },
-      "x_wall": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/r0_blocks_wet.png"
-       }
-      },
-      "x_brass": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/rime_brass.png"
-       }
-      },
-      "x_slate": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_slate.png"
        }
       }
      },
@@ -3394,9 +3380,9 @@
        "id": "light-38",
        "actor": "light",
        "position": {
-        "x": -2560,
+        "x": -2390,
         "y": 840,
-        "z": 3490
+        "z": 3630
        },
        "brightness": 0.9
       },
@@ -3858,27 +3844,13 @@
       "cliff": "x_cliff",
       "wood": "x_wood",
       "pine": "x_pine",
-      "blocks": "x_blocks",
-      "black": "x_wall",
       "scarf": "x_grass"
      },
      "extra_materials": {
-      "x_grass": {
+      "x_cliff": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/isle_grass.png"
-       }
-      },
-      "x_blocks": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_blocks_wet.png"
-       }
-      },
-      "x_slush": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_slush.png"
+        "Txy_koori6": "assets/isle_cliff_wet.png"
        }
       },
       "x_wood": {
@@ -3887,22 +3859,22 @@
         "Txy_koori6": "assets/isle_wood.png"
        }
       },
-      "x_wall": {
+      "x_grass": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/r0_blocks_wet.png"
-       }
-      },
-      "x_cliff": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_cliff_wet.png"
+        "Txy_koori6": "assets/isle_grass.png"
        }
       },
       "x_pine": {
        "from": "lambert5_v",
        "textures": {
         "Txy_koori6": "assets/isle_pine.png"
+       }
+      },
+      "x_slush": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_slush.png"
        }
       }
      },
@@ -13391,7 +13363,7 @@
         },
         {
          "frame": 472,
-         "clip": "08_cl_cut7_wait_l.bck",
+         "clip": "wait_l.bck",
          "loop": true,
          "blend": 8
         }
@@ -15271,57 +15243,25 @@
         {
          "frame": 1,
          "value": {
-          "x": 299306.73,
-          "y": 690.13,
+          "x": 299306.7,
+          "y": 690.12,
           "z": -201258.65
-         }
-        },
-        {
-         "frame": 22,
-         "value": {
-          "x": 299300.27,
-          "y": 692.87,
-          "z": -201258.65
-         }
-        },
-        {
-         "frame": 23,
-         "value": {
-          "x": 299299.96,
-          "y": 693,
-          "z": -201258.65
-         }
-        },
-        {
-         "frame": 24,
-         "value": {
-          "x": 298649.43,
-          "y": 838,
-          "z": -200926.31
-         }
-        },
-        {
-         "frame": 25,
-         "value": {
-          "x": 298649.35,
-          "y": 838.0,
-          "z": -200926.29
          }
         },
         {
          "frame": 82,
          "value": {
-          "x": 298645.26,
-          "y": 838.0,
-          "z": -200924.92
+          "x": 299279.42,
+          "y": 699.76,
+          "z": -201258.65
          }
         },
         {
          "frame": 83,
          "value": {
-          "x": 298645.18,
-          "y": 838,
-          "z": -200924.9
+          "x": 299279.09,
+          "y": 699.88,
+          "z": -201258.65
          }
         },
         {
@@ -15581,56 +15521,24 @@
          "frame": 1,
          "value": {
           "x": 298444.37,
-          "y": 790.09,
+          "y": 790.12,
           "z": -200905.1
-         }
-        },
-        {
-         "frame": 22,
-         "value": {
-          "x": 298444.37,
-          "y": 791.91,
-          "z": -200905.1
-         }
-        },
-        {
-         "frame": 23,
-         "value": {
-          "x": 298444.37,
-          "y": 792,
-          "z": -200905.1
-         }
-        },
-        {
-         "frame": 24,
-         "value": {
-          "x": 298409.01,
-          "y": 803,
-          "z": -200869.74
-         }
-        },
-        {
-         "frame": 25,
-         "value": {
-          "x": 298409.01,
-          "y": 803.0,
-          "z": -200869.74
          }
         },
         {
          "frame": 82,
          "value": {
-          "x": 298409.01,
-          "y": 803.0,
-          "z": -200869.74
+          "x": 298444.37,
+          "y": 799.76,
+          "z": -200905.1
          }
         },
         {
          "frame": 83,
          "value": {
-          "x": 298409.01,
-          "y": 803,
-          "z": -200869.74
+          "x": 298444.37,
+          "y": 799.88,
+          "z": -200905.1
          }
         },
         {
@@ -15964,31 +15872,15 @@
         },
         {
          "frame": 1,
-         "value": 39.97826086956522
-        },
-        {
-         "frame": 22,
-         "value": 39.521739130434774
-        },
-        {
-         "frame": 23,
-         "value": 39.5
-        },
-        {
-         "frame": 24,
-         "value": 30
-        },
-        {
-         "frame": 25,
-         "value": 30.0
+         "value": 39.976190476190474
         },
         {
          "frame": 82,
-         "value": 30.0
+         "value": 38.04761904761905
         },
         {
          "frame": 83,
-         "value": 30
+         "value": 38.023809523809526
         },
         {
          "frame": 84,
@@ -16497,7 +16389,7 @@
        "faces": [
         {
          "frame": 1,
-         "face": 3
+         "face": 143
         },
         {
          "frame": 246,
@@ -16909,57 +16801,25 @@
         {
          "frame": 1,
          "value": {
-          "x": 299306.73,
-          "y": 690.13,
+          "x": 299306.7,
+          "y": 690.12,
           "z": -201258.65
-         }
-        },
-        {
-         "frame": 22,
-         "value": {
-          "x": 299300.27,
-          "y": 692.87,
-          "z": -201258.65
-         }
-        },
-        {
-         "frame": 23,
-         "value": {
-          "x": 299299.96,
-          "y": 693,
-          "z": -201258.65
-         }
-        },
-        {
-         "frame": 24,
-         "value": {
-          "x": 298649.43,
-          "y": 838,
-          "z": -200926.31
-         }
-        },
-        {
-         "frame": 25,
-         "value": {
-          "x": 298649.35,
-          "y": 838.0,
-          "z": -200926.29
          }
         },
         {
          "frame": 82,
          "value": {
-          "x": 298645.26,
-          "y": 838.0,
-          "z": -200924.92
+          "x": 299279.42,
+          "y": 699.76,
+          "z": -201258.65
          }
         },
         {
          "frame": 83,
          "value": {
-          "x": 298645.18,
-          "y": 838,
-          "z": -200924.9
+          "x": 299279.09,
+          "y": 699.88,
+          "z": -201258.65
          }
         },
         {
@@ -17219,56 +17079,24 @@
          "frame": 1,
          "value": {
           "x": 298444.37,
-          "y": 790.09,
+          "y": 790.12,
           "z": -200905.1
-         }
-        },
-        {
-         "frame": 22,
-         "value": {
-          "x": 298444.37,
-          "y": 791.91,
-          "z": -200905.1
-         }
-        },
-        {
-         "frame": 23,
-         "value": {
-          "x": 298444.37,
-          "y": 792,
-          "z": -200905.1
-         }
-        },
-        {
-         "frame": 24,
-         "value": {
-          "x": 298409.01,
-          "y": 803,
-          "z": -200869.74
-         }
-        },
-        {
-         "frame": 25,
-         "value": {
-          "x": 298409.01,
-          "y": 803.0,
-          "z": -200869.74
          }
         },
         {
          "frame": 82,
          "value": {
-          "x": 298409.01,
-          "y": 803.0,
-          "z": -200869.74
+          "x": 298444.37,
+          "y": 799.76,
+          "z": -200905.1
          }
         },
         {
          "frame": 83,
          "value": {
-          "x": 298409.01,
-          "y": 803,
-          "z": -200869.74
+          "x": 298444.37,
+          "y": 799.88,
+          "z": -200905.1
          }
         },
         {
@@ -17602,31 +17430,15 @@
         },
         {
          "frame": 1,
-         "value": 39.97826086956522
-        },
-        {
-         "frame": 22,
-         "value": 39.521739130434774
-        },
-        {
-         "frame": 23,
-         "value": 39.5
-        },
-        {
-         "frame": 24,
-         "value": 30
-        },
-        {
-         "frame": 25,
-         "value": 30.0
+         "value": 39.976190476190474
         },
         {
          "frame": 82,
-         "value": 30.0
+         "value": 38.04761904761905
         },
         {
          "frame": 83,
-         "value": 30
+         "value": 38.023809523809526
         },
         {
          "frame": 84,
@@ -18143,7 +17955,7 @@
        "faces": [
         {
          "frame": 1,
-         "face": 3
+         "face": 143
         },
         {
          "frame": 246,
@@ -20448,6 +20260,10 @@
          "clip": "08_cl_cut8_wait_l.bck",
          "loop": true,
          "blend": 0
+        },
+        {
+         "frame": 1191,
+         "mode": "wait"
         }
        ],
        "position": {
@@ -22261,7 +22077,7 @@
         },
         {
          "frame": 420,
-         "clip": "08_cl_cut7_wait_l.bck",
+         "clip": "wait_l.bck",
          "loop": true,
          "blend": 8
         }
@@ -22547,7 +22363,7 @@
           "frame": 60,
           "value": {
            "x": -4888.15,
-           "y": 605,
+           "y": 735,
            "z": 6983.08
           }
          },
@@ -22647,7 +22463,20 @@
          "loop": true,
          "blend": 0
         }
-       ]
+       ],
+       "position": {
+        "curve": "step",
+        "keys": [
+         {
+          "frame": 0,
+          "value": {
+           "x": -4200,
+           "y": 227,
+           "z": 6000
+          }
+         }
+        ]
+       }
       }
      ],
      "attach": [
@@ -23601,7 +23430,7 @@
         },
         {
          "frame": 200,
-         "clip": "08_cl_cut7_wait_l.bck",
+         "clip": "wait_l.bck",
          "loop": true,
          "blend": 8
         },
@@ -24243,7 +24072,7 @@
         },
         {
          "frame": 26,
-         "clip": "08_cl_cut7_wait_l.bck",
+         "clip": "wait_l.bck",
          "loop": true,
          "blend": 8
         }
@@ -25026,7 +24855,20 @@
          "loop": true,
          "blend": 0
         }
-       ]
+       ],
+       "position": {
+        "curve": "step",
+        "keys": [
+         {
+          "frame": 0,
+          "value": {
+           "x": -4550.0,
+           "y": 227,
+           "z": 6420.0
+          }
+         }
+        ]
+       }
       }
      ],
      "attach": [
@@ -25704,7 +25546,20 @@
          "loop": true,
          "blend": 0
         }
-       ]
+       ],
+       "position": {
+        "curve": "step",
+        "keys": [
+         {
+          "frame": 0,
+          "value": {
+           "x": -4550.0,
+           "y": 227,
+           "z": 6420.0
+          }
+         }
+        ]
+       }
       }
      ],
      "attach": [
@@ -25896,57 +25751,25 @@
         {
          "frame": 1,
          "value": {
-          "x": 299306.73,
-          "y": 690.13,
+          "x": 299306.7,
+          "y": 690.12,
           "z": -201258.65
-         }
-        },
-        {
-         "frame": 22,
-         "value": {
-          "x": 299300.27,
-          "y": 692.87,
-          "z": -201258.65
-         }
-        },
-        {
-         "frame": 23,
-         "value": {
-          "x": 299299.96,
-          "y": 693,
-          "z": -201258.65
-         }
-        },
-        {
-         "frame": 24,
-         "value": {
-          "x": 298649.43,
-          "y": 838,
-          "z": -200926.31
-         }
-        },
-        {
-         "frame": 25,
-         "value": {
-          "x": 298649.35,
-          "y": 838.0,
-          "z": -200926.29
          }
         },
         {
          "frame": 82,
          "value": {
-          "x": 298645.26,
-          "y": 838.0,
-          "z": -200924.92
+          "x": 299279.42,
+          "y": 699.76,
+          "z": -201258.65
          }
         },
         {
          "frame": 83,
          "value": {
-          "x": 298645.18,
-          "y": 838,
-          "z": -200924.9
+          "x": 299279.09,
+          "y": 699.88,
+          "z": -201258.65
          }
         },
         {
@@ -26206,56 +26029,24 @@
          "frame": 1,
          "value": {
           "x": 298444.37,
-          "y": 790.09,
+          "y": 790.12,
           "z": -200905.1
-         }
-        },
-        {
-         "frame": 22,
-         "value": {
-          "x": 298444.37,
-          "y": 791.91,
-          "z": -200905.1
-         }
-        },
-        {
-         "frame": 23,
-         "value": {
-          "x": 298444.37,
-          "y": 792,
-          "z": -200905.1
-         }
-        },
-        {
-         "frame": 24,
-         "value": {
-          "x": 298409.01,
-          "y": 803,
-          "z": -200869.74
-         }
-        },
-        {
-         "frame": 25,
-         "value": {
-          "x": 298409.01,
-          "y": 803.0,
-          "z": -200869.74
          }
         },
         {
          "frame": 82,
          "value": {
-          "x": 298409.01,
-          "y": 803.0,
-          "z": -200869.74
+          "x": 298444.37,
+          "y": 799.76,
+          "z": -200905.1
          }
         },
         {
          "frame": 83,
          "value": {
-          "x": 298409.01,
-          "y": 803,
-          "z": -200869.74
+          "x": 298444.37,
+          "y": 799.88,
+          "z": -200905.1
          }
         },
         {
@@ -26589,31 +26380,15 @@
         },
         {
          "frame": 1,
-         "value": 39.97826086956522
-        },
-        {
-         "frame": 22,
-         "value": 39.521739130434774
-        },
-        {
-         "frame": 23,
-         "value": 39.5
-        },
-        {
-         "frame": 24,
-         "value": 30
-        },
-        {
-         "frame": 25,
-         "value": 30.0
+         "value": 39.976190476190474
         },
         {
          "frame": 82,
-         "value": 30.0
+         "value": 38.04761904761905
         },
         {
          "frame": 83,
-         "value": 30
+         "value": 38.023809523809526
         },
         {
          "frame": 84,
@@ -27881,6 +27656,10 @@
          "clip": "08_cl_cut8_wait_l.bck",
          "loop": true,
          "blend": 0
+        },
+        {
+         "frame": 150,
+         "mode": "wait"
         }
        ]
       }
@@ -28501,6 +28280,10 @@
          "clip": "08_cl_cut8_wait_l.bck",
          "loop": true,
          "blend": 0
+        },
+        {
+         "frame": 150,
+         "mode": "wait"
         }
        ]
       }
@@ -29508,9 +29291,9 @@
    "stage": "stage:isle-warm",
    "room": 0,
    "position": {
-    "x": -4072,
+    "x": -3347,
     "y": -100,
-    "z": 7850
+    "z": 7785
    },
    "rotation": {
     "x": 0,
@@ -29536,9 +29319,9 @@
    "stage": "stage:isle-warm",
    "room": 0,
    "position": {
-    "x": -3588,
+    "x": -2973,
     "y": -3000,
-    "z": 6426
+    "z": 6685
    },
    "rotation": {
     "x": 0,
@@ -29564,9 +29347,9 @@
    "stage": "stage:isle-warm",
    "room": 0,
    "position": {
-    "x": -4177,
+    "x": -4207,
     "y": -100,
-    "z": -4168
+    "z": -3728
    },
    "rotation": {
     "x": 0,
@@ -29592,9 +29375,9 @@
    "stage": "stage:isle-warm",
    "room": 0,
    "position": {
-    "x": -3515,
+    "x": -3452,
     "y": -3000,
-    "z": -3506
+    "z": -2973
    },
    "rotation": {
     "x": 0,
@@ -29620,9 +29403,9 @@
    "stage": "stage:isle-warm",
    "room": 0,
    "position": {
-    "x": 3244,
+    "x": 3855,
     "y": -100,
-    "z": -5339
+    "z": -4670
    },
    "rotation": {
     "x": 0,
@@ -29648,9 +29431,9 @@
    "stage": "stage:isle-warm",
    "room": 0,
    "position": {
-    "x": 1517,
+    "x": 2045,
     "y": -4000,
-    "z": -3613
+    "z": -2860
    },
    "rotation": {
     "x": 0,
@@ -31369,7 +31152,7 @@
   {
    "id": "build",
    "type": "build_guest_mod",
-   "title": "Build the sky island for this installation"
+   "title": "Build Sky Island for this installation"
   }
  ],
  "items": [

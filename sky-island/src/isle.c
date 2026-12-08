@@ -80,26 +80,33 @@ static void gate(void* link) {
  * watcher-1/2 wake on the dial, watcher-3/4 on PAIR2_SWITCH. The code counts DEFEATED Armos: an Armos deleted while no change of stage is
  * pending (a stage change or a reload deletes them all with the next stage set; a scene only stops them, it deletes none). Two defeated:
  * PAIR2_SWITCH on. Four defeated: CLEAR_SWITCH on, the door's shutter switch, kept in the island's save group (it stays after saving and loading).
- * When the court loads, the count starts at 0; if the court is not clear and PAIR2_SWITCH is on (a save after a lost fight), it goes off again. */
-static int am_dead, am_fresh = 1;
+ * When the court loads, the count starts at 0; if the court is not clear and PAIR2_SWITCH is on (a save after a lost fight), it goes off again.
+ * The coordinator (try 5), the game's way: a room cleared by defeating its enemies keeps its switch while you stay in the stage, so a lamp's catch
+ * (the game's Search_Light_Find event reloads the island) keeps the beaten first pair: PAIR2_SWITCH stays on, the first pair's Armos are taken away
+ * again as they reappear, and the count starts at 2. Only a Game Over or leaving the island starts the court over. */
+static int am_dead, am_fresh = 1, am_keep, am_skip;
+static u32 isle_steps, isle_found_at;   /* sl_step's clock; the step a lamp last found Link (0: none since the last court load) */
 static u32 am_last_play;
 static void say_n(const char* w, int n) { char b[80]; int q = 0; while (*w && q < 70) b[q++] = *w++; b[q++] = ' '; b[q++] = '0' + n; b[q] = 0; wwhd_log(b); }
 WWHD_HOOK(WWHD_ADDR_daAM2_Delete, isle_am_del, (void* ac)) {
     u32 p = (u32)wwhd_play_get(), i = WWHD_GAME_DATA(0x101F84DC, u32), n; (void)ac;
     if (!p || !i || !same(p + WWHD_GAME_INFO_OFFSET(0x5134), ISLE)) return;
     n = p + WWHD_GAME_INFO_OFFSET(0x5140); if (*(volatile u8*)(n + 12)) return;               /* the stage is being left or reloaded: not a defeat */
+    if (am_skip > 0) { am_skip--; return; }                                                     /* a first-pair Armos the court took away again after a catch: not a defeat */
     am_dead++; say_n("isle: an Armos is defeated, defeated so far", am_dead);
     if (am_dead >= 2 && !wwhd_dSv_info_c_isSwitch(i + 0x20, PAIR2_SWITCH, 0)) { wwhd_dSv_info_c_onSwitch(i + 0x20, PAIR2_SWITCH, 0); wwhd_log("isle: the first pair of Armos is beaten: the second pair wakes"); }
     if (am_dead >= 4 && !wwhd_dSv_info_c_isSwitch(i + 0x20, CLEAR_SWITCH, 0)) { wwhd_dSv_info_c_onSwitch(i + 0x20, CLEAR_SWITCH, 0); wwhd_log("isle: all four Armos are beaten: the door's bars open"); }
 }
 /* The Armos as they run (positions and whether they have moved from where they stood): for the log, and for the guard below. */
 #define NAM 8
-static u32 am_a[NAM], am_seen[NAM], am_tick; static f32 am_x0[NAM], am_z0[NAM]; static int am_moved[NAM];
+static u32 am_a[NAM], am_seen[NAM], am_tick; static f32 am_x0[NAM], am_z0[NAM]; static int am_moved[NAM], am_gone[NAM];
 WWHD_HOOK(WWHD_ADDR_daAM2_Execute, isle_am_run, (void* ac)) {
     u32 a = (u32)ac; int k, f = -1; f32 x = *(volatile f32*)(a + 0x314), z = *(volatile f32*)(a + 0x31C);
     for (k = 0; k < NAM; k++) if (am_a[k] == a) f = k;
-    for (k = 0; k < NAM && f < 0; k++) if (!am_a[k] || am_tick > am_seen[k] + 30) { f = k; am_a[k] = a; am_x0[k] = x; am_z0[k] = z; am_moved[k] = 0; }
+    for (k = 0; k < NAM && f < 0; k++) if (!am_a[k] || am_tick > am_seen[k] + 30) { f = k; am_a[k] = a; am_x0[k] = x; am_z0[k] = z; am_moved[k] = 0; am_gone[k] = 0; }
     if (f < 0) return; am_seen[f] = am_tick;
+    if (am_keep && !am_gone[f] && (am_z0[f] + 1200.f) * (am_z0[f] + 1200.f) < 200.f * 200.f && (am_x0[f] * am_x0[f] - 640000.f) * (am_x0[f] * am_x0[f] - 640000.f) < 1e11f) {   /* watcher-1/2 (x -800 / 800, z -1200) */
+        am_gone[f] = 1; am_skip++; wwhd_fopAcM_delete_actor(a); wwhd_log("isle: a first-pair Armos stays beaten (after a catch)"); if (++am_keep > 2) am_keep = 0; return; }
     if (!am_moved[f] && (x - am_x0[f]) * (x - am_x0[f]) + (z - am_z0[f]) * (z - am_z0[f]) > 900.f) am_moved[f] = 1;
 }
 static void say_i(const char* w, int a, int b, int c) { char t[120]; int q = 0, v, d, i; int xs[3] = {a, b, c}; while (*w && q < 80) t[q++] = *w++;
@@ -108,8 +115,9 @@ static void pairs(void) {
     u32 p = (u32)wwhd_play_get(), i = WWHD_GAME_DATA(0x101F84DC, u32);
     if (!p || !i || !same(p + WWHD_GAME_INFO_OFFSET(0x5134), ISLE)) { am_fresh = 1; return; }
     if (*(volatile u8*)(p + WWHD_GAME_INFO_OFFSET(0x5140) + 12)) { am_fresh = 1; return; }   /* leaving or reloading (a Game Over): the Armos come back */
-    if (am_fresh || p != am_last_play) { am_fresh = 0; am_last_play = p; am_dead = 0; say_i("isle: court code (" DESIGN_NAME "): switches dial, pair-2, court-clear", DIAL_SWITCH, PAIR2_SWITCH, CLEAR_SWITCH);
-        if (!wwhd_dSv_info_c_isSwitch(i + 0x20, CLEAR_SWITCH, 0) && wwhd_dSv_info_c_isSwitch(i + 0x20, PAIR2_SWITCH, 0)) { wwhd_dSv_info_c_offSwitch(i + 0x20, PAIR2_SWITCH, 0); wwhd_log("isle: the court is not clear: the second pair sleeps again"); } }
+    if (am_fresh || p != am_last_play) { int caught = isle_found_at && isle_steps - isle_found_at < 900; am_fresh = 0; am_last_play = p; am_dead = 0; am_keep = 0; isle_found_at = 0; { int q_; for (q_ = 0; q_ < NAM; q_++) { am_a[q_] = 0; am_gone[q_] = 0; } }   /* a reload may give the new Armos the old ones' addresses: forget the old table */ say_i("isle: court code (" DESIGN_NAME "): switches dial, pair-2, court-clear", DIAL_SWITCH, PAIR2_SWITCH, CLEAR_SWITCH);
+        if (caught && !wwhd_dSv_info_c_isSwitch(i + 0x20, CLEAR_SWITCH, 0) && wwhd_dSv_info_c_isSwitch(i + 0x20, PAIR2_SWITCH, 0)) { am_dead = 2; am_keep = 1; wwhd_log("isle: back after a lamp's catch: the court keeps its beaten first pair (pair-2 stays on)"); }
+        else if (!wwhd_dSv_info_c_isSwitch(i + 0x20, CLEAR_SWITCH, 0) && wwhd_dSv_info_c_isSwitch(i + 0x20, PAIR2_SWITCH, 0)) { wwhd_dSv_info_c_offSwitch(i + 0x20, PAIR2_SWITCH, 0); wwhd_log("isle: the court is not clear: the second pair sleeps again"); } }
     am_tick++;
     { static u32 stuck; int k, alive = 0, sleeping = 0; for (k = 0; k < NAM; k++) if (am_a[k] && am_tick <= am_seen[k] + 3) { alive++; if (!am_moved[k]) sleeping++; }
       if (am_tick % 1800 == 0 && alive && am_dead < 4 && wwhd_dSv_info_c_isSwitch(i + 0x20, DIAL_SWITCH, 0)) for (k = 0; k < NAM; k++) if (am_a[k] && am_tick <= am_seen[k] + 3) say_i(am_moved[k] ? "isle: Armos awake at x z, defeated so far" : "isle: Armos asleep at x z, defeated so far", (int)*(volatile f32*)(am_a[k] + 0x314), (int)*(volatile f32*)(am_a[k] + 0x31C), am_dead);
@@ -318,11 +326,12 @@ static void sl_register(void) {}
 /* the port's data searchlights (p12 #966): read each lamp's state for the bots' test aid (switches 62/63, as the island's own lamps did), the spot log (spotcheck) and the found/caught log */
 static const char* const psl_ids[3] = {"lamp-1-lit", "lamp-2-lit", "lamp-3-lit"}; static wwhd_searchlight_v1 g_psl;
 static void sl_step(u32 l) {
-    static u32 tick; static u32 pmode[3]; static f32 pd2[3] = {1e12f, 1e12f, 1e12f}; int k; f32 lx = *(volatile f32*)(l + 0x314), lz = *(volatile f32*)(l + 0x31C); tick++;
+    static u32 tick; static u32 pmode[3]; static f32 pd2[3] = {1e12f, 1e12f, 1e12f}; int k; f32 lx = *(volatile f32*)(l + 0x314), lz = *(volatile f32*)(l + 0x31C); tick++; isle_steps++;
     for (k = 0; k < SL_N && k < 3; k++) {
         wwhd_actor_handle h = wwhd_actor_find(psl_ids[k]); f32 ex, ez, d2; g_psl.size = sizeof g_psl; g_psl.version = 1;
         { u32 ok_ = h ? wwhd_searchlight_state(h, &g_psl) : 0; static u32 dbg; if (dbg < 6 && (tick % 120 == 1)) { dbg++; say_i("isle: port lamp read: lamp, handle, ok", k + 1, (int)(h != 0), (int)ok_); }
           if (!ok_) { pd2[k] = 1e12f; continue; } }
+        if (g_psl.mode == 2) isle_found_at = isle_steps ? isle_steps : 1;   /* the court keeps its progress through the catch that follows (pairs) */
         if (g_psl.mode == 2 && pmode[k] != 2) wwhd_log(k == 0 ? "isle: lamp 1 found Link (port)" : k == 1 ? "isle: lamp 2 found Link (port)" : "isle: lamp 3 found Link (port)");
         pmode[k] = g_psl.mode;
         if (tick % 300 == 0) { say_i(k == 0 ? "isle: lamp 1 spot x y z" : k == 1 ? "isle: lamp 2 spot x y z" : "isle: lamp 3 spot x y z", (int)g_psl.spot.x, (int)g_psl.spot.y, (int)g_psl.spot.z); say_i("isle: port lamp mode, light%, flags", (int)g_psl.mode, (int)(g_psl.light * 100), (int)g_psl.flags); }

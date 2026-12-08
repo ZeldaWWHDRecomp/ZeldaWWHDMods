@@ -469,7 +469,7 @@
     },
     {
       "id": "sky-island",
-      "name": "The sky island and the Rime Observatory",
+      "name": "Sky Island",
       "description": "A quest to a frozen keep above the clouds, guarded by searchlights, and the Rime Observatory dungeon below with the Lampwarden and Ophion.",
       "authors": [
         "Lukas S"
@@ -491,11 +491,11 @@
         {
           "id": "build",
           "type": "build_guest_mod",
-          "title": "Build the sky island for this installation"
+          "title": "Build Sky Island for this installation"
         }
       ],
       "port_versions": {
-        "minimum": "0.6.0"
+        "minimum": "0.6.1"
       }
     }
   ]

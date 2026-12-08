@@ -21,7 +21,7 @@
 #define GATE_Z 3320.f
 #define STAGES "Z5xp70wZ5nj4pl"
 #define DUSK 1
-#define DESIGN_NAME "../freeze-try4u11/out_B"
+#define DESIGN_NAME "../freeze-try5b/out_B"
 #define RESTART_N 2
 #define RESTART_PTS {{-4200.f, 5.f, 6000.f, 118.f}, {0.f, 1800.f, -200.f, 180.f}}
 #define CONE_PITCH_SIGN 1.f
