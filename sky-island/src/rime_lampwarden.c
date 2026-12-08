@@ -341,7 +341,9 @@ static void layout_check(void) {
     if (layout_seen) { layout_seen = 1; return; }
     layout_seen = 1;
     if (sw_on(SW_LAYOUT)) return;
-    for (i = 0; i < sizeof progress; i++) if (sw_on(progress[i])) { warn_t = 12.0f; wwhd_log("rime: this save's progress is from an older version of the dungeon (no layout-2): warned"); return; }
+    /* layout-2 off with progress: the sky island's switch bug (try 5) turned it off in every dungeon visit, so such a save is far more
+     * likely that than a save from 0.10.2e or older: layout-2 is set again, without the warning */
+    for (i = 0; i < sizeof progress; i++) if (sw_on(progress[i])) { wwhd_log("rime: progress without layout-2 (the sky island's switch bug turned it off): layout-2 on again"); break; }
     sw_set(SW_LAYOUT, 1);
 }
 

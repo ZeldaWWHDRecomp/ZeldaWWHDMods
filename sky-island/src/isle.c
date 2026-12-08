@@ -163,6 +163,9 @@ WWHD_HOOK(WWHD_ADDR_daKi_Execute, isle_ki, (void* ac)) { set_check((u32)ac); }
  * Caught: inside the spot (radius 4.6 m, the FF catch capsule) and within 2.5 m of its height for 15 steps (0.5 s), moving (standing still hides him), more than
  * 20 m from the lens, and nothing between the lens and him (the game's line check against the stage's collision, as the game's searchlight does).
  * Then a short "found" moment (a sound, Link held for 1 s) and back to the lamp's point (7, 8, 9). */
+/* the bots' and spot checks' test aids, off in the package (option test_aids, the coordinator: no test aid that writes game switches
+ * runs in the published mod): reading the port's lamps for the spot log and the found log, and switches 62/63 (a lit spot near / close) */
+static int isle_test_aids(void) { static int on = -1; if (on < 0) on = wwhd_config_bool("test_aids", 0) ? 1 : 0; return on; }
 static u32 sl_near_t = 0xFFFF0000u, sl_close_t = 0xFFFF0000u;   /* sl_close_t: a lit spot within 7.5 m of Link, coming or going (switch 62: the bots back off into cover) */   /* test aid: the step a lit spot was last within 10 m of Link (switch 63 for the bots) */
 static wwhd_actor_state_v1 g_st;
 static u32 ev_calm;   /* steps since a scene last ran (isle_step); the beam cones come back only after 90 (3 s): n40b, the cone came back in the demo's last shot */   /* wwhd_actor_get writes only into the mod's own memory (p7 actor_buffer): a stack buffer is refused (e16n: bars at 0 0) */
@@ -324,7 +327,7 @@ static void sl_step(u32 l) {
 #if PORT_SL && SL_N > 0
 static void psl_noop_c(wwhd_actor_handle h, void* u, u32 r) { (void)h; (void)u; (void)r; } static void psl_noop_e(wwhd_actor_handle h, void* u, f32 dt) { (void)h; (void)u; (void)dt; }
 static const wwhd_actor_behavior_v1 psl_b = {32, 1, 0, psl_noop_c, psl_noop_e, 0, 0, 0};   /* dbg1: wwhd_actor_find gives a handle only to an actor with a registered behaviour ("zero until create dispatch"); a no-op one lets the island read the port lamps' state */
-static void sl_register(void) { int k; for (k = 0; k < SL_N && k < 3; k++) wwhd_actor_register(k == 0 ? "lamp-1-lit" : k == 1 ? "lamp-2-lit" : "lamp-3-lit", &psl_b); }
+static void sl_register(void) { int k; if (!isle_test_aids()) return; for (k = 0; k < SL_N && k < 3; k++) wwhd_actor_register(k == 0 ? "lamp-1-lit" : k == 1 ? "lamp-2-lit" : "lamp-3-lit", &psl_b); }
 #else
 static void sl_register(void) {}
 #endif
@@ -406,4 +409,5 @@ WWHD_HOOK_RETURN(WWHD_ADDR_daPy_Execute, isle_step, (u8* l)) { static int told,
 #if COURT_BARS
     court_bars();
 #endif
-     pairs(); sl_step((u32)l); restart_check((u32)l); { u32 gs = WWHD_GAME_DATA(0x101F84DC, u32); if (gs) { if (st_tick - sl_near_t < 3) wwhd_dSv_info_c_onSwitch(gs + 0x20, 63, 0); else if (wwhd_dSv_info_c_isSwitch(gs + 0x20, 63, 0)) wwhd_dSv_info_c_offSwitch(gs + 0x20, 63, 0); if (st_tick - sl_close_t < 3) wwhd_dSv_info_c_onSwitch(gs + 0x20, 62, 0); else if (wwhd_dSv_info_c_isSwitch(gs + 0x20, 62, 0)) wwhd_dSv_info_c_offSwitch(gs + 0x20, 62, 0); } } if (!warm && (ophion_beaten() || wwhd_quest_state("wren") >= 4)) warm = 1; if (warm && !told) { told = 1; wwhd_log("isle: Ophion is beaten (switch 40): the island is thawed from now on"); } redirect(); lift_off((u32)l); flight((u32)l); ledge_guard((u32)l); }
+     pairs(); if (isle_test_aids()) sl_step((u32)l); restart_check((u32)l); if (isle_test_aids()) { u32 gs = WWHD_GAME_DATA(0x101F84DC, u32), pl = (u32)wwhd_play_get();   /* the bots' test aid (switches 62/63: a lit spot near / close) on the island's own stages only: the switch block is the current stage's, and in the Rime Observatory 62 is lampwarden-down and 63 layout-2 (try 5: the Lampwarden's chest never came) */
+      if (gs && pl && (same(pl + WWHD_GAME_INFO_OFFSET(0x5134), ISLE) || same(pl + WWHD_GAME_INFO_OFFSET(0x5134), ISLE_WARM))) { if (st_tick - sl_near_t < 3) wwhd_dSv_info_c_onSwitch(gs + 0x20, 63, 0); else if (wwhd_dSv_info_c_isSwitch(gs + 0x20, 63, 0)) wwhd_dSv_info_c_offSwitch(gs + 0x20, 63, 0); if (st_tick - sl_close_t < 3) wwhd_dSv_info_c_onSwitch(gs + 0x20, 62, 0); else if (wwhd_dSv_info_c_isSwitch(gs + 0x20, 62, 0)) wwhd_dSv_info_c_offSwitch(gs + 0x20, 62, 0); } } if (!warm && (ophion_beaten() || wwhd_quest_state("wren") >= 4)) warm = 1; if (warm && !told) { told = 1; wwhd_log("isle: Ophion is beaten (switch 40): the island is thawed from now on"); } redirect(); lift_off((u32)l); flight((u32)l); ledge_guard((u32)l); }

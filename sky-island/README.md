@@ -24,6 +24,11 @@ thaws, and Wren flies home with Link.
 - Icicles hang from the faces above them; the back of the island has round boulders in snow drifts; the snow is smoother.
 - Pots along the night route, as at the Forsaken Fortress: two at each stop before a fight, and one with a sure heart before the court's Armos.
 - New faces in the cutscenes.
+- The Lampwarden's chest appears after the fight again (the island's searchlight code had switched the dungeon's "beaten" switch off); a save where this happened is repaired the next time you enter the Lamp Works.
+- The court's Armos only count when they are beaten, not when their room is unloaded.
+- No more sinking into stairs, on the island (gate lane, scaffold, court, lantern) or in the Rime Observatory.
+- The big hole by the outer bailey and the hole under the moon's back stair are closed; the moon's edge and the moat floor are clean.
+- The Rime Observatory's water: R3's trench and the orrery's moat are blue water with the game's own water layer.
 
 All models, pictures, music and sounds in this mod are original (see [assets/ASSETS.md](assets/ASSETS.md)); the game's own models,
 textures, music and sounds are only named, and the port takes them from your game.

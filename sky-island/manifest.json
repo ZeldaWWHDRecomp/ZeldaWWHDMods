@@ -3,7 +3,7 @@
  "game_id": "wwhd",
  "id": "sky-island",
  "name": "Sky Island",
- "version": "0.5.0",
+ "version": "0.5.1",
  "author": "Lukas S",
  "description": "A quest to a frozen keep above the clouds, guarded by searchlights, and the Rime Observatory, a dungeon of ice and brass below it, with the Rime Boomerang and Ophion, the Star-Eel.",
  "minimum_manager_version": "1.13.0",
@@ -2943,10 +2943,10 @@
       "crag": "x_crag"
      },
      "extra_materials": {
-      "x_trim": {
+      "x_twig": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/isle_trim.png"
+        "Txy_koori6": "assets/isle_twig.png"
        }
       },
       "x_pale": {
@@ -2955,10 +2955,10 @@
         "Txy_koori6": "assets/isle_pale_wet.png"
        }
       },
-      "x_rope": {
+      "x_trim": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/isle_rope.png"
+        "Txy_koori6": "assets/isle_trim.png"
        }
       },
       "x_wall": {
@@ -2967,22 +2967,10 @@
         "Txy_koori6": "assets/r0_blocks_wet.png"
        }
       },
-      "x_slush": {
+      "x_rock": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/isle_slush.png"
-       }
-      },
-      "x_brass": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/rime_brass.png"
-       }
-      },
-      "x_wood": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_wood.png"
+        "Txy_koori6": "assets/isle_rock_thaw.png"
        }
       },
       "x_moonst": {
@@ -2991,22 +2979,16 @@
         "Txy_koori6": "assets/isle_moonst.png"
        }
       },
+      "x_rope": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_rope.png"
+       }
+      },
       "x_blocks": {
        "from": "lambert5_v",
        "textures": {
         "Txy_koori6": "assets/isle_blocks_wet.png"
-       }
-      },
-      "x_burlap": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_burlap.png"
-       }
-      },
-      "x_moonnight": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_moonnight.png"
        }
       },
       "x_crag": {
@@ -3015,10 +2997,22 @@
         "Txy_koori6": "assets/isle_rock_thaw.png"
        }
       },
-      "x_twig": {
+      "x_wood": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/isle_twig.png"
+        "Txy_koori6": "assets/isle_wood.png"
+       }
+      },
+      "x_slush": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_slush.png"
+       }
+      },
+      "x_moonnight": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_moonnight.png"
        }
       },
       "x_stone": {
@@ -3027,10 +3021,16 @@
         "Txy_koori6": "assets/r0_stone_wet.png"
        }
       },
-      "x_rock": {
+      "x_brass": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/isle_rock_thaw.png"
+        "Txy_koori6": "assets/rime_brass.png"
+       }
+      },
+      "x_burlap": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_burlap.png"
        }
       }
      },
@@ -3257,16 +3257,22 @@
       "stone": "x_stone"
      },
      "extra_materials": {
+      "x_pale": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_pale_wet.png"
+       }
+      },
       "x_trim": {
        "from": "lambert5_v",
        "textures": {
         "Txy_koori6": "assets/isle_trim.png"
        }
       },
-      "x_pale": {
+      "x_wall": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/isle_pale_wet.png"
+        "Txy_koori6": "assets/r0_blocks_wet.png"
        }
       },
       "x_slate": {
@@ -3281,16 +3287,10 @@
         "Txy_koori6": "assets/isle_rope.png"
        }
       },
-      "x_wall": {
+      "x_blocks": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/r0_blocks_wet.png"
-       }
-      },
-      "x_brass": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/rime_brass.png"
+        "Txy_koori6": "assets/isle_blocks_wet.png"
        }
       },
       "x_slush": {
@@ -3305,10 +3305,10 @@
         "Txy_koori6": "assets/isle_wood.png"
        }
       },
-      "x_blocks": {
+      "x_brass": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/isle_blocks_wet.png"
+        "Txy_koori6": "assets/rime_brass.png"
        }
       },
       "x_stone": {
@@ -3371,6 +3371,18 @@
       "rope": "x_rope"
      },
      "extra_materials": {
+      "x_twig": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_twig.png"
+       }
+      },
+      "x_wall": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/r0_blocks_wet.png"
+       }
+      },
       "x_slate": {
        "from": "lambert5_v",
        "textures": {
@@ -3383,16 +3395,10 @@
         "Txy_koori6": "assets/isle_rope.png"
        }
       },
-      "x_wall": {
+      "x_wood": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/r0_blocks_wet.png"
-       }
-      },
-      "x_brass": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/rime_brass.png"
+        "Txy_koori6": "assets/isle_wood.png"
        }
       },
       "x_slush": {
@@ -3401,16 +3407,10 @@
         "Txy_koori6": "assets/isle_slush.png"
        }
       },
-      "x_wood": {
+      "x_brass": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/isle_wood.png"
-       }
-      },
-      "x_twig": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_twig.png"
+        "Txy_koori6": "assets/rime_brass.png"
        }
       },
       "x_stone": {
@@ -3943,28 +3943,28 @@
         "Txy_koori6": "assets/isle_cliff_wet.png"
        }
       },
-      "x_slush": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_slush.png"
-       }
-      },
       "x_wood": {
        "from": "lambert5_v",
        "textures": {
         "Txy_koori6": "assets/isle_wood.png"
        }
       },
-      "x_pine": {
+      "x_slush": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/isle_pine.png"
+        "Txy_koori6": "assets/isle_slush.png"
        }
       },
       "x_grass": {
        "from": "lambert5_v",
        "textures": {
         "Txy_koori6": "assets/isle_grass.png"
+       }
+      },
+      "x_pine": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_pine.png"
        }
       }
      },
@@ -8405,7 +8405,8 @@
      "light_colour": "#8a96c8",
      "fog_colour": "#2d5a90",
      "fog_near": 0,
-     "fog_far": 72
+     "fog_far": 72,
+     "water_colour": "#00124e"
     },
     "scholar": {
      "stage": "Orichh",
@@ -8423,7 +8424,8 @@
      "light_colour": "#90a8d8",
      "fog_colour": "#5f8fc0",
      "fog_near": 0,
-     "fog_far": 50
+     "fog_far": 50,
+     "water_colour": "#00124e"
     },
     "waterworks": {
      "stage": "MiniHyo",
@@ -31257,6 +31259,12 @@
   }
  ],
  "options": [
+  {
+   "id": "test_aids",
+   "type": "bool",
+   "name": "Bot test aids: the lamps' spot log and switches 62/63 (for testing)",
+   "default": false
+  },
   {
    "id": "hold_seconds",
    "type": "number",
