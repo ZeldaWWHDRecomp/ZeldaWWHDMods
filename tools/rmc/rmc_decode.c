@@ -2,7 +2,7 @@
  * rmc_decode.c: reference decoder of .rmc music assets, for reviewers: lists the tracks, or writes one as a 32 kHz stereo WAV.
  *   cc -O2 -o rmc_decode tools/rmc/rmc_decode.c
  *   ./rmc_decode music.rmc                      the tracks
- *   ./rmc_decode music.rmc <track> out.wav      one track, once through (a loop's seam is included at its end) */
+ *   ./rmc_decode music.rmc <track> out.wav      one track, once through, frame by frame as a mod plays it */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -27,14 +27,13 @@ int main(int argc, char** argv) {
         return 0;
     }
     s32 t = rmc_find(&pack, argv[2]); if (t < 0) { fprintf(stderr, "no track %s\n", argv[2]); return 1; }
-    u32 frames = rmc_frames(&pack, (u32)t), loop = rmc_loops(&pack, (u32)t), count = loop ? frames : frames - 1;
+    u32 frames = rmc_frames(&pack, (u32)t), count = frames;
     FILE* out = fopen(argv[3], "wb"); if (!out) { perror(argv[3]); return 1; }
     u32 bytes = count * RC_N * 4;
     fwrite("RIFF", 1, 4, out); put32(out, 36 + bytes); fwrite("WAVEfmt ", 1, 8, out); put32(out, 16); put16(out, 1); put16(out, 2);
     put32(out, 32000); put32(out, 32000 * 4); put16(out, 4); put16(out, 16); fwrite("data", 1, 4, out); put32(out, bytes);
     static rc_dec d; static f32 l[RC_N], r[RC_N];
     rmc_open(&d, &pack, (u32)t);
-    if (!loop) rc_frame(&d, l, r);              /* the first frame's output is only the fade-in of its window */
     for (u32 i = 0; i < count; ++i) {
         rc_frame(&d, l, r);
         for (u32 k = 0; k < RC_N; ++k) {
