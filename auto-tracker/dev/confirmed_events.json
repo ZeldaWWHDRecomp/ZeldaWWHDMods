@@ -2,6 +2,47 @@
   "note": "Checks that are collected when story event bits are set, taken from the [watch] lines of the in-game log. Every selector listed must be set (byte in the high byte, mask in the low byte, as wwhd_save_event_test takes them). gen_chest_table.py adds them to src/chest_table.h. Entries with a 'from' field are taken from the port's achievement conditions (runtime/src/mods/achievements_goals.h), not yet seen in this mod's log: when you do the check, the [watch] line should name the same selector.",
   "events": [
     {
+      "name": "Windfall Island - Cafe Postman Delivery",
+      "selectors": [
+        "0x6A02"
+      ]
+    },
+    {
+      "name": "Windfall Island - Pompie & Vera Secret Meeting Photo",
+      "selectors": [
+        "0x6904"
+      ]
+    },
+    {
+      "name": "Great Sea - Cyclos",
+      "selectors": [
+        "0x3D01",
+        "0x2710"
+      ]
+    },
+    {
+      "name": "Great Sea - Salvage Corp Gift",
+      "selectors": [
+        "0x6980",
+        "0x1410"
+      ]
+    },
+    {
+      "name": "Tower of the Gods - Stone Tablet",
+      "selectors": [
+        "0x2510"
+      ],
+      "note": "Seen in stage Siren as the tablet was read; no second bit was logged."
+    },
+    {
+      "name": "Tingle Island - Ankle All Statues Reward",
+      "selectors": [
+        "0x1240",
+        "0x1D08"
+      ],
+      "note": "Seen together with 0x1D01, 0x1D02 and 0x1D04 when all five statues were handed over; two selectors are the most an entry can hold."
+    },
+    {
       "name": "Windfall Island - Tott Teach Rhythm",
       "selectors": [
         "0x0B08",
@@ -255,6 +296,150 @@
         "0x2620"
       ],
       "note": "the reward was Treasure Chart 46; 0x2620 was set at the end of the log just before the chart appeared (byte 0xD7 bit 0x80); the log also showed 0x2440, 0x2640 (probably the minigame starting) and a flickering 0x2680"
+    },
+    {
+      "name": "Northern Fairy Island - Great Fairy",
+      "selectors": [
+        "0x3020"
+      ],
+      "note": "seen in the game log (stage Fairy01)"
+    },
+    {
+      "name": "Eastern Fairy Island - Great Fairy",
+      "selectors": [
+        "0x3008"
+      ],
+      "note": "seen in the game log (stage Fairy02)"
+    },
+    {
+      "name": "Western Fairy Island - Great Fairy",
+      "selectors": [
+        "0x3002"
+      ],
+      "note": "seen in the game log (stage Fairy03)"
+    },
+    {
+      "name": "Southern Fairy Island - Great Fairy",
+      "selectors": [
+        "0x3004"
+      ],
+      "note": "seen in the game log (stage Fairy06)"
+    },
+    {
+      "name": "Outset Island - Great Fairy",
+      "selectors": [
+        "0x3010"
+      ],
+      "note": "by elimination: the HD decompilation has six fairy bits (d_a_bigelf.cpp l_eventFlags) and the other four are seen; not yet seen in the game",
+      "tentative": true
+    },
+    {
+      "name": "Thorned Fairy Island - Great Fairy",
+      "selectors": [
+        "0x3001"
+      ],
+      "note": "by elimination: the HD decompilation has six fairy bits (d_a_bigelf.cpp l_eventFlags) and the other four are seen; not yet seen in the game",
+      "tentative": true
+    },
+    {
+      "name": "Rock Spire Isle - Beedle 900 Rupee Item",
+      "selectors": [
+        "0x2008"
+      ],
+      "note": "seen in the game log (stage Obshop) when buying the 900 rupee item; the shop sets it for the slot whatever the randomizer puts in it"
+    },
+    {
+      "name": "Rock Spire Isle - Beedle 500 Rupee Item",
+      "selectors": [
+        "0x2020"
+      ],
+      "note": "by analogy with the 900 rupee item (seen): d_a_npc_bs1_msg.cpp sets 0x2020 for the bottle slot; not yet seen in the game",
+      "tentative": true
+    },
+    {
+      "name": "Rock Spire Isle - Beedle 950 Rupee Item",
+      "selectors": [
+        "0x2010"
+      ],
+      "note": "by analogy with the 900 rupee item (seen): d_a_npc_bs1_msg.cpp sets 0x2010 for the heart piece slot; not yet seen in the game",
+      "tentative": true
+    },
+    {
+      "name": "Windfall Island - Zunari Exotic Flower",
+      "selectors": [
+        "0x6940"
+      ],
+      "note": "seen in the game log (stage sea) when handing over the Exotic Flower, the step that gives the Magic Armor; a single bit"
+    },
+    {
+      "name": "Windfall Island - Kane Decorate Shop Guru",
+      "selectors": [
+        "0x2410"
+      ],
+      "note": "seen in the game log (stage sea); Kane's four decorations each set one bit in byte 36"
+    },
+    {
+      "name": "Windfall Island - Kane Decorate Postman Statue",
+      "selectors": [
+        "0x2408"
+      ],
+      "note": "seen in the game log (stage sea)"
+    },
+    {
+      "name": "Windfall Island - Kane Decorate Six Flags",
+      "selectors": [
+        "0x2404"
+      ],
+      "note": "seen in the game log (stage sea)"
+    },
+    {
+      "name": "Windfall Island - Kane Decorate Six Idols",
+      "selectors": [
+        "0x2402"
+      ],
+      "note": "seen in the game log (stage sea)"
+    },
+    {
+      "name": "Windfall Island - Sam Decorate Island",
+      "selectors": [
+        "0x1B10"
+      ],
+      "note": "seen in the game log (stage sea); the HD decompilation sets it in d_a_npc_people_msg.cpp"
+    },
+    {
+      "name": "Windfall Island - Kamo Full Moon Picture",
+      "selectors": [
+        "0x6910"
+      ],
+      "note": "seen in the game log (stage sea); a single bit"
+    },
+    {
+      "name": "Windfall Island - Battle Squid First Prize",
+      "selectors": [
+        "0xFE01"
+      ],
+      "note": "the win counter is a 3-bit register at 0xFE07 (d_a_npc_kg1_dialogue.cpp): 1 = first prize (0xFE01 set), 2 = second prize (0xFE01 cleared, 0xFE02 set). Seen in the game log. 0xFE01 only shows between the first and second prize, so the tracker has to see it once; the mark is kept afterwards"
+    },
+    {
+      "name": "Windfall Island - Battle Squid Second Prize",
+      "selectors": [
+        "0xFE02"
+      ],
+      "note": "win counter value 2 (0xFE02 set, 0xFE01 cleared), seen in the game log; also set at value 3"
+    },
+    {
+      "name": "Windfall Island - Battle Squid Under 20 Prize",
+      "selectors": [
+        "0xFF01"
+      ],
+      "note": "first high-score reward: register 0xFF07 in d_a_npc_kg1_dialogue.cpp (value 1 gives item 0xF1); 0xFF01 was set in the game log when the first and the under-20 reward came together, so it is not yet seen on its own"
+    },
+    {
+      "name": "Windfall Island - Auction 100 Rupee",
+      "selectors": [
+        "0x1002"
+      ],
+      "note": "seen in the game log (stage Orichh) with 0x1408 and 0x6B01; 0x1002 is in the same byte as the other auction items' bits (0x1080, 0x1040, 0x1020). 0x1408 is set by the HD decompilation in the auction dialogue when you agree to bid (d_a_npc_auction.cpp, message 0x27DF), so it is not used. 0x6B01 is unexplained"
     }
   ]
 }

@@ -50,6 +50,21 @@
    "name": "Tower of the Gods - Eastern Pot in Big Key Chest Room",
    "stage": "Siren",
    "flag": 1
+  },
+  {
+   "name": "Forest Haven - On Tree Branch",
+   "stage": "Omori",
+   "flag": 2
+  },
+  {
+   "name": "Forbidden Woods - Highest Pot in Vine Maze",
+   "stage": "kindan",
+   "flag": 22
+  },
+  {
+   "name": "Headstone Island - Top of Island",
+   "stage": "sea",
+   "flag": 8
   }
  ]
 }

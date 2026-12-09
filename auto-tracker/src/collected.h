@@ -34,6 +34,7 @@ void collected_note_chest(unsigned int params, unsigned int reward, int room);
 
 /* Forget everything collected (a new file, or the option "Reset collected checks"). */
 void collected_note_salvage(unsigned int save_number, int room);
+void collected_note_octo(int room);
 void collected_reset(void);
 
 #endif

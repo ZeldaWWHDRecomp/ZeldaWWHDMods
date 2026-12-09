@@ -63,12 +63,12 @@ static void count_check_states(void) {
         if (!checks_in_scope(l)) {
             continue;
         }
-        if (collected_is(l)) {
-            continue; /* done: it leaves the list */
-        }
         r = lg_loc_region[l];
-        total_count++;
+        total_count++; /* the total stays the same when a check is done; only available and possible go down */
         region_total[r]++;
+        if (collected_is(l)) {
+            continue; /* done: it leaves the list and the available count */
+        }
         if (check_state[l] == CHECK_AVAILABLE) {
             available_count++;
             region_available[r]++;
@@ -153,7 +153,7 @@ void checks_update(void) {
     autotracker_log_int("checks", "available: ", (int)available_count);
     autotracker_log_int("checks", "possible: ", (int)possible_count);
     autotracker_log_int("checks", "collected (hidden): ", (int)collected_count());
-    autotracker_log_int("checks", "tracked in scope, not yet collected: ", (int)total_count);
+    autotracker_log_int("checks", "checks in scope (the total, collected ones included): ", (int)total_count);
 }
 
 bool checks_loaded(void) {

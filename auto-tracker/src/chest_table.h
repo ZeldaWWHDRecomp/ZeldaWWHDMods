@@ -208,9 +208,15 @@ static const AtChest at_chests[AT_CHEST_COUNT] = {
     {0x64FA2149U, {'k', 'e', 'n', 'r', 'o', 'o', 'm', '\0'}, 0, -1, 0x0000}, /* Hyrule Castle - Sword Chamber Chest */
 };
 
-#define AT_EVENT_COUNT 35
+#define AT_EVENT_COUNT 61
 
 static const AtEvent at_events[AT_EVENT_COUNT] = {
+    {0xFC2B3491U, {0x6A02, 0x0000}}, /* Windfall Island - Cafe Postman Delivery */
+    {0xFBE349D5U, {0x6904, 0x0000}}, /* Windfall Island - Pompie & Vera Secret Meeting Photo */
+    {0x0D6B05D7U, {0x3D01, 0x2710}}, /* Great Sea - Cyclos */
+    {0x70D1ACB9U, {0x6980, 0x1410}}, /* Great Sea - Salvage Corp Gift */
+    {0x82247803U, {0x2510, 0x0000}}, /* Tower of the Gods - Stone Tablet */
+    {0xE9C613ECU, {0x1240, 0x1D08}}, /* Tingle Island - Ankle All Statues Reward */
     {0x9B12EE68U, {0x0B08, 0x0C40}}, /* Windfall Island - Tott Teach Rhythm */
     {0x763D6108U, {0x2708, 0x0000}}, /* Dragon Roost Island - Wind Shrine */
     {0xAFE6A75BU, {0x2702, 0x0000}}, /* Dragon Roost Island - Baito Mail Game */
@@ -246,6 +252,26 @@ static const AtEvent at_events[AT_EVENT_COUNT] = {
     {0xE4A36617U, {0xC510, 0x1420}}, /* Windfall Island - Maggie's Father Give 20 Skull Necklaces */
     {0xB66FBF4AU, {0x3180, 0x0000}}, /* Two Eye Reef - Big Octo Great Fairy */
     {0x4C1064CAU, {0x2620, 0x0000}}, /* Windfall Island - Dampa Pig Minigame */
+    {0x83223504U, {0x3020, 0x0000}}, /* Northern Fairy Island - Great Fairy */
+    {0x7251AB2CU, {0x3008, 0x0000}}, /* Eastern Fairy Island - Great Fairy */
+    {0xCF0104E6U, {0x3002, 0x0000}}, /* Western Fairy Island - Great Fairy */
+    {0x005979EAU, {0x3004, 0x0000}}, /* Southern Fairy Island - Great Fairy */
+    {0x66675E11U, {0x3010, 0x0000}}, /* Outset Island - Great Fairy */
+    {0x47DAA520U, {0x3001, 0x0000}}, /* Thorned Fairy Island - Great Fairy */
+    {0x53BB31E5U, {0x2008, 0x0000}}, /* Rock Spire Isle - Beedle 900 Rupee Item */
+    {0xB33BCB31U, {0x2020, 0x0000}}, /* Rock Spire Isle - Beedle 500 Rupee Item */
+    {0x8823259EU, {0x2010, 0x0000}}, /* Rock Spire Isle - Beedle 950 Rupee Item */
+    {0x6EB22570U, {0x6940, 0x0000}}, /* Windfall Island - Zunari Exotic Flower */
+    {0xDEBBFB79U, {0x2410, 0x0000}}, /* Windfall Island - Kane Decorate Shop Guru */
+    {0x3DF99BC2U, {0x2408, 0x0000}}, /* Windfall Island - Kane Decorate Postman Statue */
+    {0x80FFADF7U, {0x2404, 0x0000}}, /* Windfall Island - Kane Decorate Six Flags */
+    {0x709B354BU, {0x2402, 0x0000}}, /* Windfall Island - Kane Decorate Six Idols */
+    {0x6E5D0A17U, {0x1B10, 0x0000}}, /* Windfall Island - Sam Decorate Island */
+    {0xAFC7CF28U, {0x6910, 0x0000}}, /* Windfall Island - Kamo Full Moon Picture */
+    {0xE710DC5EU, {0xFE01, 0x0000}}, /* Windfall Island - Battle Squid First Prize */
+    {0x70A2E2DCU, {0xFE02, 0x0000}}, /* Windfall Island - Battle Squid Second Prize */
+    {0x78A54058U, {0xFF01, 0x0000}}, /* Windfall Island - Battle Squid Under 20 Prize */
+    {0x4C2ABC73U, {0x1002, 0x0000}}, /* Windfall Island - Auction 100 Rupee */
 };
 
 #define AT_TREASURE_COUNT 48
@@ -301,7 +327,7 @@ static const AtTreasure at_treasures[AT_TREASURE_COUNT] = {
     {0xE9A2BDA1U, 49}, /* Five Star Isles - Sunken Treasure */
 };
 
-#define AT_ITEM_COUNT 10
+#define AT_ITEM_COUNT 13
 
 static const AtItem at_items[AT_ITEM_COUNT] = {
     {0xE954B98CU, {'M', '_', 'N', 'e', 'w', 'D', '2', '\0'}, 3}, /* Dragon Roost Cavern - Bird's Nest */
@@ -314,6 +340,9 @@ static const AtItem at_items[AT_ITEM_COUNT] = {
     {0xE94FD3A4U, {'k', 'i', 'n', 'd', 'a', 'n', '\0', '\0'}, 1}, /* Forbidden Woods - Pot High Above Hollow Tree */
     {0xA415ABBDU, {'S', 'i', 'r', 'e', 'n', '\0', '\0', '\0'}, 0}, /* Tower of the Gods - Pot Behind Bombable Wall */
     {0x2D294F6DU, {'S', 'i', 'r', 'e', 'n', '\0', '\0', '\0'}, 1}, /* Tower of the Gods - Eastern Pot in Big Key Chest Room */
+    {0x967FECF0U, {'O', 'm', 'o', 'r', 'i', '\0', '\0', '\0'}, 2}, /* Forest Haven - On Tree Branch */
+    {0x0BAF5760U, {'k', 'i', 'n', 'd', 'a', 'n', '\0', '\0'}, 22}, /* Forbidden Woods - Highest Pot in Vine Maze */
+    {0xC00C7D4BU, {'s', 'e', 'a', '\0', '\0', '\0', '\0', '\0'}, 8}, /* Headstone Island - Top of Island */
 };
 
 #define AT_BOSS_COUNT 6

@@ -139,12 +139,6 @@ Check the engine against an independent evaluation of the YAML (compiles `src/lo
 python3 dev/test_logic.py ../../port 60
 ```
 
-`dev/hud_harness.c` runs `checks.c` and `hud.c` with the host services stubbed and prints the panel for a few item sets:
-
-```sh
-gcc -I<sdk>/runtime/guest/include -Isrc -o /tmp/hud_harness dev/hud_harness.c && /tmp/hud_harness
-```
-
 Table and collected-checks tests (a synthetic extracted game is built on the fly; no game dump needed). The argument is
 the SDK's include folder, needed for the native test of `src/collected.c`:
 

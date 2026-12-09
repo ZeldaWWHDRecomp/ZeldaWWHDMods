@@ -48,5 +48,12 @@ void salvage_tracker_on_done(void* unused)
     autotracker_log_int("salvage", "  chart save number: ", (int)slot[SALVAGE_SLOT_SAVE_NUMBER]);
     autotracker_log_int("salvage", "  kind: ", (int)slot[SALVAGE_SLOT_KIND]);
     autotracker_log_int("salvage", "  item: ", (int)slot[SALVAGE_SLOT_ITEM]);
-    collected_note_salvage(slot[SALVAGE_SLOT_SAVE_NUMBER], room);
+    /* kind 0 is a sunken treasure (a chart's map); kind 2 is a Big Octo's reward (the decompilation's salvage kinds) */
+    if (slot[SALVAGE_SLOT_KIND] == 0) {
+        collected_note_salvage(slot[SALVAGE_SLOT_SAVE_NUMBER], room);
+    } else if (slot[SALVAGE_SLOT_KIND] == 2) {
+        collected_note_octo(room);
+    } else {
+        autotracker_log_int("salvage", "unhandled kind, not collecting anything: ", (int)slot[SALVAGE_SLOT_KIND]);
+    }
 }

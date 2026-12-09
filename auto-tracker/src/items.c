@@ -58,20 +58,25 @@ static void read_charts(Save d, short* sure, short* most) {
     }
     if ((int)count != last_count) {
         last_count = (int)count;
-        autotracker_log_int("items", "treasure and triforce charts in the save: ", (int)count);
+        autotracker_log_int("items", "charts of every kind in the save (only treasure and triforce charts open sunken treasures): ", (int)count);
     }
 }
 
 /* Tingle statues seen as story event bits when the player receives them (selector = byte << 8 | mask). Wind 0x6A40 was
- * seen at its chest; Forbidden 0x6A08 came with Maggie's gift (0x6A01 is that gift's own bit). The other three are not
- * known yet: they are still counted from the chests the tracker saw opened. */
+ * seen at its chest; Forbidden 0x6A08 came with Maggie's gift (0x6A01 is that gift's own bit). Goddess 0x6A10, Earth 0x6A20 and
+ * Dragon 0x6A04 were seen in the player's logs. */
 static void read_statues(short* sure, short* most) {
     static const struct { unsigned short item; unsigned char byte, mask; } statues[] = {
         {79, 106, 0x08},  /* Forbidden */
         {82, 106, 0x40},  /* Wind */
+        {80, 106, 0x10},  /* Goddess */
+        {81, 106, 0x20},  /* Earth */
+        {78, 106, 0x04},  /* Dragon */
     };
+    static int last_count = -1;
     unsigned char events[FLAGS_EVENT_BYTES];
     unsigned int i;
+    int count = 0;
 
     if (!read_event_flags(events)) {
         return;
@@ -80,6 +85,56 @@ static void read_statues(short* sure, short* most) {
         if (events[statues[i].byte] & statues[i].mask) {
             sure[statues[i].item] = 1;
             most[statues[i].item] = 1;
+            count++;
+        } else {
+            /* The save shows every statue the player has, so one that is not there is not held (not merely possible). */
+            sure[statues[i].item] = 0;
+            most[statues[i].item] = 0;
+        }
+    }
+    if (count != last_count) {
+        last_count = count;
+        autotracker_log_int("items", "Tingle statues found in the save's event bits (of 5): ", count);
+    }
+}
+
+/* Delivery Bag (dSv mReserve, 8 slots at 0x86). Item ids 0x98 to 0x9C are the letters and the Cabana Deed. An item leaves the
+ * bag once it is handed over, so every one the bag has shown is remembered (letters.bin, one bit per item) and counts as held
+ * from then on. An item never seen is not held: it is neither sure nor possible. */
+#define OFF_DELIVERY_BAG 0x86
+
+static void read_delivery_bag(Save d, short* sure, short* most) {
+    static unsigned char seen;
+    static bool loaded;
+    unsigned char before;
+    unsigned int n;
+
+    if (!loaded) {
+        unsigned char b = 0;
+
+        loaded = true;
+        if (wwhd_file_read("letters.bin", &b, 1) == 1) {
+            seen = b;
+        }
+    }
+    before = seen;
+    for (n = 0; n < 8; n++) {
+        unsigned int id = d[OFF_DELIVERY_BAG + n];
+
+        if (id >= 0x98 && id <= 0x9C) {
+            seen |= (unsigned char)(1u << (id - 0x98));
+        }
+    }
+    if (seen != before) {
+        wwhd_file_write("letters.bin", &seen, 1);
+        autotracker_log_int("items", "delivery items seen in the bag (bit mask, saved): ", seen);
+    }
+    for (n = 0; n < 5; n++) {
+        unsigned int idx = lg_game_item[0x98 + n];
+
+        if (idx < LG_ITEMS) {
+            sure[idx] = (short)((seen >> n) & 1u);
+            most[idx] = sure[idx];
         }
     }
 }
@@ -263,6 +318,7 @@ bool read_items_from_save(short* sure, short* most) {
 
     read_charts(d, sure, most);
     read_statues(sure, most);
+    read_delivery_bag(d, sure, most);
 
     /* Statues, letters and keys found in chests the player has opened (and charts, which the save already showed). */
     collected_apply_items(sure, most);

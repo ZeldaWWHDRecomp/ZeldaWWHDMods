@@ -32,6 +32,10 @@ standard = int(re.search(r"LG_PRESET_STANDARD\s+(0x[0-9A-Fa-f]+|\d+)", logic).gr
 tracked = set(re.findall(r"/\* (.*?) \*/", table))
 tracked |= set(json.loads((root / "dev/item_flags.json").read_text()).keys()) if isinstance(json.loads((root / "dev/item_flags.json").read_text()), dict) else set()
 
+# Checks found by a hook (collected.c), not by the table: the Big Octos, from the salvage hook.
+hooked = re.findall(r'"([^"]+ - Big Octo)"', (root / "src/collected.c").read_text())
+tracked |= set(hooked)
+
 notes_path = root / "dev/untracked_notes.json"
 notes = json.loads(notes_path.read_text()) if notes_path.exists() else {}
 
@@ -51,6 +55,10 @@ for e in json.loads((root / "dev/confirmed_events.json").read_text())["events"]:
         unconfirmed.append((e["name"], ", ".join(e["selectors"]), "bit found in the HD decompilation: " + e["decomp"].split(": ", 1)[-1] + "; not yet seen in the game"))
     elif "from" in e or "tentative" in note or "unverified" in note or "no flag of its own" in note:
         unconfirmed.append((e["name"], ", ".join(e["selectors"]), e.get("from") or note))
+
+for n in hooked:
+    if n != "Diamond Steppe Island - Big Octo":
+        unconfirmed.append((n, "salvage hook, kind 2", "same hook as Diamond Steppe (seen in the game); its sea room is assumed to be the island's room number, not yet seen"))
 
 total = sum(len(v) for g in groups.values() for v in g.values())
 out = ["# Checks the tracker cannot detect yet", "",

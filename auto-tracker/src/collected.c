@@ -323,6 +323,45 @@ void collected_note_salvage(unsigned int save_number, int room) {
     autotracker_log_int("salvage", "  chart save number: ", (int)save_number);
 }
 
+static bool same_text(const char* a, const char* b) {
+    while (*a && *a == *b) {
+        a++;
+        b++;
+    }
+    return *a == *b;
+}
+
+/* A Big Octo's reward was salvaged (salvage kind 2) in sea room `room` (island N is room N; seen at room 36). */
+void collected_note_octo(int room) {
+    static const struct { int room; const char* name; } octos[] = {
+        {6, "Seven Star Isles - Big Octo"},
+        {17, "Tingle Island - Big Octo"},
+        {20, "Fire Mountain - Big Octo"},
+        {33, "Private Oasis - Big Octo"},
+        {36, "Diamond Steppe Island - Big Octo"},
+    };
+    unsigned int i, l;
+
+    for (i = 0; i < sizeof octos / sizeof octos[0]; i++) {
+        if (octos[i].room != room) {
+            continue;
+        }
+        for (l = 0; l < LG_LOCS; l++) {
+            if (same_text(logic_location_name(l), octos[i].name)) {
+                if (!collected_done_flags[l]) {
+                    autotracker_log_text("collect", "big octo: ", octos[i].name, "");
+                    collected_done_flags[l] = 1;
+                    collected_item_ids[l] = CT_NO_ITEM;
+                    collected_recount();
+                    collected_save_to_disk();
+                }
+                return;
+            }
+        }
+    }
+    autotracker_log_int("salvage", "no Big Octo known in sea room ", room);
+}
+
 bool collected_ready(void) {
     return collected_total > 0;
 }
