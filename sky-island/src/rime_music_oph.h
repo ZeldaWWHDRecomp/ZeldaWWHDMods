@@ -39,29 +39,40 @@ enum { OM_IDLE = 0, OM_MAIN = 1, OM_PHASE2 = 2, OM_VICTORY = 3, OM_PHASE3 = 4, O
 #define OM_MS(ms) ((u32)(ms) * 48u)
 
 typedef struct { s32 track; u32 block, loop, active, fading, ramp, wait; f32 gain, step, to; } om_voice;   /* wait: blocks before it begins */
-typedef struct { rc_dec dec; f32 buf[2][RC_N]; u32 pos; f32 l, r; } om_source;
+/* 32 -> 48 kHz: a polyphase low-pass (3 phases x 20 taps, Kaiser beta 8, cutoff 15 kHz at 96 kHz; each phase sums to 1, so the
+ * level is the straight line's). The straight line left a mirror of the music above 16 kHz (-37 dB at 18 kHz, -87 dB at 20 kHz
+ * now) and dulled 10-14 kHz by 2-5 dB (now 0.1 dB at 12 kHz). Cost: 20 multiply-adds per output sample and channel. */
+#define OM_UP_TAPS 20
+#define OM_UP_HIST (OM_UP_TAPS - 1)
+static const f32 om_up[3][OM_UP_TAPS] = {
+    {-0.00004803f, 0.00048676f, -0.00197245f, 0.00559644f, -0.01277909f, 0.02506280f, -0.04404028f, 0.07217307f, -0.11771689f, 0.23587603f, 0.89929606f, -0.07512150f, 0.01198273f, 0.00661878f, -0.01098645f, 0.00957753f, -0.00636195f, 0.00335985f, -0.00135206f, 0.00034866f},
+    {0.00005429f, -0.00009892f, -0.00030968f, 0.00224143f, -0.00765556f, 0.01964936f, -0.04312201f, 0.08784165f, -0.18605056f, 0.62744999f, 0.62744999f, -0.18605056f, 0.08784165f, -0.04312201f, 0.01964936f, -0.00765556f, 0.00224143f, -0.00030968f, -0.00009892f, 0.00005429f},
+    {0.00034866f, -0.00135206f, 0.00335985f, -0.00636195f, 0.00957753f, -0.01098645f, 0.00661878f, 0.01198273f, -0.07512150f, 0.89929606f, 0.23587603f, -0.11771689f, 0.07217307f, -0.04404028f, 0.02506280f, -0.01277909f, 0.00559644f, -0.00197245f, 0.00048676f, -0.00004803f}
+};
+typedef struct { rc_dec dec; f32 buf[2][RC_N]; u32 pos; f32 hist[OM_UP_HIST * 2]; } om_source;   /* hist: the last frames before the block (L R) */
 static om_voice om_v[OM_VOICES];
 static om_source om_src[OM_VOICES];
 static u32 om_cue = OM_IDLE, om_main, om_stunned, om_stun_voice, om_stun_want, om_has_main, om_wraps, om_logging;
 static u32 om_duck;             /* blocks until the round comes back after a lantern cue */
 static s32 om_stream = -1, om_capacity;
 static unsigned long long om_epoch, om_frames_out;
-static f32 om_mix[(OM_BLOCK_FRAMES + 1) * 2], om_acc[OM_OUT_FRAMES * 2];
+static f32 om_mix[(OM_BLOCK_FRAMES + OM_UP_HIST) * 2], om_acc[OM_OUT_FRAMES * 2];
 static s16 om_out[OM_OUT_FRAMES * 2 * OM_CHUNKS];
 static u32 om_out_left, om_out_pos;
 
 static void om_log(const char* m) { if (om_logging) wwhd_log(m); }
 static void om_log_int(const char* m, int v) { if (om_logging) wwhd_log_int(m, v); }
 
-/* the next block of a voice: left/right at 32 kHz in om_mix[2..]; om_mix[0..1] is the last sample before the block */
+/* the next block of a voice: left/right at 32 kHz in om_mix[2 * OM_UP_HIST..]; before it the voice's last OM_UP_HIST frames */
 static void om_decode(u32 k) {
     om_source* q = &om_src[k];
-    om_mix[0] = q->l; om_mix[1] = q->r;
+    for (u32 i = 0; i < OM_UP_HIST * 2; ++i) om_mix[i] = q->hist[i];
+    f32* x = om_mix + 2 * OM_UP_HIST;
     for (u32 i = 0; i < OM_BLOCK_FRAMES;) {
         if (q->pos == RC_N) { rc_frame(&q->dec, q->buf[0], q->buf[1]); q->pos = 0; }
-        for (; i < OM_BLOCK_FRAMES && q->pos < RC_N; ++i, ++q->pos) { om_mix[2 * i + 2] = q->buf[0][q->pos] * 32767.0f; om_mix[2 * i + 3] = q->buf[1][q->pos] * 32767.0f; }
+        for (; i < OM_BLOCK_FRAMES && q->pos < RC_N; ++i, ++q->pos) { x[2 * i] = q->buf[0][q->pos] * 32767.0f; x[2 * i + 1] = q->buf[1][q->pos] * 32767.0f; }
     }
-    q->l = om_mix[2 * OM_BLOCK_FRAMES]; q->r = om_mix[2 * OM_BLOCK_FRAMES + 1];
+    for (u32 i = 0; i < OM_UP_HIST * 2; ++i) q->hist[i] = om_mix[2 * OM_BLOCK_FRAMES + i];
 }
 
 static void om_to(om_voice* v, f32 gain, u32 frames, u32 end) {     /* ramp to a gain; end: the voice stops there */
@@ -78,7 +89,7 @@ static u32 om_play(s32 track, u32 loop, u32 wait, f32 gain) {
     if (k == OM_VOICES) { for (k = 1; k < OM_VOICES; ++k) if (om_v[k].gain < om_v[best].gain) best = k; k = best; }
     om_voice* v = &om_v[k];
     rc_open(&om_src[k].dec, OM_DATA + om_track_offset[track], om_track_frames[track], om_track_last[track], om_track_loop[track]);
-    om_src[k].pos = RC_N; om_src[k].l = om_src[k].r = 0;
+    om_src[k].pos = RC_N; for (u32 i = 0; i < OM_UP_HIST * 2; ++i) om_src[k].hist[i] = 0;
     v->track = track; v->block = 0; v->loop = loop; v->active = 1; v->fading = 0; v->ramp = 0; v->wait = wait; v->gain = gain; v->step = 0; v->to = gain;
     return k;
 }
@@ -116,7 +127,7 @@ static void om_lantern(void) {
     om_play(OM_T_LANTERN, 0, 0, 1);
     if (!om_has_main || !om_in_round()) return;
     om_voice* m = &om_v[om_main];
-    if (m->wait || (m->block < 50 && om_wraps == 0)) { m->wait = OM_LANTERN_BLOCKS; m->block = 0; m->gain = 1; m->ramp = 0; rc_open(&om_src[om_main].dec, OM_DATA + om_track_offset[m->track], om_track_frames[m->track], om_track_last[m->track], 1); om_src[om_main].pos = RC_N; om_src[om_main].l = om_src[om_main].r = 0; }     /* right after the round change */
+    if (m->wait || (m->block < 50 && om_wraps == 0)) { m->wait = OM_LANTERN_BLOCKS; m->block = 0; m->gain = 1; m->ramp = 0; rc_open(&om_src[om_main].dec, OM_DATA + om_track_offset[m->track], om_track_frames[m->track], om_track_last[m->track], 1); om_src[om_main].pos = RC_N; for (u32 i = 0; i < OM_UP_HIST * 2; ++i) om_src[om_main].hist[i] = 0; }     /* right after the round change */
     else { om_to(m, 0.12f, OM_MS(250), 0); if (om_stunned) om_to(&om_v[om_stun_voice], 0, OM_MS(250), 1); om_stunned = 0; om_stun_want = 0; om_duck = OM_LANTERN_BLOCKS - 20; }
     om_log("rime-music: lantern");
 }
@@ -202,11 +213,14 @@ static u32 om_render(f32 vol, f32 vol1, s16* out) {       /* one block of every 
         }
         om_decode(k);                               /* also while it is silent under its stunned variation: it keeps its place */
         if (v->gain != 0 || v->ramp) {
-            f32 g = v->gain; const f32* x = om_mix; f32* a = om_acc;        /* 2 samples at 32 kHz -> 3 at 48 kHz, on a straight line */
-            for (u32 j = 0; j < OM_BLOCK_FRAMES / 2; ++j, x += 4, a += 6) {
-                a[0] += x[0] * g; a[1] += x[1] * g;
-                a[2] += (x[0] + 2.0f * x[2]) * (1.0f / 3.0f) * g; a[3] += (x[1] + 2.0f * x[3]) * (1.0f / 3.0f) * g;
-                a[4] += (2.0f * x[2] + x[4]) * (1.0f / 3.0f) * g; a[5] += (2.0f * x[3] + x[5]) * (1.0f / 3.0f) * g;
+            f32 g = v->gain; f32* a = om_acc;        /* 2 samples at 32 kHz -> 3 at 48 kHz through om_up */
+            for (u32 j = 0; j < OM_BLOCK_FRAMES / 2; ++j, a += 6) {
+                for (u32 p = 0; p < 3; ++p) {          /* output 3j + p lies at input 2j + 2p/3: phase (2p) % 3 from input 2j + (2p) / 3 */
+                    const f32* c = om_up[(2 * p) % 3]; const f32* x = om_mix + 2 * (OM_UP_HIST + 2 * j + (2 * p) / 3);
+                    f32 l = 0, r = 0;
+                    for (u32 t = 0; t < OM_UP_TAPS; ++t) { l += c[t] * x[-2 * (s32)t]; r += c[t] * x[-2 * (s32)t + 1]; }
+                    a[2 * p] += l * g; a[2 * p + 1] += r * g;
+                }
                 if (v->ramp) { u32 n = v->ramp < 3 ? v->ramp : 3; g += v->step * (f32)n; v->ramp -= n; if (!v->ramp) { g = v->to; if (v->fading) { v->active = 0; break; } } }
             }
             v->gain = g;
