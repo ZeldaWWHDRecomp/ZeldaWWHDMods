@@ -145,9 +145,10 @@ assert check('island/assets/isle_day.rmc',good+b'x',release,source=True)        
 assert check('island/assets/isle_day.rmc',good+b'x'*(8*1024*1024),release,source=True)   # over 8 MiB
 assert check('island/sky_music.bin',b'synthetic',release,source=True)                     # .bin refused
 assert check('island/src/music.c',b'__asm__(".incbin \\"sky_music.bin\\"\\n");',release,source=True)    # embedded blob
-assert check('island/src/music.c',b'__asm__(".incbin \\"../assets/sky.png\\"\\n");',release,source=True) # only .rmc
+assert check('island/src/music.c',b'__asm__(".incbin \\"../assets/sky.png\\"\\n");',release,source=True) # no embedding
 assert check('island/src/music.c',b'#em'+b'bed "../../other/assets/sky.rmc"',release,source=True)
-assert not check('island/src/music.c',b'__asm__(".incbin \\"../assets/sky.rmc\\"\\n");',release,source=True)
+assert any('wwhd_asset_read' in p for p in check('island/src/music.c',b'__asm__(".incbin \\"../assets/sky.rmc\\"\\n");',release,source=True))   # not even its own .rmc: streamed instead
+assert not check('island/src/music.c',b's32 n = wwhd_asset_read("assets/sky.rmc", 0, win, 4096);\n',release,source=True)
 with tempfile.TemporaryDirectory(prefix='music-assets-') as temporary:
     root=Path(temporary)
     subprocess.check_output(['git','-C',str(root),'init','-q'])
@@ -169,9 +170,10 @@ with tempfile.TemporaryDirectory(prefix='music-assets-') as temporary:
     assert any(p.startswith('small: licensed assets exceed 16 MiB') for p in found),found
     assert not any(p.startswith('island: licensed assets exceed') for p in found),found
     assert any('theme.rmc: its line in assets/ASSETS.md must say it is original, not game audio' in p for p in found),found
-    assert any('embeds ../assets/gone.rmc' in p for p in found),found                       # incbin only of an existing asset
+    embeds=[p for p in scan(root,Path(sys.argv[1])) if 'embeds' in p]
+    assert any('embeds ../assets/theme.rmc' in p for p in embeds) and any('embeds ../assets/gone.rmc' in p for p in embeds),embeds   # no embedding at all
     (island/'assets'/'ASSETS.md').write_text(listing+'| theme.rmc | music by the author: original, not game audio | CC BY 4.0 |\n')
-    (island/'src'/'mod.c').write_text('__asm__(".incbin \\"../assets/theme.rmc\\"\\n");\n')
-    assert not any(p.startswith('island') for p in scan(root,Path(sys.argv[1])) if 'assets' in p),scan(root,Path(sys.argv[1]))
+    (island/'src'/'mod.c').write_text('/* the music: read from assets/theme.rmc with wwhd_asset_read as it plays */\n')
+    assert not any(p.startswith('island') for p in scan(root,Path(sys.argv[1])) if 'assets' in p or 'embeds' in p),scan(root,Path(sys.argv[1]))
 assert MAX_STAGE_MOD_ASSETS==96*1024*1024
-print('Music asset checks passed: .rmc decodes fully, 8 MiB per file, 16/96 MiB per mod, original stated, incbin only of a listed .rmc')
+print('Music asset checks passed: .rmc decodes fully, 8 MiB per file, 16/96 MiB per mod, original stated, no .incbin/#embed')
