@@ -3,7 +3,7 @@
  "game_id": "wwhd",
  "id": "sky-island",
  "name": "Sky Island",
- "version": "0.5.3",
+ "version": "0.5.4",
  "author": "Lukas S",
  "description": "A quest to a frozen keep above the clouds, guarded by searchlights, and the Rime Observatory, a dungeon of ice and brass below it, with the Rime Boomerang and Ophion, the Star-Eel.",
  "minimum_manager_version": "1.13.0",

@@ -185,6 +185,7 @@
 #define om_track_last rime_lw__om_track_last
 #define om_track_loop rime_lw__om_track_loop
 #define om_track_offset rime_lw__om_track_offset
+#define om_up rime_lw__om_up
 #define om_v rime_lw__om_v
 #define om_victory rime_lw__om_victory
 #define om_voice rime_lw__om_voice
@@ -333,6 +334,7 @@
 #undef om_track_last
 #undef om_track_loop
 #undef om_track_offset
+#undef om_up
 #undef om_v
 #undef om_victory
 #undef om_voice
@@ -506,6 +508,7 @@
 #define om_track_last rime_oph__om_track_last
 #define om_track_loop rime_oph__om_track_loop
 #define om_track_offset rime_oph__om_track_offset
+#define om_up rime_oph__om_up
 #define om_v rime_oph__om_v
 #define om_victory rime_oph__om_victory
 #define om_voice rime_oph__om_voice
@@ -650,6 +653,7 @@
 #undef om_track_last
 #undef om_track_loop
 #undef om_track_offset
+#undef om_up
 #undef om_v
 #undef om_victory
 #undef om_voice

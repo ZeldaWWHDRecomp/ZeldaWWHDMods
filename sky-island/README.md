@@ -17,6 +17,7 @@ thaws, and Wren flies home with Link.
   Star-Eel.
 
 ## Recent changes
+- The Rime Observatory's boss music (Ophion and the Lampwarden) is clean in the highs: no more harsh hiss above the music, and the top notes are clearer.
 - New water in the Rime Observatory: deep blue water with a solid body and moving light lines in every water room (the slide gallery's draining water has the new colour; its light lines come later).
 - Three island stairs (the court stair, the lantern stair and the moon's back stair): you no longer stand above their last treads or get stuck at the top.
 - The Rime Observatory's Meltwater Hall: the Darknut no longer hangs in the air half inside the wall after being knocked over; he falls and gets up as in the original game, and the water's edges hold him back the game's way (walls only enemies stop at).
