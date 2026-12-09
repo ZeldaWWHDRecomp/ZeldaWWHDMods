@@ -26,7 +26,7 @@
  * (death, save and quit, a loaded state) sets the game's music up anew; the player then ends its own and forgets what it had silenced. It never touches the
  * "only the save screen's own music" switch. */
 #pragma once
-#include "rime_codec_oph.h"
+#include "rime_codec.h"
 #define OM_V2 1
 enum { OM_IDLE = 0, OM_MAIN = 1, OM_PHASE2 = 2, OM_VICTORY = 3, OM_PHASE3 = 4, OM_BED = 5, OM_ENTRANCE = 6, OM_REST = 7 };
 #define OM_VOICES 5
@@ -88,7 +88,7 @@ static u32 om_play(s32 track, u32 loop, u32 wait, f32 gain) {
     for (; k < OM_VOICES; ++k) if (!om_v[k].active) break;
     if (k == OM_VOICES) { for (k = 1; k < OM_VOICES; ++k) if (om_v[k].gain < om_v[best].gain) best = k; k = best; }
     om_voice* v = &om_v[k];
-    rc_open(&om_src[k].dec, OM_DATA + om_track_offset[track], om_track_frames[track], om_track_last[track], om_track_loop[track]);
+    rc_open(&om_src[k].dec, &OM_SRC, om_track_offset[track], om_track_frames[track], om_track_last[track], om_track_loop[track]);
     om_src[k].pos = RC_N; for (u32 i = 0; i < OM_UP_HIST * 2; ++i) om_src[k].hist[i] = 0;
     v->track = track; v->block = 0; v->loop = loop; v->active = 1; v->fading = 0; v->ramp = 0; v->wait = wait; v->gain = gain; v->step = 0; v->to = gain;
     return k;
@@ -127,7 +127,7 @@ static void om_lantern(void) {
     om_play(OM_T_LANTERN, 0, 0, 1);
     if (!om_has_main || !om_in_round()) return;
     om_voice* m = &om_v[om_main];
-    if (m->wait || (m->block < 50 && om_wraps == 0)) { m->wait = OM_LANTERN_BLOCKS; m->block = 0; m->gain = 1; m->ramp = 0; rc_open(&om_src[om_main].dec, OM_DATA + om_track_offset[m->track], om_track_frames[m->track], om_track_last[m->track], 1); om_src[om_main].pos = RC_N; for (u32 i = 0; i < OM_UP_HIST * 2; ++i) om_src[om_main].hist[i] = 0; }     /* right after the round change */
+    if (m->wait || (m->block < 50 && om_wraps == 0)) { m->wait = OM_LANTERN_BLOCKS; m->block = 0; m->gain = 1; m->ramp = 0; rc_open(&om_src[om_main].dec, &OM_SRC, om_track_offset[m->track], om_track_frames[m->track], om_track_last[m->track], 1); om_src[om_main].pos = RC_N; for (u32 i = 0; i < OM_UP_HIST * 2; ++i) om_src[om_main].hist[i] = 0; }     /* right after the round change */
     else { om_to(m, 0.12f, OM_MS(250), 0); if (om_stunned) om_to(&om_v[om_stun_voice], 0, OM_MS(250), 1); om_stunned = 0; om_stun_want = 0; om_duck = OM_LANTERN_BLOCKS - 20; }
     om_log("rime-music: lantern");
 }

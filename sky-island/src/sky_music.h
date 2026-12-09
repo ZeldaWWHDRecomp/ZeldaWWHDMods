@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MPL-2.0
  * sky_music.h: the sky island's music player (music helper). Tracks: sky_music_tracks.h / assets/sky_music.rmc, format rime_codec.h, 32 kHz stereo.
- * Include it in ONE .c file of the island's code mod, after wwhd_guest.h, with the data linked in as sky_music_data (see isle_music.c).
+ * Include it in ONE .c file of the island's code mod, after wwhd_guest.h, the music streamed from assets/sky_music.rmc (rime_codec.c).
  *
  *   sky_music_init()            once: registers sky_music_scene() for the scenes' `music` steps
  *   sky_music_scene(cue, phase, fade, reason)   the scene hook. START plays the cue; a cue that has a hold loop goes over into it by itself and
@@ -17,7 +17,7 @@
  * `hum_far` play beside it. A stage load ends everything except a bridge cue. When Link dies, ours fades and the game's death music takes over. */
 #pragma once
 #include "sky_music_tracks.h"
-#include "rime_codec_isle.h"
+#include "rime_codec.h"
 #define SKY_VOICES 6
 #define SKY_OUT 960
 #define SKY_CHUNKS 2
@@ -26,10 +26,7 @@
 #define SKY_LEVEL 0.42f      /* the same as the dungeon's boss music: -7.5 dB, as the game plays its own streams */
 #endif
 #define SKY_MS(ms) ((u32)(ms) * 48u)
-#ifndef SKY_DATA
-extern const u8 sky_music_data[];
-#define SKY_DATA sky_music_data
-#endif
+static const rc_src sky_rc_src = {"assets/sky_music.rmc", 2772, rc_cum, rc_step_cum, 0};     /* after the header (1716) and 22 track entries */
 typedef struct { s32 track, cue; u32 block, active, fading, ramp, area, bridge, follow_done; f32 gain, step, to; } sky_voice;
 typedef struct { rc_dec dec; f32 buf[2][RC_N]; u32 pos; f32 l, r; } sky_src;
 static sky_voice sky_v[SKY_VOICES];
@@ -63,7 +60,7 @@ static s32 sky_play(s32 track, s32 cue, f32 gain, u32 area) {
     for (; k < SKY_VOICES; ++k) if (!sky_v[k].active) break;
     if (k == SKY_VOICES) { for (k = 1; k < SKY_VOICES; ++k) if (sky_v[k].gain < sky_v[best].gain) best = k; k = best; }
     sky_voice* v = &sky_v[k];
-    rc_open(&sky_s[k].dec, SKY_DATA + om_track_offset[track], om_track_frames[track], om_track_last[track], om_track_loop[track]);
+    rc_open(&sky_s[k].dec, &sky_rc_src, om_track_offset[track], om_track_frames[track], om_track_last[track], om_track_loop[track]);
     sky_s[k].pos = RC_N; sky_s[k].l = sky_s[k].r = 0;
     v->track = track; v->cue = cue; v->block = 0; v->active = 1; v->fading = 0; v->ramp = 0; v->gain = gain; v->step = 0; v->to = gain;
     v->area = area; v->bridge = sky_bridge[cue]; v->follow_done = 0;

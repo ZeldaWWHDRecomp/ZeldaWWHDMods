@@ -1,14 +1,11 @@
 /* SPDX-License-Identifier: MPL-2.0
- * rime_codec.h: the decoder of the boss music's format (encoder: music2/work/rmc.py). A small transform coder of our own:
+ * rime_codec.c: the decoder of the music's format (encoder: music2/work/rmc.py). A small transform coder of our own:
  * 32 kHz stereo in frames of 1024 samples, MDCT with a long window or eight short ones at sharp attacks, 25 bands with their own step,
- * left/right or middle/side per frame, range-coded (rANS) with fixed tables that depend on the neighbours. No library, no tables of sines in the
- * data: they are worked out once. A track is read from its start to its end; a loop's frame 0 overlaps with its last frame. */
-#pragma once
-#define RC_N 1024
-#define RC_S 128
-#define RC_NC 968
-#define RC_NB 25
-typedef struct { const u8 *start, *p; u32 last, frames, frame, x; s32 sf[2][RC_NB]; u8 prev[2][RC_NC + 1]; f32 over[2][RC_N]; } rc_dec;
+ * left/right or middle/side per frame, range-coded (rANS) with tables of the file (rc_src). A track is read from its start to its end;
+ * a loop's frame 0 overlaps with its last frame. The bytes come in through a 4 KB window per decoder, refilled from the package's
+ * .rmc file (wwhd_asset_read) before a frame needs them: nothing of the music lies in the mod's memory. */
+#include "wwhd_guest.h"
+#include "rime_codec.h"
 static const u16 rc_edge[RC_NB + 1] = {0,8,16,24,32,40,48,56,64,80,96,112,128,152,176,208,240,280,328,384,448,528,624,736,848,968};
 static f32 rc_tw[2][RC_N / 2][2], rc_ft[2][RC_N / 4][2], rc_win[2][RC_N], rc_pow[4];      /* [0] long, [1] short */
 static u32 rc_ready;
@@ -66,18 +63,35 @@ static const u8 rc_ctx[86] = {0,1,2,3,4,5,5,6,6,7,7,7,8,8,8,8,9,9,9,9,9,9,10,10,
     13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,14};
 static void rc_chunk(rc_dec* d) { d->x = ((u32)d->p[0] << 24) | ((u32)d->p[1] << 16) | ((u32)d->p[2] << 8) | d->p[3]; d->p += 4; }
 
+/* the bytes: from memory at once, or through the window (Nintendo's streams: a small buffer refilled from the file as it plays) */
+static void rc_seek(rc_dec* d, u32 at) {      /* the next frame starts at byte `at` of the track */
+    if (d->src->mem) { d->p = d->src->mem + d->src->base + d->off + at; return; }
+    d->win_at = at; d->win_len = 0; d->p = d->win;
+}
+static void rc_fill(rc_dec* d) {
+    u32 used, keep; s32 got;
+    if (d->src->mem) return;
+    used = (u32)(d->p - d->win); keep = d->win_len - used;
+    if (keep >= RC_NEED) return;
+    for (u32 i = 0; i < keep; ++i) d->win[i] = d->win[used + i];
+    d->win_at += used;
+    got = wwhd_asset_read(d->src->asset, d->src->base + d->off + d->win_at + keep, d->win + keep, RC_WIN - keep);
+    d->win_len = keep + (got > 0 ? (u32)got : 0); d->p = d->win;
+    for (u32 i = d->win_len; i < RC_WIN; ++i) d->win[i] = 0;      /* past the file's end (never read by a whole track) */
+}
 /* decodes the next frame; out: 1024 samples left, 1024 right (the overlap of this frame with the one before) */
-static void rc_frame(rc_dec* d, f32* left, f32* right) {
+void rc_frame(rc_dec* d, f32* left, f32* right) {
+    rc_fill(d);
     u32 t = d->frame, indep = t == 0 || t == d->frames - 1;
     if (t == d->frames - 1 || (t & 7) == 0) rc_chunk(d);
     u32 sh = rc_flat(d, 1), lslope = rc_flat(d, 1), rslope = rc_flat(d, 1), ms = rc_flat(d, 1);
     for (u32 c = 0; c < 2; ++c) {
         s32 last = -30, *q = rc_q[c]; u8* p = d->prev[c]; u32 a1 = 0, a2 = 0, a3 = 0, old = 0;
-        for (u32 b = 0; b < RC_NB; ++b) { s32 v = (s32)rc_sym(d, rc_step_cum[indep], 41) - 20; if (indep) d->sf[c][b] = last + v; else d->sf[c][b] += v; last = d->sf[c][b]; }
+        for (u32 b = 0; b < RC_NB; ++b) { s32 v = (s32)rc_sym(d, d->src->scum[indep], 41) - 20; if (indep) d->sf[c][b] = last + v; else d->sf[c][b] += v; last = d->sf[c][b]; }
         for (u32 k = 0; k < RC_NC; ++k) {
             u32 p1 = p[k], n = 3 * a1 + 2 * a2 + a3;
             if (!indep) n += 2 * p1 + (k ? old : p1) + (k + 1 < RC_NC ? p[k + 1] : 0);
-            u32 a = rc_sym(d, rc_cum[k < 64 ? 0 : k < 328 ? 1 : 2][rc_ctx[n < 85 ? n : 85]], 16);
+            u32 a = rc_sym(d, d->src->cum[k < 64 ? 0 : k < 328 ? 1 : 2][rc_ctx[n < 85 ? n : 85]], 16);
             a3 = a2; a2 = a1; a1 = a; old = p1; p[k] = (u8)a;
             if (a == 15) { u32 nb = rc_flat(d, 4), r = 1; while (nb--) r = (r << 1) | rc_flat(d, 1); a = r + 14; }
             q[k] = a ? (rc_flat(d, 1) ? -(s32)a : (s32)a) : 0;
@@ -120,13 +134,13 @@ static void rc_frame(rc_dec* d, f32* left, f32* right) {
             for (u32 i = 0; i < RC_N; ++i) { out[i] = ov[i] + b[i]; ov[i] = b[RC_N + i]; }
         }
     }
-    if (++d->frame == d->frames) { d->frame = 0; d->p = d->start; }
+    if (++d->frame == d->frames) { d->frame = 0; rc_seek(d, 0); }
 }
 /* start of a track: a loop first decodes its last frame, whose second half belongs under frame 0 */
-static void rc_open(rc_dec* d, const u8* data, u32 frames, u32 last, u32 loop) {
+void rc_open(rc_dec* d, const rc_src* src, u32 off, u32 frames, u32 last, u32 loop) {
     static f32 dump[2][RC_N]; rc_init();
-    d->start = data; d->frames = frames; d->last = last;
+    d->src = src; d->off = off; d->frames = frames; d->last = last;
     for (u32 c = 0; c < 2; ++c) for (u32 i = 0; i < RC_N; ++i) d->over[c][i] = 0;
-    if (loop) { d->p = data + last; d->frame = frames - 1; rc_frame(d, dump[0], dump[1]); }
-    d->p = data; d->frame = 0;
+    if (loop) { rc_seek(d, last); d->frame = frames - 1; rc_frame(d, dump[0], dump[1]); }
+    rc_seek(d, 0); d->frame = 0;
 }

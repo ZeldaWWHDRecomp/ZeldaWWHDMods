@@ -26,9 +26,7 @@
 #include "ophion_attacks.h"
 #include "ophion_marks.h"
 #ifndef OPHION_NO_MUSIC   /* the music (assets/ophion_music.rmc) */
-#include "ophion_music.h"
-__asm__(".section .rodata.om_data,\"a\",@progbits\n"
-        ".balign 4\n.globl om_data\nom_data:\n.incbin \"../assets/ophion_music.rmc\", 2292\n.previous\n");
+#include "ophion_music.h"      /* streamed from assets/ophion_music.rmc as it plays (rime_codec.c) */
 int rime_logging(void);
 static void om_logging_on(void) { om_logging = (u32)rime_logging(); }
 #else                    /* built without it: a silent fight */

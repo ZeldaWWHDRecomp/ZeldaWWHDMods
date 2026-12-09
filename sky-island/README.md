@@ -11,7 +11,7 @@ thaws, and Wren flies home with Link.
   landing. Each lamp turns its head to sweep; defeat its operator and it goes dark for good. Being caught keeps
   the court's progress: a beaten first pair of Armos stays beaten (a Game Over or leaving the island starts the court over).
 - **Requires:** a port with mod stages, data searchlights (head, state, dark on its switch), stage surfaces, the story system's
-  residents and faces, and item modes (the port's v0.6.2 or later, see the catalogue's `port_versions`), and the **Story Notebook**
+  residents and faces, item modes and reading its own music files as it plays (the port's v0.6.3 or later, see the catalogue's `port_versions`), and the **Story Notebook**
   mod. The Rime Observatory dungeon is part of this mod; no separate mod is needed.
 - **The Rime Observatory:** a dungeon of ice and brass below the keep, with the Boomerang's frost mode, the Lampwarden and Ophion,
   the Star-Eel.
@@ -20,6 +20,7 @@ thaws, and Wren flies home with Link.
   holds crystal switches and freezes foes.
 
 ## Recent changes
+- Much smaller in memory (about 1.3 MB instead of 9.2 MB): the music is no longer built into the mod's code but read from its music files as it plays, as the game streams its own music, and Ophion's sounds are loaded with his room and freed when you leave. Together with the other catalogue mods, all of them now fit at once.
 - The Rime Boomerang is now the Boomerang's frost mode: no separate item any more. The chest gives the frost mode and turns it on; while aiming, ZR switches between frost and the normal Boomerang. A save that already has the Rime Boomerang keeps it as the frost mode, switched on. If you fight Ophion without frost, a hint tells you how to switch it on.
 - The slide gallery's draining water has its light lines now; they go down and up with the water.
 - The Rime Observatory's boss music (Ophion and the Lampwarden) is clean in the highs: no more harsh hiss above the music, and the top notes are clearer.
