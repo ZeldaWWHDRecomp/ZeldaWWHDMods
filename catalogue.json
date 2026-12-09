@@ -474,9 +474,8 @@
       "authors": [
         "Lukas S"
       ],
-      "version": "0.5.2",
+      "version": "0.5.3",
       "kind": "guest",
-      "experimental": true,
       "licences": [
         "MPL-2.0"
       ],
