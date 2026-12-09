@@ -10,15 +10,20 @@ thaws, and Wren flies home with Link.
 - **The searchlights** work like the Forsaken Fortress's: stay in a beam for half a second and you're caught and taken back to the
   landing. Each lamp turns its head to sweep; defeat its operator and it goes dark for good. Being caught keeps
   the court's progress: a beaten first pair of Armos stays beaten (a Game Over or leaving the island starts the court over).
-- **Requires:** a port with mod stages, data searchlights (head, state, dark on its switch), stage surfaces and the story system's
-  residents and faces (the port's v0.6.1 or later, see the catalogue's `port_versions`), and the **Story Notebook** mod. The Rime
-  Observatory dungeon is part of this mod; no separate mod is needed.
-- **The Rime Observatory:** a dungeon of ice and brass below the keep, with the Rime Boomerang, the Lampwarden and Ophion, the
-  Star-Eel.
+- **Requires:** a port with mod stages, data searchlights (head, state, dark on its switch), stage surfaces, the story system's
+  residents and faces, and item modes (the port's v0.6.2 or later, see the catalogue's `port_versions`), and the **Story Notebook**
+  mod. The Rime Observatory dungeon is part of this mod; no separate mod is needed.
+- **The Rime Observatory:** a dungeon of ice and brass below the keep, with the Boomerang's frost mode, the Lampwarden and Ophion,
+  the Star-Eel.
+- **Frost:** the dungeon's chest gives the Boomerang its frost mode, switched on at once. While aiming the Boomerang, press **ZR**
+  ("Switch") to turn frost off and on; its icon is frosty while frost is on. In frost mode its flight lays ice floes on water,
+  holds crystal switches and freezes foes.
 
 ## Recent changes
+- The Rime Boomerang is now the Boomerang's frost mode: no separate item any more. The chest gives the frost mode and turns it on; while aiming, ZR switches between frost and the normal Boomerang. A save that already has the Rime Boomerang keeps it as the frost mode, switched on. If you fight Ophion without frost, a hint tells you how to switch it on.
+- The slide gallery's draining water has its light lines now; they go down and up with the water.
 - The Rime Observatory's boss music (Ophion and the Lampwarden) is clean in the highs: no more harsh hiss above the music, and the top notes are clearer.
-- New water in the Rime Observatory: deep blue water with a solid body and moving light lines in every water room (the slide gallery's draining water has the new colour; its light lines come later).
+- New water in the Rime Observatory: deep blue water with a solid body and moving light lines in every water room.
 - Three island stairs (the court stair, the lantern stair and the moon's back stair): you no longer stand above their last treads or get stuck at the top.
 - The Rime Observatory's Meltwater Hall: the Darknut no longer hangs in the air half inside the wall after being knocked over; he falls and gets up as in the original game, and the water's edges hold him back the game's way (walls only enemies stop at).
 - The dark trench beside the court stair is gone: the keep's rock and the court are edged with straight stone walls.
