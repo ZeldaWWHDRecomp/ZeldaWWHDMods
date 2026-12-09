@@ -15,7 +15,6 @@ thaws, and Wren flies home with Link.
   Observatory dungeon is part of this mod; no separate mod is needed.
 - **The Rime Observatory:** a dungeon of ice and brass below the keep, with the Rime Boomerang, the Lampwarden and Ophion, the
   Star-Eel.
-- Experimental: tested with bots and play-tests; report what you find.
 
 ## Recent changes
 - New water in the Rime Observatory: deep blue water with a solid body and moving light lines in every water room (the slide gallery's draining water has the new colour; its light lines come later).
