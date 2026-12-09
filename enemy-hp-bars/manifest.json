@@ -6,7 +6,7 @@
   "author": "BeZide93",
   "description": "Floating enemy health bars and fading damage numbers for supported native enemies. Live size, distance and visibility settings. Bosses and Stalfos split health are not supported in this version.",
   "game_id": "wwhd",
-  "minimum_manager_version": "1.6.0",
+  "minimum_manager_version": "1.13.0",
   "kind": "guest",
   "guest": {
     "api_version": 1,

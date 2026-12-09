@@ -4,7 +4,7 @@
   "name": "Enhanced Controls",
   "version": "1.0.0",
   "game_id": "wwhd",
-  "minimum_manager_version": "1.6.0",
+  "minimum_manager_version": "1.13.0",
   "kind": "guest",
   "author": "BeZide93",
   "description": "Four optional combat buttons with their own touch layout editor.",

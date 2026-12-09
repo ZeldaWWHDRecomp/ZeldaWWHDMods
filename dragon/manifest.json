@@ -13,7 +13,7 @@
   "author": "ZeldaWWHDRecomp contributors",
   "description": "SDK v2 example prototype: an optional Dragon Roost song quest and Valoo ride across the Great Sea.",
   "experimental": true,
-  "minimum_manager_version": "1.5.0",
+  "minimum_manager_version": "1.13.0",
   "setup": [
     {
       "id": "build",

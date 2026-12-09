@@ -4,7 +4,7 @@
   "name": "QoL extras",
   "version": "0.5.2",
   "game_id": "wwhd",
-  "minimum_manager_version": "1.6.0",
+  "minimum_manager_version": "1.13.0",
   "kind": "guest",
   "experimental": true,
   "guest": {
