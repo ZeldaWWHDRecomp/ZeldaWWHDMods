@@ -11,7 +11,7 @@
   },
   "author": "ZeldaWWHDRecomp contributors",
   "description": "The story system's required package: the storyteller's letter brings the story notebook, with a first small quest.",
-  "minimum_manager_version": "1.5.0",
+  "minimum_manager_version": "1.13.0",
   "setup": [
     {
       "id": "build",
