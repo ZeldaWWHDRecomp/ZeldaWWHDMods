@@ -494,7 +494,7 @@
         }
       ],
       "port_versions": {
-        "minimum": "0.6.3"
+        "minimum": "0.6.2"
       }
     }
   ]

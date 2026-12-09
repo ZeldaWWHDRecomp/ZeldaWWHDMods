@@ -17,6 +17,6 @@ typedef struct { const char* asset; u32 base; const u16 (*cum)[15][17]; const u1
 typedef struct { const rc_src* src; const u8 *p; u32 off, last, frames, frame, x, win_at, win_len; s32 sf[2][RC_NB]; u8 prev[2][RC_NC + 1]; f32 over[2][RC_N]; u8 win[RC_WIN]; } rc_dec;
 void rc_frame(rc_dec* d, f32* left, f32* right);
 void rc_open(rc_dec* d, const rc_src* src, u32 off, u32 frames, u32 last, u32 loop);
-/* the port's read of this package's own files (v0.6.3): bytes read, 0 at the end, -1 on failure; at most 1 MiB a call */
+/* the port's read of this package's own files (v0.6.2): bytes read, 0 at the end, -1 on failure; at most 1 MiB a call */
 s32 wwhd_asset_read(const char* path, u32 offset, void* buffer, u32 size);
 

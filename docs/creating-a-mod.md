@@ -157,7 +157,7 @@ small transform codec of the port's own (the format is described in [tools/rmc.p
 The music is never built into the mod's code. A mod streams it the way the game streams its own music
 (HD's stream player reads its tracks from disc in small blocks as they play): the `.rmc` stays in
 `assets/`, and the decoder in [tools/rmc/rmc.h](../tools/rmc/rmc.h) (copy it into your `src/`)
-reads each track through a 4 KB window that it refills with `wwhd_asset_read` (port 0.6.3 or
+reads each track through a 4 KB window that it refills with `wwhd_asset_read` (port 0.6.2 or
 later) before a frame needs more. Only the header, the track list and the windows lie in the
 mod's memory, which every enabled mod shares (16 MB in all). Decoded frames go to the port's PCM
 stream (`wwhd_audio_open(48000, 2)` / `wwhd_audio_submit`), resampled from 32 kHz:
@@ -172,7 +172,7 @@ static rmc_pack pack; static u8 head[RMC_HEAD_MAX]; static rc_dec dec;   /* one 
 
 - `wwhd_asset_read(path, offset, buffer, size)` reads only the calling mod's own package files
   under `assets/` (`.rmc`), at most 1 MiB a call; it returns the bytes read, 0 at the end, -1 on
-  failure. Set the mod's `port_versions.minimum` to 0.6.3 or later.
+  failure. Set the mod's `port_versions.minimum` to 0.6.2 or later.
 - A few short sounds that must start at once can be read whole into the mod's heap
   (`wwhd_malloc`, manifest `guest.heap_size`) while the place that plays them is loaded, and freed
   after, as the game loads a room's sound bank with the room: `rmc_load(&pack, file)` then decodes

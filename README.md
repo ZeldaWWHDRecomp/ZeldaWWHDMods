@@ -2,7 +2,7 @@
 
 Mods for [ZeldaWWHDRecomp](https://github.com/ZeldaWWHDRecomp/ZeldaWWHDRecomp). Install them in the game
 through **Settings → Mods → Browse**, complete a package's setup steps if it has any, enable code mods when
-offered, then enable the mod and restart. All mods need port **0.5.2 or later** (Sky Island: 0.6.3 or later),
+offered, then enable the mod and restart. All mods need port **0.5.2 or later** (Sky Island: 0.6.2 or later),
 and they run on Windows, Linux, macOS, Android and the Steam Deck.
 
 ## Mods overview
@@ -11,7 +11,7 @@ and they run on Windows, Linux, macOS, Android and the Steam Deck.
 
 | Mod | What it does | Needs |
 | --- | --- | --- |
-| [Sky Island](sky-island/) | A quest to a frozen keep above the clouds, guarded by searchlights, and the Rime Observatory dungeon below with the Lampwarden and Ophion. | Story Notebook, port 0.6.3 |
+| [Sky Island](sky-island/) | A quest to a frozen keep above the clouds, guarded by searchlights, and the Rime Observatory dungeon below with the Lampwarden and Ophion. | Story Notebook, port 0.6.2 |
 | [The Story Notebook](story-notebook/) | A storyteller's letter brings Link a notebook listing every mod quest: what to do next, where, and how far you got; **Show on chart** marks it on the sea chart. Comes with a first small quest on Windfall. Installed by the port's setup. | |
 | [Call of the Sky](dragon/) \* | An optional song quest on Dragon Roost Island, ending with a ride on Valoo across the Great Sea. | Story Notebook |
 | [Old map](story-chart/) \* | A treasure chart arrives by letter: open it in the MAP screen, follow the ring of light and salvage its chest. | Story Notebook |

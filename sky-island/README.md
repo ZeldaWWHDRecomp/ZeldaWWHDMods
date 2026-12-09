@@ -11,7 +11,7 @@ thaws, and Wren flies home with Link.
   landing. Each lamp turns its head to sweep; defeat its operator and it goes dark for good. Being caught keeps
   the court's progress: a beaten first pair of Armos stays beaten (a Game Over or leaving the island starts the court over).
 - **Requires:** a port with mod stages, data searchlights (head, state, dark on its switch), stage surfaces, the story system's
-  residents and faces, item modes and reading its own music files as it plays (the port's v0.6.3 or later, see the catalogue's `port_versions`), and the **Story Notebook**
+  residents and faces, item modes and reading its own music files as it plays (the port's v0.6.2 or later, see the catalogue's `port_versions`), and the **Story Notebook**
   mod. The Rime Observatory dungeon is part of this mod; no separate mod is needed.
 - **The Rime Observatory:** a dungeon of ice and brass below the keep, with the Boomerang's frost mode, the Lampwarden and Ophion,
   the Star-Eel.

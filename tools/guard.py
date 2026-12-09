@@ -26,7 +26,7 @@ ASSET_MAGIC = {'.png': b'\x89PNG\r\n\x1a\n', '.glb': b'glTF\x02\x00\x00\x00', '.
 ASSET_NAME = re.compile(r'[a-z0-9][a-z0-9_-]{0,63}\.(png|glb|rmc)')
 AUDIO = {'.rmc'}
 # .incbin/#embed in guest source: refused. Big data (music, tables) stays in the mod's assets/ and is read at runtime with
-# wwhd_asset_read (port 0.6.3+) into a small buffer, as the game streams its music and loads a room's data with the room;
+# wwhd_asset_read (port 0.6.2+) into a small buffer, as the game streams its music and loads a room's data with the room;
 # an embedded file would sit in the 16 MB guest region all of the mods share.
 EMBED = re.compile(r'(?:\.incbin|#\s*embed)\s*\\?["<]([^"\\>]*)')
 MAX_ASSET = 8 * 1024 * 1024
@@ -105,7 +105,7 @@ def check(name, data, release, source=False):
             if re.search(r'(?:0x[0-9a-fA-F]{2}\s*,\s*){128,}',text): problems.append(name+': encoded byte array refused')
             # .incbin / #embed: never (see EMBED)
             for embedded in EMBED.findall(text):
-                problems.append(name+': embeds '+embedded+': big data stays in assets/ and is read with wwhd_asset_read (port 0.6.3+)')
+                problems.append(name+': embeds '+embedded+': big data stays in assets/ and is read with wwhd_asset_read (port 0.6.2+)')
             if any(len(line)>4096 for line in text.splitlines()): problems.append(name+': minified/oversized source line')
     return problems
 

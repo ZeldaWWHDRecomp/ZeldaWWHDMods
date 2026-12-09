@@ -4,7 +4,7 @@
  * ones at sharp attacks, 25 bands with their own step, left/right or middle/side per frame, rANS-coded with the tables stored in the file.
  *
  *   A mod streams its music as the game streams its own: the asset stays in assets/ and each decoder reads it through a small window
- *   (RMC_WIN bytes, refilled with wwhd_asset_read, port 0.6.3+) as it plays; nothing of the music lies in the mod's memory
+ *   (RMC_WIN bytes, refilled with wwhd_asset_read, port 0.6.2+) as it plays; nothing of the music lies in the mod's memory
  *   (docs/creating-a-mod.md#music). .incbin/#embed is refused by the guard.
  *   static rmc_pack pack; static u8 head[RMC_HEAD_MAX];
  *   rmc_load_asset(&pack, "assets/my_music.rmc", head);         once; returns the track count, -1 for a damaged or missing file
