@@ -1,37 +1,56 @@
 # Wind Waker HD guest mods
 
-## Story quests (port 0.3.0)
+Mods for [ZeldaWWHDRecomp](https://github.com/ZeldaWWHDRecomp/ZeldaWWHDRecomp). Install them in the game
+through **Settings → Mods → Browse**, complete a package's setup steps if it has any, enable code mods when
+offered, then enable the mod and restart. All mods need port **0.5.2 or later** (Sky Island: 0.6.1 or later),
+and they run on Windows, Linux, macOS, Android and the Steam Deck.
 
-With port 0.3.0, mods can tell new stories in the game's own way: letters by Rito mail, treasure
-charts and quests that show up in a notebook of their own.
+## Mods overview
 
-- **The Story Notebook:** a storyteller's letter brings Link a notebook that lists every mod quest:
-  what to do next, where, and how far you got. **Show on chart** marks a quest on the sea chart. It
-  comes with a first small quest on Windfall Island and installs with the port's setup.
-- **Call of the Sky:** an optional song quest on Dragon Roost Island, ending with a ride across the
-  Great Sea (experimental).
-- **The Old map:** a sailor's letter brings a treasure chart. Open it in the MAP screen, follow the
-  ring of light, salvage the chest and find the red circle on your sea chart (experimental).
+### Quests and adventures
 
-Modders: the [Mod SDK guide](docs/sdk/README.md) explains letters, charts, items and quests, with
-these packages as [worked examples](docs/sdk/examples.md).
-
-## Mods
-
-**Writing a mod?** The [Mod SDK guide](docs/sdk/README.md) has everything you need: setup and the toolchain, the package layout, manifest fields (letters, charts, items, quests, the notebook), the C API, art and licence rules, testing and submitting, and worked examples. [Creating a mod](docs/creating-a-mod.md) describes this repository's build and submission workflow.
-
-SDK v2 guest mods for [ZeldaWWHDRecomp](https://github.com/ZeldaWWHDRecomp/ZeldaWWHDRecomp). Install through **Mods → Browse**, complete the package's setup steps, enable code mods when offered, then enable and restart. Guest panels use the port's HUD API on Metal and Vulkan.
-
-| Mod | Current status | Behaviour |
+| Mod | What it does | Needs |
 | --- | --- | --- |
-| [Heart ticker](heart-ticker/) | Existing guest example | Hearts tick down to half a heart and refill. |
-| [GameCube minimap](gc-minimap/) | Guest implementation; 30 fps gameplay verified | Position and heading on locally prepared sea and current-room dungeon maps. |
-| [Call of the Sky](dragon/) | Experimental guest implementation; gameplay verification pending | Optional Dragon Roost song quest and Valoo ride, with its quest in the story notebook. |
-| [The Story Notebook](story-notebook/) | The story system's required package, installed with the port's setup (port 0.3.0) | The storyteller's letter brings the story notebook, with a first small quest. |
-| [Old map](story-chart/) | Experimental story example | A treasure chart sent in a letter, with no quest: salvage its chest like the game's treasures. |
-| [Letter from a storyteller](rito-letter/) | Experimental story example | A letter sent from code by the Rito postbox. |
+| [Sky Island](sky-island/) | A quest to a frozen keep above the clouds, guarded by searchlights, and the Rime Observatory dungeon below with the Lampwarden and Ophion. | Story Notebook, port 0.6.1 |
+| [The Story Notebook](story-notebook/) | A storyteller's letter brings Link a notebook listing every mod quest: what to do next, where, and how far you got; **Show on chart** marks it on the sea chart. Comes with a first small quest on Windfall. Installed by the port's setup. | |
+| [Call of the Sky](dragon/) \* | An optional song quest on Dragon Roost Island, ending with a ride on Valoo across the Great Sea. | Story Notebook |
+| [Old map](story-chart/) \* | A treasure chart arrives by letter: open it in the MAP screen, follow the ring of light and salvage its chest. | Story Notebook |
+| [Letter from a storyteller](rito-letter/) \* | A story mod's letter that waits in the Rito postbox and arrives once per save (an example for modders). | Story Notebook |
+| [Haunted sea](haunted-sea/) \* | Now and then, at night far out at sea, the wind dies, fog rolls in and the sea turns on Link: Gyorgs, Seahats, Kargarocs, cannon boats, Poes and the Ghost Ship. | |
+| [Phantom stalker](phantom-stalker/) \* | Now and then, at night on an island, fog closes in and Phantom Ganon comes down behind Link and hunts him. Windfall and Outset stay safe. | |
 
-Experimental mods (`"experimental": true`) are untested and may break the game or a save. The port lists them only with **Show experimental mods** on and backs up the player's saves before one is enabled.
+### Maps and HUD
+
+| Mod | What it does | Needs |
+| --- | --- | --- |
+| [HD minimap](hd-minimap/) | A corner minimap on the TV with the HD game's own GamePad maps: islands, dungeon floors, treasure charts. Based on Minimap HD by Chironeyes (MIT). | |
+| [GameCube minimap](gc-minimap/) | GameCube-style sea and current-room dungeon maps, prepared locally from your own game files. | |
+| [Enemy HP Bars](enemy-hp-bars/) \* | Floating enemy health bars and fading damage numbers, with live size, distance and visibility settings (bosses not yet supported). | |
+| [Heart ticker](heart-ticker/) | Hearts tick down to half a heart and refill; never lethal (the SDK's first example). | |
+
+### Gameplay, controls and looks
+
+| Mod | What it does | Needs |
+| --- | --- | --- |
+| [QoL extras](qol/) \* | Small extras, each switched on its own while you play: Link's clothes, replayed songs, picto subjects, album pages, pictos mailed at postboxes, more figurine orders, songs and minigames by touch, one-hit kills, faster block pushing and more. | |
+| [Enhanced Controls](enhanced-controls/) \* | Four optional combat buttons with their own touch layout editor. | |
+| [Sword Wave](sword-wave/) \* | At full hearts, a Spin Attack launches a forward wave. | |
+| [Link's look](link-appearance/) \* | A dyer in Windfall's town square changes the colours of Link's hair, skin, eyes and tunic. | Story Notebook |
+| [Dark Link](dark-link/) \* | Play as Dark Link: charcoal body and gear, red eyes, a black Magic Armor aura and a red gauge. | |
+
+\* **Experimental:** less tested, and may break the game or a save. The port lists these only with
+**Show experimental mods** on, and backs up your saves before one is enabled. "Story Notebook" in **Needs**
+is installed with the mod automatically.
+
+Mods by the ZeldaWWHDRecomp contributors, except Haunted sea and Phantom stalker (asadsi), Enemy HP Bars,
+Sword Wave, Enhanced Controls and Dark Link (BeZide93), and Sky Island (Lukas S).
+
+## Writing a mod
+
+The [Mod SDK guide](docs/sdk/README.md) has everything you need: setup and the toolchain, the package layout,
+manifest fields (letters, charts, items, quests, the notebook), the C API, art and licence rules,
+testing and submitting, with these packages as [worked examples](docs/sdk/examples.md).
+[Creating a mod](docs/creating-a-mod.md) describes this repository's build and submission workflow.
 
 The v0.2.2 built-in sources are preserved under `legacy/`. Their environment switches and patches apply only to those prototypes. Current guest packages use the mod manager and take effect at restart; options a package marks live follow at once. Guest mods run on Android too (port 0.4.0 and later): the setup app's **Code mods** switch builds the game with code-mod support, and each mod is translated and built on the device when the game starts.
 
