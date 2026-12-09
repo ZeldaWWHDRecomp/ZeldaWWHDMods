@@ -3,7 +3,7 @@
  "game_id": "wwhd",
  "id": "sky-island",
  "name": "Sky Island",
- "version": "0.5.1",
+ "version": "0.5.2",
  "author": "Lukas S",
  "description": "A quest to a frozen keep above the clouds, guarded by searchlights, and the Rime Observatory, a dungeon of ice and brass below it, with the Rime Boomerang and Ophion, the Star-Eel.",
  "minimum_manager_version": "1.13.0",
@@ -2943,22 +2943,28 @@
       "crag": "x_crag"
      },
      "extra_materials": {
-      "x_twig": {
+      "x_burlap": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/isle_twig.png"
+        "Txy_koori6": "assets/isle_burlap.png"
        }
       },
-      "x_pale": {
+      "x_moonst": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/isle_pale_wet.png"
+        "Txy_koori6": "assets/isle_moonst.png"
        }
       },
-      "x_trim": {
+      "x_crag": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/isle_trim.png"
+        "Txy_koori6": "assets/isle_rock_thaw.png"
+       }
+      },
+      "x_moonnight": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_moonnight.png"
        }
       },
       "x_wall": {
@@ -2967,16 +2973,22 @@
         "Txy_koori6": "assets/r0_blocks_wet.png"
        }
       },
+      "x_trim": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_trim.png"
+       }
+      },
+      "x_stone": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/r0_stone_wet.png"
+       }
+      },
       "x_rock": {
        "from": "lambert5_v",
        "textures": {
         "Txy_koori6": "assets/isle_rock_thaw.png"
-       }
-      },
-      "x_moonst": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_moonst.png"
        }
       },
       "x_rope": {
@@ -2991,12 +3003,6 @@
         "Txy_koori6": "assets/isle_blocks_wet.png"
        }
       },
-      "x_crag": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_rock_thaw.png"
-       }
-      },
       "x_wood": {
        "from": "lambert5_v",
        "textures": {
@@ -3009,28 +3015,22 @@
         "Txy_koori6": "assets/isle_slush.png"
        }
       },
-      "x_moonnight": {
+      "x_twig": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/isle_moonnight.png"
+        "Txy_koori6": "assets/isle_twig.png"
        }
       },
-      "x_stone": {
+      "x_pale": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/r0_stone_wet.png"
+        "Txy_koori6": "assets/isle_pale_wet.png"
        }
       },
       "x_brass": {
        "from": "lambert5_v",
        "textures": {
         "Txy_koori6": "assets/rime_brass.png"
-       }
-      },
-      "x_burlap": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_burlap.png"
        }
       }
      },
@@ -3257,16 +3257,10 @@
       "stone": "x_stone"
      },
      "extra_materials": {
-      "x_pale": {
+      "x_slate": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/isle_pale_wet.png"
-       }
-      },
-      "x_trim": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_trim.png"
+        "Txy_koori6": "assets/isle_slate.png"
        }
       },
       "x_wall": {
@@ -3275,10 +3269,16 @@
         "Txy_koori6": "assets/r0_blocks_wet.png"
        }
       },
-      "x_slate": {
+      "x_trim": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/isle_slate.png"
+        "Txy_koori6": "assets/isle_trim.png"
+       }
+      },
+      "x_stone": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/r0_stone_wet.png"
        }
       },
       "x_rope": {
@@ -3293,28 +3293,28 @@
         "Txy_koori6": "assets/isle_blocks_wet.png"
        }
       },
-      "x_slush": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_slush.png"
-       }
-      },
       "x_wood": {
        "from": "lambert5_v",
        "textures": {
         "Txy_koori6": "assets/isle_wood.png"
        }
       },
+      "x_slush": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_slush.png"
+       }
+      },
+      "x_pale": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_pale_wet.png"
+       }
+      },
       "x_brass": {
        "from": "lambert5_v",
        "textures": {
         "Txy_koori6": "assets/rime_brass.png"
-       }
-      },
-      "x_stone": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/r0_stone_wet.png"
        }
       }
      },
@@ -3371,10 +3371,16 @@
       "rope": "x_rope"
      },
      "extra_materials": {
-      "x_twig": {
+      "x_slate": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/isle_twig.png"
+        "Txy_koori6": "assets/isle_slate.png"
+       }
+      },
+      "x_grass": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_grass.png"
        }
       },
       "x_wall": {
@@ -3383,10 +3389,10 @@
         "Txy_koori6": "assets/r0_blocks_wet.png"
        }
       },
-      "x_slate": {
+      "x_stone": {
        "from": "lambert5_v",
        "textures": {
-        "Txy_koori6": "assets/isle_slate.png"
+        "Txy_koori6": "assets/r0_stone_wet.png"
        }
       },
       "x_rope": {
@@ -3407,22 +3413,16 @@
         "Txy_koori6": "assets/isle_slush.png"
        }
       },
+      "x_twig": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_twig.png"
+       }
+      },
       "x_brass": {
        "from": "lambert5_v",
        "textures": {
         "Txy_koori6": "assets/rime_brass.png"
-       }
-      },
-      "x_stone": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/r0_stone_wet.png"
-       }
-      },
-      "x_grass": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_grass.png"
        }
       }
      },
@@ -3937,6 +3937,18 @@
       "scarf": "x_grass"
      },
      "extra_materials": {
+      "x_pine": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_pine.png"
+       }
+      },
+      "x_grass": {
+       "from": "lambert5_v",
+       "textures": {
+        "Txy_koori6": "assets/isle_grass.png"
+       }
+      },
       "x_cliff": {
        "from": "lambert5_v",
        "textures": {
@@ -3953,18 +3965,6 @@
        "from": "lambert5_v",
        "textures": {
         "Txy_koori6": "assets/isle_slush.png"
-       }
-      },
-      "x_grass": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_grass.png"
-       }
-      },
-      "x_pine": {
-       "from": "lambert5_v",
-       "textures": {
-        "Txy_koori6": "assets/isle_pine.png"
        }
       }
      },
@@ -5140,6 +5140,21 @@
        "textures": {
         "Txy_koori6": "assets/r1_sky.png"
        }
+      },
+      "water_light": {
+       "from": "lambert103_v",
+       "textures": {
+        "R_02water18": "assets/water_light.png"
+       },
+       "blend": "add",
+       "scroll": {
+        "u": 0.054,
+        "v": 0.0,
+        "wobble": {
+         "u": 0.26,
+         "seconds": 20
+        }
+       }
       }
      },
      "packed_textures": [
@@ -5937,6 +5952,21 @@
        "textures": {
         "Txy_koori6": "assets/r4_trim.png"
        }
+      },
+      "water_light": {
+       "from": "lambert103_v",
+       "textures": {
+        "R_02water18": "assets/water_light.png"
+       },
+       "blend": "add",
+       "scroll": {
+        "u": 0.054,
+        "v": 0.0,
+        "wobble": {
+         "u": 0.26,
+         "seconds": 20
+        }
+       }
       }
      },
      "packed_textures": [
@@ -6050,6 +6080,21 @@
        "from": "lambert5_v",
        "textures": {
         "Txy_koori6": "assets/r5_ice.png"
+       }
+      },
+      "water_light": {
+       "from": "lambert103_v",
+       "textures": {
+        "R_02water18": "assets/water_light.png"
+       },
+       "blend": "add",
+       "scroll": {
+        "u": 0.054,
+        "v": 0.0,
+        "wobble": {
+         "u": 0.26,
+         "seconds": 20
+        }
        }
       }
      },
@@ -6357,6 +6402,21 @@
        "from": "lambert5_v",
        "textures": {
         "Txy_koori6": "assets/r6_trim.png"
+       }
+      },
+      "water_light": {
+       "from": "lambert103_v",
+       "textures": {
+        "R_02water18": "assets/water_light.png"
+       },
+       "blend": "add",
+       "scroll": {
+        "u": 0.054,
+        "v": 0.0,
+        "wobble": {
+         "u": 0.26,
+         "seconds": 20
+        }
        }
       }
      },
@@ -7398,7 +7458,24 @@
       "assets/r10_stone.png",
       "assets/rime_brass.png",
       "assets/rime_ice.png"
-     ]
+     ],
+     "extra_materials": {
+      "water_light": {
+       "from": "lambert103_v",
+       "textures": {
+        "R_02water18": "assets/water_light.png"
+       },
+       "blend": "add",
+       "scroll": {
+        "u": 0.054,
+        "v": 0.0,
+        "wobble": {
+         "u": 0.26,
+         "seconds": 20
+        }
+       }
+      }
+     }
     },
     {
      "actors": [
@@ -7652,6 +7729,21 @@
        "from": "lambert5_v",
        "textures": {
         "Txy_koori6": "assets/r11_ink.png"
+       }
+      },
+      "water_light": {
+       "from": "lambert103_v",
+       "textures": {
+        "R_02water18": "assets/water_light.png"
+       },
+       "blend": "add",
+       "scroll": {
+        "u": 0.054,
+        "v": 0.0,
+        "wobble": {
+         "u": 0.26,
+         "seconds": 20
+        }
        }
       }
      },
@@ -7992,7 +8084,8 @@
       "light_colour": "#b8c4e0",
       "fog_colour": "#4a6f9a",
       "fog_near": 0,
-      "fog_far": 120
+      "fog_far": 120,
+      "water_colour": "#0b3c66"
      },
      "extra_materials": {
       "r12_trim": {
@@ -8005,6 +8098,21 @@
        "from": "lambert5_v",
        "textures": {
         "Txy_koori6": "assets/r12_stone.png"
+       }
+      },
+      "water_light": {
+       "from": "lambert103_v",
+       "textures": {
+        "R_02water18": "assets/water_light.png"
+       },
+       "blend": "add",
+       "scroll": {
+        "u": 0.054,
+        "v": 0.0,
+        "wobble": {
+         "u": 0.26,
+         "seconds": 20
+        }
        }
       }
      },
@@ -8082,6 +8190,21 @@
        "from": "lambert5_v",
        "textures": {
         "Txy_koori6": "assets/r13_chart.png"
+       }
+      },
+      "water_light": {
+       "from": "lambert103_v",
+       "textures": {
+        "R_02water18": "assets/water_light.png"
+       },
+       "blend": "add",
+       "scroll": {
+        "u": 0.054,
+        "v": 0.0,
+        "wobble": {
+         "u": 0.26,
+         "seconds": 20
+        }
        }
       }
      },
@@ -8406,7 +8529,7 @@
      "fog_colour": "#2d5a90",
      "fog_near": 0,
      "fog_far": 72,
-     "water_colour": "#00124e"
+     "water_colour": "#0b3c66"
     },
     "scholar": {
      "stage": "Orichh",
@@ -8415,7 +8538,8 @@
      "light_colour": "#b09068",
      "fog_colour": "#4a3828",
      "fog_near": 0,
-     "fog_far": 50
+     "fog_far": 50,
+     "water_colour": "#0b3c66"
     },
     "ice_gallery": {
      "stage": "MiniHyo",
@@ -8425,7 +8549,7 @@
      "fog_colour": "#5f8fc0",
      "fog_near": 0,
      "fog_far": 50,
-     "water_colour": "#00124e"
+     "water_colour": "#0b3c66"
     },
     "waterworks": {
      "stage": "MiniHyo",
@@ -8436,7 +8560,8 @@
      "fog_colour": "#0a2c4a",
      "fog_near": 0,
      "fog_far": 52,
-     "actor_ambient": "#3c3643"
+     "actor_ambient": "#3c3643",
+     "water_colour": "#0b3c66"
     },
     "warden": {
      "stage": "MiniHyo",
@@ -8447,7 +8572,8 @@
      "fog_colour": "#2a2435",
      "fog_near": 0,
      "fog_far": 52,
-     "actor_ambient": "#3c3643"
+     "actor_ambient": "#3c3643",
+     "water_colour": "#0b3c66"
     },
     "clockwork": {
      "stage": "Orichh",
@@ -8466,7 +8592,8 @@
      "light_colour": "#5a7cb0",
      "fog_colour": "#03101c",
      "fog_near": 0,
-     "fog_far": 42
+     "fog_far": 42,
+     "water_colour": "#0b3c66"
     },
     "starwing": {
      "stage": "M_Dai",
@@ -8475,7 +8602,8 @@
      "light_colour": "#7a88d0",
      "fog_colour": "#171828",
      "fog_near": 0,
-     "fog_far": 45
+     "fog_far": 45,
+     "water_colour": "#0b3c66"
     },
     "lampworks": {
      "stage": "M_Dai",

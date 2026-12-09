@@ -263,45 +263,54 @@ static const wwhd_actor_behavior_v1 marks_b = {32, 1, 0, marks_create, marks_exe
 static const wwhd_actor_behavior_v1 mist_b = {32, 1, 0, quiet_create, quiet_execute, 0, 0, 0};
 
 /* ---- R5's Darknut ----
- * D16 stays barred until it falls, and Link can't leave R5 before. It could be knocked into the channel (run R3: it stood on the channel's
- * floor, 2.3 m under water, and no blow reached it any more): after its step it is kept 0.35 m off the water's edges. Only the one placed
- * at (2100, -3800) in room 5 (the dungeon's); walls, blows and its own moves stay the game's. */
-typedef struct { f32 x, z; s32 still, out; s8 hp; } Net;
+ * D16 stays barred until he falls, and Link can't leave R5 before. The water beside the hall (the channel, x 2350 .. 2650, and the plunge
+ * pool) is closed to him the game's way: by the room's collision, walls of the game's object-only class (col_objects: Link, the camera,
+ * arrows, bombs, the boomerang and the hook pass them) on the water's edges (tools/enemy_walls.py). His blows, falls and getting up are all
+ * the game's own (d_a_tn, c_damagereaction): nothing here moves him while he is down or getting up.
+ * (until 0.5.1 he was pushed back 0.35 m off the water after every step, and lifted to the floor's height when that moved him: a Darknut
+ * knocked over carries his body 1.25 m under his position (the knock-down pivot, damagereaction mPivot.y -125), so the lift held him lying
+ * in the air, knocked on toward the wall step after step, never landing and never getting up (the user's u208).) */
+#define TN_DR 0x590                         /* tn_class mDamageReaction */
+#define DR_MODE (TN_DR + 0x004)             /* s16 */
+#define DR_ACTION (TN_DR + 0x006)           /* s16: 11 getting up (hukki), 20 the fall's end (fail), 21 lava, 22 water (no step of d_a_tn's) */
+#define DR_KNOCKED (TN_DR + 0x4BC)          /* s16: 1 knocked over, 0 upright */
+typedef struct { s32 out, water; } Net;
 static int link_in(int room, f32 out[3]) {
     u32 l = link_actor(); if (!l || *(volatile s8*)(l + 0x326) != room) return 0;
     out[0] = *(volatile f32*)(l + 0x314); out[1] = *(volatile f32*)(l + 0x318); out[2] = *(volatile f32*)(l + 0x31C); return 1;
 }
-/* back to its place (home) when it has been out of reach for out_n steps, or has not moved 0.3 m nor lost health for 25 s while Link was more than
- * 1.2 m and less than `near` away. At its place already: nothing */
-static void net_step(Net* n, u32 a, const f32 lk[3], int out, int out_n, f32 near, const char* what, f32 y) {
+/* the last resort, for an upright Darknut only: back to his place (home) when he has been outside the hall for out_n steps. (Until 0.5.1 also
+ * when he had not moved for 25 s while Link was in the room: with the walls he can't leave the hall, and a Darknut that waits at the water
+ * while Link is across it is the game's own; the user's u208 log shows the jump it made.) */
+static void net_step(Net* n, u32 a, int out, int out_n, const char* what, f32 y) {
     volatile f32 *home = (volatile f32*)(a + 0x2EC), *old = (volatile f32*)(a + 0x300), *pos = (volatile f32*)(a + 0x314), *speed = (volatile f32*)(a + 0x33C);
-    f32 dx = pos[0] - n->x, dz = pos[2] - n->z, ld = (pos[0] - lk[0]) * (pos[0] - lk[0]) + (pos[2] - lk[2]) * (pos[2] - lk[2]), hd = (pos[0] - home[0]) * (pos[0] - home[0]) + (pos[2] - home[2]) * (pos[2] - home[2]);
-    s8 hp = *(volatile s8*)(a + 0x3A1);
-    if (dx * dx + dz * dz > 900.0f || hp != n->hp) { n->x = pos[0]; n->z = pos[2]; n->hp = hp; n->still = 0; }
-    else if (ld > 14400.0f && ld < near * near) n->still++;
     n->out = out ? n->out + 1 : 0;
-    if (n->out < out_n && (n->still < 750 || hd < 10000.0f)) return;
-    wwhd_log_int(what, n->out >= out_n ? 1 : 2); wwhd_log_int("  x", (s32)pos[0]); wwhd_log_int("  y", (s32)pos[1]); wwhd_log_int("  z", (s32)pos[2]);
-    pos[0] = old[0] = home[0]; pos[1] = old[1] = y; pos[2] = old[2] = home[2]; speed[0] = speed[1] = speed[2] = 0; *(volatile f32*)(a + 0x370) = 0; n->still = n->out = 0;
+    if (n->out < out_n) return;
+    wwhd_log(what); wwhd_log_int("  x", (s32)pos[0]); wwhd_log_int("  y", (s32)pos[1]); wwhd_log_int("  z", (s32)pos[2]);
+    pos[0] = old[0] = home[0]; pos[1] = old[1] = y; pos[2] = old[2] = home[2]; speed[0] = speed[1] = speed[2] = 0; *(volatile f32*)(a + 0x370) = 0; n->out = 0;
 }
 void r5_darknut_step(u32 a) {
     volatile f32 *home = (volatile f32*)(a + 0x2EC), *pos = (volatile f32*)(a + 0x314);
-    f32 x, z, w, n, s;
+    static Net n; f32 lk[3]; int out; s16 act;
     if (*(volatile s8*)(a + 0x326) != 5 || home[0] < 2090.0f || home[0] > 2110.0f || home[2] < -3810.0f || home[2] > -3790.0f || !rime_in_dungeon()) return;
-    x = pos[0]; z = pos[2];
-    if (x > 2315.0f) x = 2315.0f;                                          /* the channel (edge 2350) */
-    if (x < 1835.0f && z > -3385.0f && z < -2603.0f) {                     /* the plunge pool: x up to 1800, z -3350 .. -2638 */
-        w = 1835.0f - x; n = z + 3385.0f; s = -2603.0f - z;
-        if (w <= n && w <= s) x = 1835.0f; else if (n <= s) z = -3385.0f; else z = -2603.0f;
+    /* the net: D16 waits for him, so he must never be where nobody can fight him, whatever brought him there. Not while he is dead, frozen or in an event */
+    if (*(volatile s8*)(a + 0x3A1) <= 0 || *(volatile s16*)(a + 0x1682) != 0 || event_running() || !link_in(5, lk)) { n.out = n.water = 0; return; }
+    act = *(volatile s16*)(a + DR_ACTION);
+    if (*(volatile s16*)(a + DR_KNOCKED) != 0 || act == 11 || act == 20 || act == 21 || act == 22) {
+        /* down, getting up or falling: the game's. Only a Darknut lying in water (22: the game puts its splash there and d_a_tn has no step for
+         * it, so he would lie there for good) ends as the game ends a fall: his fall's end (fail: he vanishes, his item, his switch) */
+        n.out = 0;
+        if (act == 22 && ++n.water >= 90) {
+            wwhd_log_int("rime: R5's Darknut lay in the water 3 s: the game's fall's end (fail)", (s32)pos[1]);
+            *(volatile s8*)(a + 0x3A1) = 0; *(volatile s16*)(a + DR_ACTION) = 20; *(volatile s16*)(a + DR_MODE) = 0; n.water = 0;
+        }
+        return;
     }
-    if (x != pos[0] || z != pos[2]) { pos[0] = x; pos[2] = z; if (pos[1] < HALL_Y) pos[1] = HALL_Y; }
-    {   /* the net: D16 waits for him, so he must never be where nobody can fight him, whatever brought him there. Not while he is dead, frozen or in an event */
-        static Net n; f32 lk[3]; int out;
-        if (*(volatile s8*)(a + 0x3A1) <= 0 || *(volatile s16*)(a + 0x1682) != 0 || event_running() || !link_in(5, lk)) { n.still = n.out = 0; return; }
-        /* the hall: floor -350, x 1100 .. 2350, z -4000 .. -2410, no floor in the south-west corner */
-        out = pos[0] < 1105.0f || pos[0] > 2345.0f || pos[2] < -3995.0f || pos[2] > -2415.0f || (pos[0] < 1480.0f && pos[2] > -2640.0f) || pos[1] < HALL_Y - 60.0f || pos[1] > HALL_Y + 100.0f;
-        net_step(&n, a, lk, out, 60, 10000.0f, "rime: R5's Darknut back at his post; 1 he was outside the hall, 2 he stood still", HALL_Y);
-    }
+    n.water = 0;
+    /* the hall: floor -350, x 1100 .. 2350, z -4000 .. -2410, no floor in the south-west corner */
+    out = pos[0] < 1105.0f || pos[0] > 2345.0f || pos[2] < -3995.0f || pos[2] > -2415.0f || (pos[0] < 1480.0f && pos[2] > -2640.0f) || pos[1] < HALL_Y - 60.0f || pos[1] > HALL_Y + 100.0f
+        || (pos[0] < 1800.0f && pos[2] > -3350.0f && pos[2] < -2638.0f);   /* the plunge pool */
+    net_step(&n, a, out, 60, "rime: R5's Darknut back at his post: he was outside the hall", HALL_Y);
 }
 /* R3's three ChuChus: D3, the room's only door, waits for them. While the water is in (switch gallery-drain, 38, off) one that fell into a trench floats at
  * about y -949 in its middle, where a swimming Link has no sword: after 4 s it goes back to its place. With the water out the trench is dry and has stairs. */
