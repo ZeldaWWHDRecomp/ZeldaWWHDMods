@@ -31,9 +31,9 @@
       "experimental": true,
       "downloads": {
         "all": {
-          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-6b1a535d867d460d6e1640244334d1dff781f353/dark-link.zip",
-          "size": 233974,
-          "sha256": "303489d45fd10b0ff3a9c9f708ff18efce62bb8b37500d4db2dd0815e86291e4"
+          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-eb7d72776aa14edc3539cf84e3d3cf06eec956a3/dark-link.zip",
+          "size": 233764,
+          "sha256": "f384a5c26689fd1d7c155d5c7bdf6be68bab7b2fc47e8042dc7cec4120558f68"
         }
       }
     },
@@ -69,9 +69,9 @@
       },
       "downloads": {
         "all": {
-          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-6b1a535d867d460d6e1640244334d1dff781f353/dragon.zip",
-          "size": 55525,
-          "sha256": "3edc2b6ce21d3e125c6ebdf3b3bb47967371f91fb175b6d52484cbd7182166de"
+          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-eb7d72776aa14edc3539cf84e3d3cf06eec956a3/dragon.zip",
+          "size": 54768,
+          "sha256": "bfcc6b071f7e304780bb59aaaf0dac6d4dc313dd01e01df80abfb9ff44a22b31"
         }
       }
     },
@@ -105,9 +105,9 @@
       "experimental": true,
       "downloads": {
         "all": {
-          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-6b1a535d867d460d6e1640244334d1dff781f353/enemy-hp-bars.zip",
-          "size": 25302,
-          "sha256": "925ed1ef46bdce740d70519d7d97dfdd981559f6676477865e70506b5a2cecae"
+          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-eb7d72776aa14edc3539cf84e3d3cf06eec956a3/enemy-hp-bars.zip",
+          "size": 25228,
+          "sha256": "a71ac97c0d466e90eee13c008454f761b8098029da37d56683c4315262ca42a2"
         }
       }
     },
@@ -141,9 +141,9 @@
       "experimental": true,
       "downloads": {
         "all": {
-          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-6b1a535d867d460d6e1640244334d1dff781f353/enhanced-controls.zip",
-          "size": 442610,
-          "sha256": "651dfff59576074e70bcf086a4e3b4233ad6ba0592d3138cb17c679f8f850d31"
+          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-eb7d72776aa14edc3539cf84e3d3cf06eec956a3/enhanced-controls.zip",
+          "size": 442437,
+          "sha256": "84ce65de86451c49abd547dd0c34c4c360b84689dda882588c91f7803e69552c"
         }
       }
     },
@@ -200,9 +200,9 @@
       },
       "downloads": {
         "all": {
-          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-6b1a535d867d460d6e1640244334d1dff781f353/gc-minimap.zip",
-          "size": 40975,
-          "sha256": "4dd781b2fb99b1001737a2d63220031c68eee9407260ec15bd54431b5ad1691f"
+          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-eb7d72776aa14edc3539cf84e3d3cf06eec956a3/gc-minimap.zip",
+          "size": 40791,
+          "sha256": "2607f33f6ead7b622fde244b28245921ab54a8dff8f8ab6039faf4d0b03cf071"
         }
       }
     },
@@ -236,9 +236,9 @@
       "experimental": true,
       "downloads": {
         "all": {
-          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-6b1a535d867d460d6e1640244334d1dff781f353/haunted-sea.zip",
-          "size": 25252,
-          "sha256": "b96f36a30ebed11be6cc8f6d5c2f418e2e9b43c20e1acbcec3a0106370fb37cd"
+          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-eb7d72776aa14edc3539cf84e3d3cf06eec956a3/haunted-sea.zip",
+          "size": 25081,
+          "sha256": "32a4602557d493377f2484548ac3f081f664eb26a44be916e44f7925eb73315b"
         }
       }
     },
@@ -272,9 +272,9 @@
       },
       "downloads": {
         "all": {
-          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-6b1a535d867d460d6e1640244334d1dff781f353/hd-minimap.zip",
-          "size": 157766,
-          "sha256": "2b9957391d905527161b557efae8b86e3d4e9e8a2c797254d60c241b6587173f"
+          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-eb7d72776aa14edc3539cf84e3d3cf06eec956a3/hd-minimap.zip",
+          "size": 157626,
+          "sha256": "94557c8e063ca6501c990a608392f76f879d24db186d8aa40e0ffa23b5c16cb8"
         }
       }
     },
@@ -307,9 +307,9 @@
       },
       "downloads": {
         "all": {
-          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-6b1a535d867d460d6e1640244334d1dff781f353/heart-ticker.zip",
-          "size": 8585,
-          "sha256": "21085ca9d6a1542b382f6fa4cc901ddcfca63484f53358ff5c10fc86295ed7a7"
+          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-eb7d72776aa14edc3539cf84e3d3cf06eec956a3/heart-ticker.zip",
+          "size": 8557,
+          "sha256": "498e2c64b51d07e0146970e7d2e9a591d57d1e9c2c17c9059e80568e89d9e48b"
         }
       }
     },
@@ -345,9 +345,9 @@
       },
       "downloads": {
         "all": {
-          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-6b1a535d867d460d6e1640244334d1dff781f353/link-appearance.zip",
-          "size": 8823,
-          "sha256": "c103b930cc5e876b916617ccfac7c137a40b2242df7d4a49e84e23c549f20b80"
+          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-eb7d72776aa14edc3539cf84e3d3cf06eec956a3/link-appearance.zip",
+          "size": 8787,
+          "sha256": "f48eb9c0ef876fc7506e673788ec51761e3cbb99692f24f0140afa3a13c6a3ce"
         }
       }
     },
@@ -381,9 +381,9 @@
       "experimental": true,
       "downloads": {
         "all": {
-          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-6b1a535d867d460d6e1640244334d1dff781f353/phantom-stalker.zip",
-          "size": 22613,
-          "sha256": "2848ccedea54d51f797c59bb865fad077e0a2733053ee1a967271e167ed287b1"
+          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-eb7d72776aa14edc3539cf84e3d3cf06eec956a3/phantom-stalker.zip",
+          "size": 22383,
+          "sha256": "f2807391fe5c0f4846a6fbd0eb0f38578722433606338e40f1cb5ad3152e72ba"
         }
       }
     },
@@ -417,9 +417,9 @@
       "experimental": true,
       "downloads": {
         "all": {
-          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-6b1a535d867d460d6e1640244334d1dff781f353/qol.zip",
-          "size": 94363,
-          "sha256": "1f6f06f224b92c5e04e635248897a60204be25d194b0f12738deba562f4f9ae0"
+          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-eb7d72776aa14edc3539cf84e3d3cf06eec956a3/qol.zip",
+          "size": 94316,
+          "sha256": "883799696aa0ab54d0b079997cfc4b305edd72bc5c2c3ae0b013422a94ee00a7"
         }
       }
     },
@@ -455,46 +455,9 @@
       },
       "downloads": {
         "all": {
-          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-6b1a535d867d460d6e1640244334d1dff781f353/rito-letter.zip",
-          "size": 8110,
-          "sha256": "c4b04da274fd3659da86a9aadf97e121d255c3d549083c8c307a35f9f41ba4b0"
-        }
-      }
-    },
-    {
-      "id": "sky-island",
-      "name": "Sky Island",
-      "description": "A quest to a frozen keep above the clouds, guarded by searchlights, and the Rime Observatory dungeon below with the Lampwarden and Ophion.",
-      "authors": [
-        "Lukas S"
-      ],
-      "version": "0.5.4",
-      "kind": "guest",
-      "licences": [
-        "MPL-2.0"
-      ],
-      "builds": [
-        "USA",
-        "EU"
-      ],
-      "requires": [
-        "story-notebook"
-      ],
-      "setup": [
-        {
-          "id": "build",
-          "type": "build_guest_mod",
-          "title": "Build Sky Island for this installation"
-        }
-      ],
-      "port_versions": {
-        "minimum": "0.6.1"
-      },
-      "downloads": {
-        "all": {
-          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-6b1a535d867d460d6e1640244334d1dff781f353/sky-island.zip",
-          "size": 55451805,
-          "sha256": "524f46ad50b1a01f007f30b6016ce1a13771179ec4520c054ed9db99b72550e6"
+          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-eb7d72776aa14edc3539cf84e3d3cf06eec956a3/rito-letter.zip",
+          "size": 8088,
+          "sha256": "91450d99198b042c865e383c226859eb33116b7b53e257ea903a6528a882ce7c"
         }
       }
     },
@@ -530,9 +493,9 @@
       },
       "downloads": {
         "all": {
-          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-6b1a535d867d460d6e1640244334d1dff781f353/story-chart.zip",
-          "size": 8654,
-          "sha256": "d6555ecf3b1f523639ce1f2203edf0e06d91ae2a6090865d56ffb65cba766f85"
+          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-eb7d72776aa14edc3539cf84e3d3cf06eec956a3/story-chart.zip",
+          "size": 8627,
+          "sha256": "1bbebf9ebea5ea6a4ff14637e2d2561d0a5ce425716a0d626bc8c05946502b0f"
         }
       }
     },
@@ -543,7 +506,7 @@
       "authors": [
         "ZeldaWWHDRecomp contributors"
       ],
-      "version": "0.6.3",
+      "version": "0.6.2",
       "kind": "guest",
       "licences": [
         "MPL-2.0"
@@ -565,9 +528,9 @@
       },
       "downloads": {
         "all": {
-          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-6b1a535d867d460d6e1640244334d1dff781f353/story-notebook.zip",
-          "size": 5425792,
-          "sha256": "811203878f07116c12b2aff987c470653bda928cf99d650105e4fd72f673c0df"
+          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-eb7d72776aa14edc3539cf84e3d3cf06eec956a3/story-notebook.zip",
+          "size": 5425764,
+          "sha256": "c3d31ad7be43725b7c21f65dbbb4970abd1cc9765a7bf0865a301c2e013ba967"
         }
       }
     },
@@ -601,9 +564,9 @@
       "experimental": true,
       "downloads": {
         "all": {
-          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-6b1a535d867d460d6e1640244334d1dff781f353/sword-wave.zip",
-          "size": 20878,
-          "sha256": "6c3b988e5e59b880ecddcd3129fd8c889cde7f6216cb582fabbeaac3acaf09c1"
+          "url": "https://github.com/ZeldaWWHDRecomp/ZeldaWWHDMods/releases/download/main-eb7d72776aa14edc3539cf84e3d3cf06eec956a3/sword-wave.zip",
+          "size": 20492,
+          "sha256": "c4e05566417d0d29901e48ff74b1647bc918afe86b0652e4e472e6dbca63a380"
         }
       }
     }
