@@ -22,4 +22,3 @@ code-mod setup if requested. Requires mod manager 1.6.0 or later; supports USA/E
 
 Version **1.0.0**.
 
-Enable **Show experimental mods** in the mod manager to find this mod.

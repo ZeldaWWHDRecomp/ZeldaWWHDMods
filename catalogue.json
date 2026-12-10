@@ -176,11 +176,10 @@
       "id": "link-appearance",
       "name": "Link's look",
       "description": "A dyer in Windfall's town square changes the colours of Link's hair, skin, eyes, tunic and its details, shown on Link as you choose.",
-      "experimental": true,
       "authors": [
         "ZeldaWWHDRecomp contributors"
       ],
-      "version": "0.1.0",
+      "version": "0.1.1",
       "kind": "guest",
       "licences": [
         "MPL-2.0"
@@ -354,7 +353,7 @@
       "id": "sword-wave",
       "name": "Sword Wave",
       "description": "At full hearts, sword Spin Attacks launch a forward wave using native Spin Attack particles and sword collision. Inspired by Dawnlight's Great Spin projectile.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "kind": "guest",
       "setup": [
         {
@@ -376,8 +375,7 @@
       "requires": [],
       "port_versions": {
         "minimum": "0.5.2"
-      },
-      "experimental": true
+      }
     },
     {
       "id": "enhanced-controls",

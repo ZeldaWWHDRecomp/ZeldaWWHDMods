@@ -34,8 +34,8 @@ and they run on Windows, Linux, macOS, Android and the Steam Deck.
 | --- | --- | --- |
 | [QoL extras](qol/) | Small extras, each switched on its own while you play: Link's clothes, replayed songs, picto subjects, album pages, pictos mailed at postboxes, more figurine orders, songs and minigames by touch, one-hit kills, faster block pushing and more. | |
 | [Enhanced Controls](enhanced-controls/) | Four optional combat buttons with their own touch layout editor. | |
-| [Sword Wave](sword-wave/) \* | At full hearts, a Spin Attack launches a forward wave. | |
-| [Link's look](link-appearance/) \* | A dyer in Windfall's town square changes the colours of Link's hair, skin, eyes and tunic. | Story Notebook |
+| [Sword Wave](sword-wave/) | At full hearts, a Spin Attack launches a forward wave. | |
+| [Link's look](link-appearance/) | A dyer in Windfall's town square changes the colours of Link's hair, skin, eyes and tunic. | Story Notebook |
 | [Dark Link](dark-link/) \* | Play as Dark Link: charcoal body and gear, red eyes, a black Magic Armor aura and a red gauge. | |
 
 \* **Experimental:** less tested, and may break the game or a save. The port lists these only with
