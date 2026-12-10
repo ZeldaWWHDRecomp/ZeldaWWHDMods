@@ -271,7 +271,7 @@
       "authors": [
         "ZeldaWWHDRecomp contributors"
       ],
-      "version": "0.5.2",
+      "version": "0.5.3",
       "kind": "guest",
       "licences": [
         "MPL-2.0"
@@ -290,8 +290,7 @@
       ],
       "port_versions": {
         "minimum": "0.5.2"
-      },
-      "experimental": true
+      }
     },
     {
       "id": "haunted-sea",

@@ -32,7 +32,7 @@ and they run on Windows, Linux, macOS, Android and the Steam Deck.
 
 | Mod | What it does | Needs |
 | --- | --- | --- |
-| [QoL extras](qol/) \* | Small extras, each switched on its own while you play: Link's clothes, replayed songs, picto subjects, album pages, pictos mailed at postboxes, more figurine orders, songs and minigames by touch, one-hit kills, faster block pushing and more. | |
+| [QoL extras](qol/) | Small extras, each switched on its own while you play: Link's clothes, replayed songs, picto subjects, album pages, pictos mailed at postboxes, more figurine orders, songs and minigames by touch, one-hit kills, faster block pushing and more. | |
 | [Enhanced Controls](enhanced-controls/) \* | Four optional combat buttons with their own touch layout editor. | |
 | [Sword Wave](sword-wave/) \* | At full hearts, a Spin Attack launches a forward wave. | |
 | [Link's look](link-appearance/) \* | A dyer in Windfall's town square changes the colours of Link's hair, skin, eyes and tunic. | Story Notebook |
