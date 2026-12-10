@@ -2,7 +2,7 @@
   "format_version": 1,
   "id": "link-appearance",
   "name": "Link's look",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "game_id": "wwhd",
   "minimum_manager_version": "1.13.0",
   "kind": "guest",
@@ -12,7 +12,6 @@
   },
   "author": "ZeldaWWHDRecomp contributors",
   "description": "A dyer in Windfall's town square changes the colours of Link's hair, skin, eyes, tunic and its details, shown on Link as you choose.",
-  "experimental": true,
   "setup": [
     {
       "id": "build",

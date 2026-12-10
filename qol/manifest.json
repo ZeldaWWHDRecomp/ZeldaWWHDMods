@@ -2,11 +2,10 @@
   "format_version": 1,
   "id": "qol",
   "name": "QoL extras",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "game_id": "wwhd",
   "minimum_manager_version": "1.13.0",
   "kind": "guest",
-  "experimental": true,
   "guest": {
     "api_version": 1,
     "elf": "mod.elf",

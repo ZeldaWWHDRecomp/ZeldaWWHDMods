@@ -2,7 +2,7 @@
   "format_version": 1,
   "id": "enhanced-controls",
   "name": "Enhanced Controls",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "game_id": "wwhd",
   "minimum_manager_version": "1.13.0",
   "kind": "guest",
@@ -63,6 +63,5 @@
       "type": "build_guest_mod",
       "title": "Build Enhanced Controls for this installation"
     }
-  ],
-  "experimental": true
+  ]
 }
