@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 typedef unsigned char u8; typedef unsigned short u16; typedef unsigned u32; typedef int s32; typedef float f32;
+#define RMC_NO_STREAM 1     /* the whole file in memory: no streaming here */
 #include "rmc.h"
 
 static void put32(FILE* f, u32 v) { fputc(v & 255, f); fputc(v >> 8 & 255, f); fputc(v >> 16 & 255, f); fputc(v >> 24, f); }

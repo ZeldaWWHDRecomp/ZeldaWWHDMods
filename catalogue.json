@@ -470,7 +470,7 @@
       "authors": [
         "Lukas S"
       ],
-      "version": "0.5.4",
+      "version": "0.6.1",
       "kind": "guest",
       "licences": [
         "MPL-2.0"
@@ -490,7 +490,7 @@
         }
       ],
       "port_versions": {
-        "minimum": "0.6.1"
+        "minimum": "0.6.2"
       }
     }
   ]

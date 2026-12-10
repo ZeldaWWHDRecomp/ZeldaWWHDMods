@@ -72,6 +72,7 @@ versions.
 | `wwhd_screen_point` | where the drawn camera shows a point of the world, in touch units (port 0.5.0), below |
 | `wwhd_mic_open`, `_close`, `_state`, `_pitch` | the microphone's pitch, while an option the player turned on allows it (port 0.5.0), below |
 | `wwhd_file_read`, `wwhd_file_write` | flat file names in your mod's own data folder, at most 1 MiB per call; write replaces the file; return bytes or -1 |
+| `wwhd_asset_read` | bytes of your package's own `assets/` file (`.rmc`) from an offset, at most 1 MiB per call; returns bytes, 0 at the end, -1 on failure (port 0.6.2): stream big data instead of building it in, [Music](../creating-a-mod.md#music) |
 | `wwhd_logic_dt`, `wwhd_logic_step` | the length of the current logic step in seconds (60 fps modes included) and the step counter |
 | `wwhd_setting_get`, `wwhd_setting_changed` | read-only port settings, below |
 | `wwhd_hud_*` | drawing on screen, below |

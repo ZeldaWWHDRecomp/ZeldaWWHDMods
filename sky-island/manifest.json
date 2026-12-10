@@ -3,15 +3,15 @@
  "game_id": "wwhd",
  "id": "sky-island",
  "name": "Sky Island",
- "version": "0.5.4",
+ "version": "0.6.1",
  "author": "Lukas S",
- "description": "A quest to a frozen keep above the clouds, guarded by searchlights, and the Rime Observatory, a dungeon of ice and brass below it, with the Rime Boomerang and Ophion, the Star-Eel.",
+ "description": "A quest to a frozen keep above the clouds, guarded by searchlights, and the Rime Observatory, a dungeon of ice and brass below it, with the Boomerang's frost mode and Ophion, the Star-Eel.",
  "minimum_manager_version": "1.13.0",
  "kind": "guest",
  "guest": {
   "api_version": 1,
   "elf": "mod.elf",
-  "heap_size": 65536
+  "heap_size": 327680
  },
  "dependencies": [
   {
@@ -5733,7 +5733,25 @@
       "assets/rime_ice.png",
       "assets/rime_vault.png",
       "assets/rime_wall_glaze.png"
-     ]
+     ],
+     "extra_materials": {
+      "water_light": {
+       "from": "lambert103_v",
+       "textures": {
+        "R_02water18": "assets/water_light.png"
+       },
+       "blend": "add",
+       "scroll": {
+        "u": 0.054,
+        "v": 0.0,
+        "wobble": {
+         "u": 0.26,
+         "seconds": 20
+        }
+       },
+       "with_water": true
+      }
+     }
     },
     {
      "actors": [
@@ -31377,11 +31395,12 @@
  "items": [
   {
    "id": "rime-boomerang",
-   "name": "Rime Boomerang",
-   "description": "A boomerang rimed with frost. Its flight lays ice floes on water, holds crystal switches and freezes foes.",
-   "icon": "assets/rime_boomerang.png",
-   "use": {
-    "action": "show"
+   "name": "Frost",
+   "description": "The Boomerang's frost mode. While aiming the Boomerang, press ZR to switch it on or off. Its flight lays ice floes on water, holds crystal switches and freezes foes.",
+   "icon": "assets/frost_overlay.png",
+   "mode_of": {
+    "item": "boomerang",
+    "tint": "#a6d8ff"
    }
   }
  ],

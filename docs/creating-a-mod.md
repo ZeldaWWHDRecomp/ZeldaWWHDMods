@@ -154,24 +154,36 @@ small transform codec of the port's own (the format is described in [tools/rmc.p
 - To listen to one: `cc -O2 -o rmc_decode tools/rmc/rmc_decode.c`, then `./rmc_decode music.rmc`
   lists its tracks and `./rmc_decode music.rmc theme theme.wav` writes one as a WAV.
 
-The mod links the asset into its code with `.incbin` and plays it with the decoder in
-[tools/rmc/rmc.h](../tools/rmc/rmc.h), which you copy into your `src/`. Decoded frames go to the
-port's PCM stream (`wwhd_audio_open(48000, 2)` / `wwhd_audio_submit`), resampled from 32 kHz:
+The music is never built into the mod's code. A mod streams it the way the game streams its own music
+(HD's stream player reads its tracks from disc in small blocks as they play): the `.rmc` stays in
+`assets/`, and the decoder in [tools/rmc/rmc.h](../tools/rmc/rmc.h) (copy it into your `src/`)
+reads each track through a 4 KB window that it refills with `wwhd_asset_read` (port 0.6.2 or
+later) before a frame needs more. Only the header, the track list and the windows lie in the
+mod's memory, which every enabled mod shares (16 MB in all). Decoded frames go to the port's PCM
+stream (`wwhd_audio_open(48000, 2)` / `wwhd_audio_submit`), resampled from 32 kHz:
 
 ```c
 #include "rmc.h"
-__asm__(".section .rodata.my_music,\"a\",@progbits\n.balign 4\n.globl my_music\nmy_music:\n"
-        ".incbin \"../assets/my_music.rmc\"\n.previous\n");
-extern const u8 my_music[];
-static rmc_pack pack; static rc_dec dec;
-/* once: */ rmc_load(&pack, my_music);
+static rmc_pack pack; static u8 head[RMC_HEAD_MAX]; static rc_dec dec;   /* one rc_dec per track playing at once */
+/* once: */ rmc_load_asset(&pack, "assets/my_music.rmc", head);
 /* start a track: */ rmc_open(&dec, &pack, (u32)rmc_find(&pack, "theme"));
 /* per 1024 samples: */ rc_frame(&dec, left, right);
 ```
 
-`.incbin` (and `#embed`) is allowed only for a `.rmc` asset of the same mod: `../assets/<name>.rmc`
-from `src/`, or `assets/<name>.rmc` from a flat `mod.c`. Other embedded data, `.bin` files and
-encoded byte arrays are refused.
+- `wwhd_asset_read(path, offset, buffer, size)` reads only the calling mod's own package files
+  under `assets/` (`.rmc`), at most 1 MiB a call; it returns the bytes read, 0 at the end, -1 on
+  failure. Set the mod's `port_versions.minimum` to 0.6.2 or later.
+- A few short sounds that must start at once can be read whole into the mod's heap
+  (`wwhd_malloc`, manifest `guest.heap_size`) while the place that plays them is loaded, and freed
+  after, as the game loads a room's sound bank with the room: `rmc_load(&pack, file)` then decodes
+  from memory.
+- Worked example: Sky Island's [rime_codec.c](../sky-island/src/rime_codec.c) (one decoder shared
+  by three music players, each with up to six voices streaming through their own window) and
+  [ophion_sfx.h](../sky-island/src/ophion_sfx.h) (a boss's sound effects loaded with his room and
+  freed when Link leaves).
+
+`.incbin` and `#embed` are refused, for every file: big data stays in `assets/` and is read at
+runtime. `.bin` files and encoded byte arrays are refused as well.
 
 The `build_guest_mod` step translates the packaged PowerPC ELF into native code for the
 player's installation. Catalogue CI performs the earlier guest C → PowerPC ELF compilation.

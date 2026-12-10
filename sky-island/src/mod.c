@@ -7,8 +7,11 @@
 #include "wwhd/actor.h"
 #include "wwhd/pose.h"
 /* headers the units share, once, before any unit renames a name they use */
+#include "rime_codec.h"
 #include "ophion_body.h"
 #include "ophion_fx.h"
+/* ---- unit rc: rime_codec.c ---- */
+#include "rime_codec.c"
 /* ---- unit isle: isle.c ---- */
 #define flight isle__flight
 #define om_track_blocks isle__om_track_blocks
@@ -18,31 +21,8 @@
 #define om_track_offset isle__om_track_offset
 #define place isle__place
 #define put isle__put
-#define rc_c isle__rc_c
-#define rc_chunk isle__rc_chunk
-#define rc_ctx isle__rc_ctx
 #define rc_cum isle__rc_cum
-#define rc_dct4 isle__rc_dct4
-#define rc_dec isle__rc_dec
-#define rc_edge isle__rc_edge
-#define rc_flat isle__rc_flat
-#define rc_frame isle__rc_frame
-#define rc_ft isle__rc_ft
-#define rc_init isle__rc_init
-#define rc_open isle__rc_open
-#define rc_pow isle__rc_pow
-#define rc_q isle__rc_q
-#define rc_ready isle__rc_ready
-#define rc_sin isle__rc_sin
-#define rc_sinp isle__rc_sinp
-#define rc_step isle__rc_step
 #define rc_step_cum isle__rc_step_cum
-#define rc_sym isle__rc_sym
-#define rc_t isle__rc_t
-#define rc_tw isle__rc_tw
-#define rc_w2 isle__rc_w2
-#define rc_win isle__rc_win
-#define rc_z isle__rc_z
 #define say_i isle__say_i
 #include "isle.c"
 #undef flight
@@ -53,31 +33,8 @@
 #undef om_track_offset
 #undef place
 #undef put
-#undef rc_c
-#undef rc_chunk
-#undef rc_ctx
 #undef rc_cum
-#undef rc_dct4
-#undef rc_dec
-#undef rc_edge
-#undef rc_flat
-#undef rc_frame
-#undef rc_ft
-#undef rc_init
-#undef rc_open
-#undef rc_pow
-#undef rc_q
-#undef rc_ready
-#undef rc_sin
-#undef rc_sinp
-#undef rc_step
 #undef rc_step_cum
-#undef rc_sym
-#undef rc_t
-#undef rc_tw
-#undef rc_w2
-#undef rc_win
-#undef rc_z
 #undef say_i
 /* ---- unit rime: rime.c ---- */
 #define sqrt_f rime__sqrt_f
@@ -158,6 +115,7 @@
 #define om_phase3 rime_lw__om_phase3
 #define om_play rime_lw__om_play
 #define om_quiet rime_lw__om_quiet
+#define om_rc_src rime_lw__om_rc_src
 #define om_render rime_lw__om_render
 #define om_rest rime_lw__om_rest
 #define om_room rime_lw__om_room
@@ -194,31 +152,8 @@
 #define play rime_lw__play
 #define put_at rime_lw__put_at
 #define put_turn rime_lw__put_turn
-#define rc_c rime_lw__rc_c
-#define rc_chunk rime_lw__rc_chunk
-#define rc_ctx rime_lw__rc_ctx
 #define rc_cum rime_lw__rc_cum
-#define rc_dct4 rime_lw__rc_dct4
-#define rc_dec rime_lw__rc_dec
-#define rc_edge rime_lw__rc_edge
-#define rc_flat rime_lw__rc_flat
-#define rc_frame rime_lw__rc_frame
-#define rc_ft rime_lw__rc_ft
-#define rc_init rime_lw__rc_init
-#define rc_open rime_lw__rc_open
-#define rc_pow rime_lw__rc_pow
-#define rc_q rime_lw__rc_q
-#define rc_ready rime_lw__rc_ready
-#define rc_sin rime_lw__rc_sin
-#define rc_sinp rime_lw__rc_sinp
-#define rc_step rime_lw__rc_step
 #define rc_step_cum rime_lw__rc_step_cum
-#define rc_sym rime_lw__rc_sym
-#define rc_t rime_lw__rc_t
-#define rc_tw rime_lw__rc_tw
-#define rc_w2 rime_lw__rc_w2
-#define rc_win rime_lw__rc_win
-#define rc_z rime_lw__rc_z
 #define registered rime_lw__registered
 #define save_info rime_lw__save_info
 #define say_i rime_lw__say_i
@@ -307,6 +242,7 @@
 #undef om_phase3
 #undef om_play
 #undef om_quiet
+#undef om_rc_src
 #undef om_render
 #undef om_rest
 #undef om_room
@@ -343,31 +279,8 @@
 #undef play
 #undef put_at
 #undef put_turn
-#undef rc_c
-#undef rc_chunk
-#undef rc_ctx
 #undef rc_cum
-#undef rc_dct4
-#undef rc_dec
-#undef rc_edge
-#undef rc_flat
-#undef rc_frame
-#undef rc_ft
-#undef rc_init
-#undef rc_open
-#undef rc_pow
-#undef rc_q
-#undef rc_ready
-#undef rc_sin
-#undef rc_sinp
-#undef rc_step
 #undef rc_step_cum
-#undef rc_sym
-#undef rc_t
-#undef rc_tw
-#undef rc_w2
-#undef rc_win
-#undef rc_z
 #undef registered
 #undef save_info
 #undef say_i
@@ -386,7 +299,6 @@
 #undef zones
 #undef OM_CHANGE2_BLOCKS
 #undef OM_CHANGE3_BLOCKS
-#undef OM_DATA
 #undef OM_DATA_BYTES
 #undef OM_ENTRANCE_BLOCKS
 #undef OM_FANFARE_BLOCKS
@@ -481,6 +393,7 @@
 #define om_phase3 rime_oph__om_phase3
 #define om_play rime_oph__om_play
 #define om_quiet rime_oph__om_quiet
+#define om_rc_src rime_oph__om_rc_src
 #define om_render rime_oph__om_render
 #define om_rest rime_oph__om_rest
 #define om_room rime_oph__om_room
@@ -517,31 +430,8 @@
 #define play rime_oph__play
 #define put_at rime_oph__put_at
 #define put_turn rime_oph__put_turn
-#define rc_c rime_oph__rc_c
-#define rc_chunk rime_oph__rc_chunk
-#define rc_ctx rime_oph__rc_ctx
 #define rc_cum rime_oph__rc_cum
-#define rc_dct4 rime_oph__rc_dct4
-#define rc_dec rime_oph__rc_dec
-#define rc_edge rime_oph__rc_edge
-#define rc_flat rime_oph__rc_flat
-#define rc_frame rime_oph__rc_frame
-#define rc_ft rime_oph__rc_ft
-#define rc_init rime_oph__rc_init
-#define rc_open rime_oph__rc_open
-#define rc_pow rime_oph__rc_pow
-#define rc_q rime_oph__rc_q
-#define rc_ready rime_oph__rc_ready
-#define rc_sin rime_oph__rc_sin
-#define rc_sinp rime_oph__rc_sinp
-#define rc_step rime_oph__rc_step
 #define rc_step_cum rime_oph__rc_step_cum
-#define rc_sym rime_oph__rc_sym
-#define rc_t rime_oph__rc_t
-#define rc_tw rime_oph__rc_tw
-#define rc_w2 rime_oph__rc_w2
-#define rc_win rime_oph__rc_win
-#define rc_z rime_oph__rc_z
 #define registered rime_oph__registered
 #define save_info rime_oph__save_info
 #define se_at rime_oph__se_at
@@ -626,6 +516,7 @@
 #undef om_phase3
 #undef om_play
 #undef om_quiet
+#undef om_rc_src
 #undef om_render
 #undef om_rest
 #undef om_room
@@ -662,31 +553,8 @@
 #undef play
 #undef put_at
 #undef put_turn
-#undef rc_c
-#undef rc_chunk
-#undef rc_ctx
 #undef rc_cum
-#undef rc_dct4
-#undef rc_dec
-#undef rc_edge
-#undef rc_flat
-#undef rc_frame
-#undef rc_ft
-#undef rc_init
-#undef rc_open
-#undef rc_pow
-#undef rc_q
-#undef rc_ready
-#undef rc_sin
-#undef rc_sinp
-#undef rc_step
 #undef rc_step_cum
-#undef rc_sym
-#undef rc_t
-#undef rc_tw
-#undef rc_w2
-#undef rc_win
-#undef rc_z
 #undef registered
 #undef save_info
 #undef se_at
@@ -703,7 +571,6 @@
 #undef zones
 #undef OM_CHANGE2_BLOCKS
 #undef OM_CHANGE3_BLOCKS
-#undef OM_DATA
 #undef OM_DATA_BYTES
 #undef OM_ENTRANCE_BLOCKS
 #undef OM_FANFARE_BLOCKS

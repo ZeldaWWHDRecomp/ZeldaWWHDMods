@@ -16,8 +16,7 @@ int rime_logging(void);
 int rime_in_dungeon(void);
 void rime_stage_here(void);
 #ifndef LW_NO_MUSIC   /* the Lampwarden music (assets/lw_music.rmc) */
-#include "lw_music.h"
-__asm__(".section .rodata.lw_music_data,\"a\",@progbits\n.balign 4\n.globl lw_music_data\nlw_music_data:\n.incbin \"../assets/lw_music.rmc\", 2052\n.previous\n");
+#include "lw_music.h"          /* streamed from assets/lw_music.rmc as it plays (rime_codec.c) */
 static void music_logging(void) { om_logging = (u32)rime_logging(); }
 #else
 static void music_logging(void) {}

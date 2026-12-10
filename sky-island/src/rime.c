@@ -1,4 +1,5 @@
-/* The Rime Boomerang: the game's Boomerang with frost, while Link owns the mod item "rime-boomerang".
+/* The Rime Boomerang: the game's Boomerang with frost, while its frost mode is on: owning the mod item "rime-boomerang"
+ * ("mode_of": the Boomerang) unlocks the mode, ZR while aiming switches it (the port's item modes).
  *
  *   freeze     every enemy it hits reacts as to an ice arrow (the ice bit 0x80000 in its attack type)
  *   rime-lock  a timed crystal switch it strikes stays on for `hold_seconds` (default 20)
@@ -128,7 +129,7 @@ static int frost(void) {
     if (s != frost_step) {
         frost_step = s;
         options();
-        frost_now = opt_test || wwhd_item_count("rime-boomerang") > 0;
+        frost_now = opt_test || wwhd_item_mode_is("rime-boomerang") > 0;   /* the Boomerang's frost mode is on (port item modes: ZR while aiming) */
     }
     return frost_now;
 }

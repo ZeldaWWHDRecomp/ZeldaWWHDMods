@@ -26,9 +26,7 @@
 #include "ophion_attacks.h"
 #include "ophion_marks.h"
 #ifndef OPHION_NO_MUSIC   /* the music (assets/ophion_music.rmc) */
-#include "ophion_music.h"
-__asm__(".section .rodata.om_data,\"a\",@progbits\n"
-        ".balign 4\n.globl om_data\nom_data:\n.incbin \"../assets/ophion_music.rmc\", 2292\n.previous\n");
+#include "ophion_music.h"      /* streamed from assets/ophion_music.rmc as it plays (rime_codec.c) */
 int rime_logging(void);
 static void om_logging_on(void) { om_logging = (u32)rime_logging(); }
 #else                    /* built without it: a silent fight */
@@ -759,19 +757,28 @@ static void slump_step(Eel* e, f32 dt) {
     for (s = -1; s <= 1; s += 2) { f32 b = e->phi + s * 150.0f / e->rr; rime_relay_floe(ARENA_X + e->rr * cosine(b), WATER_Y, ARENA_Z + e->rr * sine(b), ROOM); }
 }
 
+/* the frost hint: with the dais hint, while the Boomerang is not in its frost mode (port item modes: ZR while aiming switches it) */
+#define ZR_HINT_S 6.0f
+static f32 zr_hint_t;
+static const char zr_hint[] = "Aim the Boomerang and press ZR to switch it to frost.";
 /* ---- the name card, as the Lampwarden's: for 3.5 s from the first time he breaks the surface ---- */
 static const char name1[] = "OPHION", name2[] = "The Star-Eel of the Frozen Sky";
 static wwhd_hud_element name_el;
 #define CARD_W 300.0f        /* so wide at most: then Link's boots begin */
 /* the lines stand in the game's own menu letters where the port can (else in the port's font) */
-static void card_line(u32 list, const char* text, u32 bytes, f32 x, f32 y, f32 size, u32 rgb, u32 alpha, f32 o) {
-    static const signed char at[8][2] = {{-10, 0}, {10, 0}, {0, -10}, {0, 10}, {-7, -7}, {7, -7}, {-7, 7}, {7, 7}}; int i; f32 w = wwhd_hud_text_width(WWHD_HUD_FONT_MENU, text, bytes, size); if (w > CARD_W) size *= CARD_W / w;
+static void card_line_w(u32 list, const char* text, u32 bytes, f32 x, f32 y, f32 size, f32 most, u32 rgb, u32 alpha, f32 o) {
+    static const signed char at[8][2] = {{-10, 0}, {10, 0}, {0, -10}, {0, 10}, {-7, -7}, {7, -7}, {-7, 7}, {7, 7}}; int i; f32 w = wwhd_hud_text_width(WWHD_HUD_FONT_MENU, text, bytes, size); if (w > most) size *= most / w;
     name_el = (wwhd_hud_element){.kind = WWHD_HUD_TEXT, .anchor = WWHD_HUD_TOP_LEFT, .thickness = 1, .u1 = 1, .v1 = 1, .image = WWHD_HUD_FONT_MENU, .size = size, .text = text, .text_bytes = bytes};
     name_el.rgba = 0x081022u << 8 | (alpha * alpha / 255 * 3 / 5); for (i = 0; i < 8; ++i) { name_el.x = x + (f32)at[i][0] * 0.1f * o; name_el.y = y + (f32)at[i][1] * 0.1f * o; wwhd_hud_emit(list, &name_el); }
     name_el.rgba = rgb | alpha; name_el.x = x; name_el.y = y; wwhd_hud_emit(list, &name_el);
 }
+static void card_line(u32 list, const char* text, u32 bytes, f32 x, f32 y, f32 size, u32 rgb, u32 alpha, f32 o) { card_line_w(list, text, bytes, x, y, size, CARD_W, rgb, alpha, o); }
 void ophion_hud(u32 list) {   /* called by lampwarden.c's HUD callback (a mod has one) */
     const Eel* e = live_eel; f32 a; u32 alpha;
+    if (e && zr_hint_t > 0) {   /* the frost hint, lower left as the Lampwarden's hints: softly in and out */
+        a = zr_hint_t > ZR_HINT_S - 0.5f ? (ZR_HINT_S - zr_hint_t) / 0.5f : zr_hint_t < 0.8f ? zr_hint_t / 0.8f : 1.0f; if (a < 0) a = 0; alpha = (u32)(a * 255.0f);
+        card_line_w(list, zr_hint, sizeof zr_hint - 1, 88, 628, 24, 820, 0xE8F6FF00u, alpha, 1.8f);   /* as wide as the Lampwarden's hints */
+    }
     if (!e || e->card_t <= 0 || e->card_t >= 3.5f) return;
     a = e->card_t < 0.5f ? e->card_t / 0.5f : e->card_t > 2.9f ? (3.5f - e->card_t) / 0.6f : 1.0f; if (a < 0) a = 0; alpha = (u32)(a * 255.0f);
     /* lower left, no box: the letters with a thin dark outline */
@@ -974,7 +981,9 @@ static void execute(wwhd_actor_handle h, void* data, f32 dt) {
         e->show_gem = 0; e->show_lamps = 0; zones(e, 0);
         if (e->awake == 1) { enter_step(e, dt); return; }
         /* he doesn't find the way: from 45 s on, every 9 s, the dais shines and the water beside it stirs */
-        { static f32 hint; f32 w[3] = {ARENA_X, 1590.0f, ARENA_Z}; if (e->wait_t < HINT_S || e->on_dais) hint = 0; else if ((hint -= dt) <= 0) { hint = 9.0f; light_flare(w); w[0] += 430.0f * cosine(e->phi); w[2] += 430.0f * sine(e->phi); w[1] = WATER_Y; snd(EV_BOIL, w); wwhd_log("ophion: the hint toward the dais"); } }
+        { static f32 hint; f32 w[3] = {ARENA_X, 1590.0f, ARENA_Z}; if (e->wait_t < HINT_S || e->on_dais) hint = 0; else if ((hint -= dt) <= 0) { hint = 9.0f; light_flare(w); w[0] += 430.0f * cosine(e->phi); w[2] += 430.0f * sine(e->phi); w[1] = WATER_Y; snd(EV_BOIL, w); wwhd_log("ophion: the hint toward the dais");
+            if (wwhd_item_mode_is("rime-boomerang") <= 0) { zr_hint_t = ZR_HINT_S; wwhd_log("ophion: the frost hint (ZR)"); } }   /* the Boomerang not in its frost mode: say how to switch */
+          if (zr_hint_t > 0) zr_hint_t -= dt; }
         e->wait_t += dt; swim_on(e, dt); e->y = WATER_Y - DIVE_DEPTH; place(e); if (e->on_dais > 10 && seen_ok && !event_running()) enter_start(e);
         return;
     }

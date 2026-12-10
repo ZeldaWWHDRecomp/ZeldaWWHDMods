@@ -25,9 +25,10 @@ MAX_TOTAL = 32 * 1024 * 1024
 ASSET_MAGIC = {'.png': b'\x89PNG\r\n\x1a\n', '.glb': b'glTF\x02\x00\x00\x00', '.rmc': b'RMC1'}
 ASSET_NAME = re.compile(r'[a-z0-9][a-z0-9_-]{0,63}\.(png|glb|rmc)')
 AUDIO = {'.rmc'}
-# .incbin/#embed in guest source: only a .rmc asset of the same mod, from src/ (../assets/) or a flat mod.c (assets/)
+# .incbin/#embed in guest source: refused. Big data (music, tables) stays in the mod's assets/ and is read at runtime with
+# wwhd_asset_read (port 0.6.2+) into a small buffer, as the game streams its music and loads a room's data with the room;
+# an embedded file would sit in the 16 MB guest region all of the mods share.
 EMBED = re.compile(r'(?:\.incbin|#\s*embed)\s*\\?["<]([^"\\>]*)')
-EMBED_ASSET = re.compile(r'(?:\.\./)?assets/[a-z0-9][a-z0-9_-]{0,63}\.rmc')
 MAX_ASSET = 8 * 1024 * 1024
 MAX_MOD_ASSETS = 16 * 1024 * 1024
 # A mod that brings stages of its own (its manifest's "stages": rooms, their models and textures, its music) may use
@@ -102,9 +103,9 @@ def check(name, data, release, source=False):
             # Long encoded payloads and minified lines need a readable source representation.
             if re.search(r'[A-Za-z0-9+/]{1024,}={0,2}',text) or re.search(r'(?:\\x[0-9a-fA-F]{2}){128,}',text): problems.append(name+': encoded blob refused')
             if re.search(r'(?:0x[0-9a-fA-F]{2}\s*,\s*){128,}',text): problems.append(name+': encoded byte array refused')
-            # .incbin / #embed only of a .rmc asset of the mod (scan() checks that it exists and is listed); never of other data
+            # .incbin / #embed: never (see EMBED)
             for embedded in EMBED.findall(text):
-                if not EMBED_ASSET.fullmatch(embedded): problems.append(name+': embedded data refused ('+embedded+'): only a .rmc asset of the mod')
+                problems.append(name+': embeds '+embedded+': big data stays in assets/ and is read with wwhd_asset_read (port 0.6.2+)')
             if any(len(line)>4096 for line in text.splitlines()): problems.append(name+': minified/oversized source line')
     return problems
 
@@ -183,11 +184,6 @@ def scan(root,sdk,packages=False):
         if packages and size>256*1024*1024: problems.append(name+': package artifact exceeds 256 MiB');continue
         data=path.read_bytes()
         problems.extend(check(name,data,release,source=not packages))
-        if not packages and path.suffix.lower() in {'.c','.h','.s'}:
-            for embedded in EMBED.findall(data.decode('utf-8','replace')):
-                target=os.path.normpath(os.path.join(os.path.dirname(name),embedded)).replace(os.sep,'/')
-                if EMBED_ASSET.fullmatch(embedded) and not (licensed_asset(target) and target.split('/')[0]==name.split('/')[0] and (root/target).is_file()):
-                    problems.append(name+': embeds '+embedded+', which is not a .rmc asset of this mod')
         if packages and path.suffix.lower()=='.zip':
             with zipfile.ZipFile(path) as archive:
                 if len(archive.infolist())>4096 or sum(info.file_size for info in archive.infolist())>512*1024*1024:

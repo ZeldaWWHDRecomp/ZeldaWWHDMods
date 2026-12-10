@@ -3,18 +3,34 @@
  * Copy it into your mod's src/. Format: tools/rmc.py. 32 kHz stereo in frames of 1024 samples, MDCT with a long window or eight short
  * ones at sharp attacks, 25 bands with their own step, left/right or middle/side per frame, rANS-coded with the tables stored in the file.
  *
- *   link the asset in with .incbin as docs/creating-a-mod.md#music shows (extern const u8 my_music[];), then:
- *   static rmc_pack pack;  rmc_load(&pack, my_music);          once; returns the track count, -1 for a damaged file
+ *   A mod streams its music as the game streams its own: the asset stays in assets/ and each decoder reads it through a small window
+ *   (RMC_WIN bytes, refilled with wwhd_asset_read, port 0.6.2+) as it plays; nothing of the music lies in the mod's memory
+ *   (docs/creating-a-mod.md#music). .incbin/#embed is refused by the guard.
+ *   static rmc_pack pack; static u8 head[RMC_HEAD_MAX];
+ *   rmc_load_asset(&pack, "assets/my_music.rmc", head);         once; returns the track count, -1 for a damaged or missing file
  *   s32 t = rmc_find(&pack, "theme");  rmc_open(&dec, &pack, t);  then rc_frame(&dec, left, right) per 1024 samples (32 kHz, -1..1)
+ *   A small file (a few sound effects) can also be read whole into the mod's heap and decoded from memory: rmc_load(&pack, file).
  * A looping track wraps to its start by itself; a non-looping one ends after rmc_frames(&pack, t) frames.
- * Needs u8 u16 u32 s32 f32 (wwhd_guest.h). */
+ * Needs u8 u16 u32 s32 f32 (wwhd_guest.h). RMC_NO_STREAM leaves the streaming out (the host's reference decoder, rmc_decode.c). */
 #pragma once
 #define RC_N 1024
 #define RC_S 128
 #define RC_NC 968
 #define RC_NB 25
-typedef struct { u16 step[2][42]; u16 cum[3][15][17]; const u8* name; const u8* data; u32 tracks; } rmc_pack;
-typedef struct { const u16 (*step)[42]; const u16 (*cum)[15][17]; const u8 *start, *p; u32 last, frames, frame, x; s32 sf[2][RC_NB]; u8 prev[2][RC_NC + 1]; f32 over[2][RC_N]; } rc_dec;
+#define RMC_HEAD_MAX (1716 + 64 * 48)      /* the header and the longest track list */
+/* data: the coded tracks in memory, or null for a streamed pack; asset, data_at: the streamed file and where its tracks begin */
+typedef struct { u16 step[2][42]; u16 cum[3][15][17]; const u8* name; const u8* data; u32 tracks; const char* asset; u32 data_at; } rmc_pack;
+#ifndef RMC_NO_STREAM
+/* the window: refilled before a frame when fewer than RMC_NEED bytes are left (no frame of a 32 kHz stereo track needs 2 KB) */
+#define RMC_WIN 4096
+#define RMC_NEED 2048
+s32 wwhd_asset_read(const char* path, u32 offset, void* buffer, u32 size);
+#endif
+typedef struct { const u16 (*step)[42]; const u16 (*cum)[15][17]; const u8 *start, *p; u32 last, frames, frame, x; s32 sf[2][RC_NB]; u8 prev[2][RC_NC + 1]; f32 over[2][RC_N];
+#ifndef RMC_NO_STREAM
+    const char* asset; u32 base, win_at, win_len; u8 win[RMC_WIN];      /* asset: null when the track is in memory (start) */
+#endif
+} rc_dec;
 static const u16 rc_edge[RC_NB + 1] = {0,8,16,24,32,40,48,56,64,80,96,112,128,152,176,208,240,280,328,384,448,528,624,736,848,968};
 static f32 rc_tw[2][RC_N / 2][2], rc_ft[2][RC_N / 4][2], rc_win[2][RC_N], rc_pow[4];      /* [0] long, [1] short */
 static u32 rc_ready;
@@ -73,7 +89,28 @@ static const u8 rc_ctx[86] = {0,1,2,3,4,5,5,6,6,7,7,7,8,8,8,8,9,9,9,9,9,9,10,10,
 static void rc_chunk(rc_dec* d) { d->x = ((u32)d->p[0] << 24) | ((u32)d->p[1] << 16) | ((u32)d->p[2] << 8) | d->p[3]; d->p += 4; }
 
 /* decodes the next frame; out: 1024 samples left, 1024 right (the overlap of this frame with the one before) */
+#ifndef RMC_NO_STREAM
+static void rmc_seek(rc_dec* d, u32 at) {      /* the next frame starts at byte `at` of the track */
+    if (!d->asset) { d->p = d->start + at; return; }
+    d->win_at = at; d->win_len = 0; d->p = d->win;
+}
+static void rmc_fill(rc_dec* d) {
+    u32 used, keep; s32 got;
+    if (!d->asset) return;
+    used = (u32)(d->p - d->win); keep = d->win_len - used;
+    if (keep >= RMC_NEED) return;
+    for (u32 i = 0; i < keep; ++i) d->win[i] = d->win[used + i];
+    d->win_at += used;
+    got = wwhd_asset_read(d->asset, d->base + d->win_at + keep, d->win + keep, RMC_WIN - keep);
+    d->win_len = keep + (got > 0 ? (u32)got : 0); d->p = d->win;
+    for (u32 i = d->win_len; i < RMC_WIN; ++i) d->win[i] = 0;
+}
+#else
+static void rmc_seek(rc_dec* d, u32 at) { d->p = d->start + at; }
+static void rmc_fill(rc_dec* d) { (void)d; }
+#endif
 static void rc_frame(rc_dec* d, f32* left, f32* right) {
+    rmc_fill(d);
     u32 t = d->frame, indep = t == 0 || t == d->frames - 1;
     if (t == d->frames - 1 || (t & 7) == 0) rc_chunk(d);
     u32 sh = rc_flat(d, 1), lslope = rc_flat(d, 1), rslope = rc_flat(d, 1), ms = rc_flat(d, 1);
@@ -126,15 +163,15 @@ static void rc_frame(rc_dec* d, f32* left, f32* right) {
             for (u32 i = 0; i < RC_N; ++i) { out[i] = ov[i] + b[i]; ov[i] = b[RC_N + i]; }
         }
     }
-    if (++d->frame == d->frames) { d->frame = 0; d->p = d->start; }
+    if (++d->frame == d->frames) { d->frame = 0; rmc_seek(d, 0); }
 }
 /* start of a track: a loop first decodes its last frame, whose second half belongs under frame 0 */
 static void rc_open(rc_dec* d, const u8* data, u32 frames, u32 last, u32 loop) {
     static f32 dump[2][RC_N]; rc_init();
     d->start = data; d->frames = frames; d->last = last;
     for (u32 c = 0; c < 2; ++c) for (u32 i = 0; i < RC_N; ++i) d->over[c][i] = 0;
-    if (loop) { d->p = data + last; d->frame = frames - 1; rc_frame(d, dump[0], dump[1]); }
-    d->p = data; d->frame = 0;
+    if (loop) { rmc_seek(d, last); d->frame = frames - 1; rc_frame(d, dump[0], dump[1]); }
+    rmc_seek(d, 0); d->frame = 0;
 }
 
 /* ---- .rmc container (tools/rmc.py; a track entry: name[28], offset, bytes, frames, last, flags): little-endian, read byte by byte so it works on the big-endian guest ---- */
@@ -148,9 +185,18 @@ static s32 rmc_load(rmc_pack* k, const u8* file) {
     if (!k->tracks || k->tracks > 64 || rmc_u32(file + 8) != 32000) return -1;
     for (u32 i = 0; i < 84; ++i) k->step[i / 42][i % 42] = (u16)rmc_u16(file + 16 + 2 * i);
     for (u32 i = 0; i < 765; ++i) k->cum[i / 255][i / 17 % 15][i % 17] = (u16)rmc_u16(file + 184 + 2 * i);
-    k->name = file + 1716; k->data = k->name + k->tracks * 48u;
+    k->name = file + 1716; k->data = k->name + k->tracks * 48u; k->asset = 0; k->data_at = 1716u + k->tracks * 48u;
     return (s32)k->tracks;
 }
+#ifndef RMC_NO_STREAM
+/* a streamed pack: reads only the header and the track list (into head, RMC_HEAD_MAX bytes) from the mod's own asset `path` */
+static s32 rmc_load_asset(rmc_pack* k, const char* path, u8* head) {
+    s32 got = wwhd_asset_read(path, 0, head, RMC_HEAD_MAX);
+    if (got < 1716 || rmc_load(k, head) < 0 || (u32)got < 1716u + k->tracks * 48u) return -1;
+    k->data = 0; k->asset = path;
+    return (s32)k->tracks;
+}
+#endif
 /* the index of a track by name, -1 if there is none */
 static s32 rmc_find(const rmc_pack* k, const char* name) {
     for (u32 t = 0; t < k->tracks; ++t) {
@@ -166,5 +212,10 @@ static u32 rmc_loops(const rmc_pack* k, u32 track) { return rmc_u32(rmc_entry(k,
 static void rmc_open(rc_dec* d, const rmc_pack* k, u32 track) {
     const u8* e = rmc_entry(k, track);
     d->step = (const u16 (*)[42])k->step; d->cum = (const u16 (*)[15][17])k->cum;
+#ifndef RMC_NO_STREAM
+    d->asset = k->data ? 0 : k->asset; d->base = k->data_at + rmc_u32(e + 28);
+    rc_open(d, k->data ? k->data + rmc_u32(e + 28) : 0, rmc_u32(e + 36), rmc_u32(e + 40), rmc_u32(e + 44) & 1u);      /* offset, frames, last, loop */
+#else
     rc_open(d, k->data + rmc_u32(e + 28), rmc_u32(e + 36), rmc_u32(e + 40), rmc_u32(e + 44) & 1u);      /* offset, frames, last, loop */
+#endif
 }
