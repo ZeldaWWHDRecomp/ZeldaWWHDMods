@@ -383,7 +383,7 @@
       "id": "enhanced-controls",
       "name": "Enhanced Controls",
       "description": "Four optional combat buttons with their own touch layout editor.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "kind": "guest",
       "setup": [
         {
@@ -405,8 +405,7 @@
       "requires": [],
       "port_versions": {
         "minimum": "0.5.2"
-      },
-      "experimental": true
+      }
     },
     {
       "id": "dark-link",
