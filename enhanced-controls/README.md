@@ -1,13 +1,12 @@
 # Enhanced Controls
 
-Experimental version **1.0.0** adds four optional touch buttons: **Jump**, **Slash**,
+Version **1.0.1** adds four optional touch buttons: **Jump**, **Slash**,
 **Spin** and **Dodge**. Draw your sword for attacks. Spin starts a native quick
 spin once per tap; Dodge moves sideways with left/right input, otherwise back.
 Physical controller input, native animations and damage remain intact.
 
 ## Install and settings
 
-Enable **Show experimental mods** in the mod manager.
 Install from **Mods → Community**, enable and complete code-mod setup when
 requested. Requires mod manager **1.6.0**; supports USA/EU.
 Touch controls are **off by default**. Turn on **Enable touch controls** in the

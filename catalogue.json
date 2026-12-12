@@ -26,7 +26,7 @@
         }
       ],
       "port_versions": {
-        "minimum": "0.2.10"
+        "minimum": "0.5.2"
       }
     },
     {
@@ -78,7 +78,7 @@
         }
       ],
       "port_versions": {
-        "minimum": "0.2.11"
+        "minimum": "0.5.2"
       },
       "art_generator": "generate_art.py"
     },
@@ -110,7 +110,7 @@
         }
       ],
       "port_versions": {
-        "minimum": "0.3.0"
+        "minimum": "0.5.2"
       }
     },
     {
@@ -120,7 +120,7 @@
       "authors": [
         "ZeldaWWHDRecomp contributors"
       ],
-      "version": "0.6.2",
+      "version": "0.6.3",
       "kind": "guest",
       "licences": [
         "MPL-2.0"
@@ -138,7 +138,7 @@
         }
       ],
       "port_versions": {
-        "minimum": "0.3.0"
+        "minimum": "0.5.2"
       }
     },
     {
@@ -169,18 +169,17 @@
         }
       ],
       "port_versions": {
-        "minimum": "0.3.0"
+        "minimum": "0.5.2"
       }
     },
     {
       "id": "link-appearance",
       "name": "Link's look",
       "description": "A dyer in Windfall's town square changes the colours of Link's hair, skin, eyes, tunic and its details, shown on Link as you choose.",
-      "experimental": true,
       "authors": [
         "ZeldaWWHDRecomp contributors"
       ],
-      "version": "0.1.0",
+      "version": "0.1.1",
       "kind": "guest",
       "licences": [
         "MPL-2.0"
@@ -231,7 +230,7 @@
         }
       ],
       "port_versions": {
-        "minimum": "0.3.0"
+        "minimum": "0.5.2"
       }
     },
     {
@@ -241,7 +240,7 @@
       "authors": [
         "ZeldaWWHDRecomp contributors"
       ],
-      "version": "0.2.6",
+      "version": "0.2.7",
       "kind": "guest",
       "licences": [
         "MPL-2.0",
@@ -260,7 +259,7 @@
         }
       ],
       "port_versions": {
-        "minimum": "0.4.1"
+        "minimum": "0.5.2"
       },
       "art_generator": "generate_art.py"
     },
@@ -271,7 +270,7 @@
       "authors": [
         "ZeldaWWHDRecomp contributors"
       ],
-      "version": "0.5.2",
+      "version": "0.5.3",
       "kind": "guest",
       "licences": [
         "MPL-2.0"
@@ -289,9 +288,8 @@
         }
       ],
       "port_versions": {
-        "minimum": "0.5.0"
-      },
-      "experimental": true
+        "minimum": "0.5.2"
+      }
     },
     {
       "id": "haunted-sea",
@@ -318,7 +316,7 @@
         }
       ],
       "port_versions": {
-        "minimum": "0.5.0"
+        "minimum": "0.5.2"
       },
       "experimental": true
     },
@@ -347,7 +345,7 @@
       ],
       "requires": [],
       "port_versions": {
-        "minimum": "0.5.0"
+        "minimum": "0.5.2"
       },
       "experimental": true
     },
@@ -355,7 +353,7 @@
       "id": "sword-wave",
       "name": "Sword Wave",
       "description": "At full hearts, sword Spin Attacks launch a forward wave using native Spin Attack particles and sword collision. Inspired by Dawnlight's Great Spin projectile.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "kind": "guest",
       "setup": [
         {
@@ -376,15 +374,14 @@
       ],
       "requires": [],
       "port_versions": {
-        "minimum": "0.5.0"
-      },
-      "experimental": true
+        "minimum": "0.5.2"
+      }
     },
     {
       "id": "enhanced-controls",
       "name": "Enhanced Controls",
       "description": "Four optional combat buttons with their own touch layout editor.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "kind": "guest",
       "setup": [
         {
@@ -405,9 +402,8 @@
       ],
       "requires": [],
       "port_versions": {
-        "minimum": "0.5.0"
-      },
-      "experimental": true
+        "minimum": "0.5.2"
+      }
     },
     {
       "id": "dark-link",
@@ -434,11 +430,70 @@
       ],
       "requires": [],
       "port_versions": {
-        "minimum": "0.5.0"
+        "minimum": "0.5.2"
       },
       "experimental": true
     },
     {
+      "id": "phantom-stalker",
+      "name": "Phantom stalker",
+      "description": "Now and then, at night on an island of the Great Sea, fog closes in and Phantom Ganon comes down behind Link and hunts him. Windfall and Outset stay safe.",
+      "authors": [
+        "asadsi"
+      ],
+      "version": "0.1.0",
+      "kind": "guest",
+      "licences": [
+        "MPL-2.0"
+      ],
+      "builds": [
+        "USA",
+        "EU"
+      ],
+      "requires": [],
+      "setup": [
+        {
+          "id": "build",
+          "type": "build_guest_mod",
+          "title": "Build Phantom stalker for this installation"
+        }
+      ],
+      "port_versions": {
+        "minimum": "0.5.2"
+      },
+      "experimental": true
+    },
+    {
+      "id": "sky-island",
+      "name": "Sky Island",
+      "description": "A quest to a frozen keep above the clouds, guarded by searchlights, and the Rime Observatory dungeon below with the Lampwarden and Ophion.",
+      "authors": [
+        "Lukas S"
+      ],
+      "version": "0.6.1",
+      "kind": "guest",
+      "licences": [
+        "MPL-2.0"
+      ],
+      "builds": [
+        "USA",
+        "EU"
+      ],
+      "requires": [
+        "story-notebook"
+      ],
+      "setup": [
+        {
+          "id": "build",
+          "type": "build_guest_mod",
+          "title": "Build Sky Island for this installation"
+        }
+      ],
+      "port_versions": {
+        "minimum": "0.6.2"
+      }
+    },
+	{
       "id": "auto-tracker",
       "name": "Auto Tracker",
       "description": "Shows which randomizer checks your items open up, in a panel in the game, and removes the ones you have done. Reads the seed's settings from its permalink.",

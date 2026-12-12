@@ -65,7 +65,7 @@
   ],
   "author": "ZeldaWWHDRecomp contributors",
   "description": "GameCube-style sea and current-room dungeon maps, prepared locally from your own game files.",
-  "minimum_manager_version": "1.5.0",
+  "minimum_manager_version": "1.13.0",
   "setup": [
     {
       "id": "gc-source",

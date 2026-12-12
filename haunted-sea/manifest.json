@@ -28,7 +28,7 @@
   "author": "asadsi",
   "description": "Now and then, at night far out at sea, the wind dies, fog rolls in and the sea turns on Link: Gyorgs, Seahats, Kargarocs, cannon boats, Poes and the Ghost Ship.",
   "experimental": true,
-  "minimum_manager_version": "1.5.0",
+  "minimum_manager_version": "1.13.0",
   "setup": [
     {
       "id": "build",

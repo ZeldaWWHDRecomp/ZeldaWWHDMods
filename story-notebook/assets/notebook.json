@@ -800,7 +800,7 @@
         40.48,
         44.0
        ],
-       "text": "×",
+       "text": "\u00d7",
        "capacity": 4,
        "text_position": [
         "center",
@@ -1890,7 +1890,7 @@
          ],
          "translate": [
           -288.663,
-          80.652
+          90.652
          ],
          "font": "CKingMain.bffnt",
          "font_size": [
@@ -1923,12 +1923,12 @@
          "type": "text",
          "name": "D_SenderName",
          "size": [
-          376.431,
+          386.431,
           32.4
          ],
          "translate": [
-          -76.448,
-          80.032
+          -71.448,
+          90.032
          ],
          "font": "CKingMain.bffnt",
          "font_size": [
@@ -1966,7 +1966,7 @@
          ],
          "translate": [
           82.768,
-          79.032
+          67.032
          ],
          "font": "CKingMain.bffnt",
          "font_size": [
@@ -2004,7 +2004,7 @@
          ],
          "translate": [
           -19.232,
-          84.232
+          72.232
          ],
          "influence_alpha": true,
          "children": [
@@ -2062,7 +2062,7 @@
          ],
          "translate": [
           -45.232,
-          84.232
+          72.232
          ],
          "influence_alpha": true,
          "children": [
@@ -2134,7 +2134,7 @@
          ],
          "translate": [
           -71.232,
-          84.232
+          72.232
          ],
          "influence_alpha": true,
          "children": [
@@ -2206,7 +2206,7 @@
          ],
          "translate": [
           -97.232,
-          84.232
+          72.232
          ],
          "influence_alpha": true,
          "children": [
@@ -2278,7 +2278,7 @@
          ],
          "translate": [
           -123.232,
-          84.232
+          72.232
          ],
          "influence_alpha": true,
          "children": [
@@ -2350,7 +2350,7 @@
          ],
          "translate": [
           -149.232,
-          84.232
+          72.232
          ],
          "influence_alpha": true,
          "children": [
@@ -2422,7 +2422,7 @@
          ],
          "translate": [
           -175.232,
-          84.232
+          72.232
          ],
          "influence_alpha": true,
          "children": [
@@ -2494,7 +2494,7 @@
          ],
          "translate": [
           -201.232,
-          84.232
+          72.232
          ],
          "influence_alpha": true,
          "children": [
@@ -2566,7 +2566,7 @@
          ],
          "translate": [
           -227.232,
-          84.232
+          72.232
          ],
          "influence_alpha": true,
          "children": [
@@ -2638,7 +2638,7 @@
          ],
          "translate": [
           -253.232,
-          84.232
+          72.232
          ],
          "influence_alpha": true,
          "children": [
@@ -2710,7 +2710,7 @@
          ],
          "translate": [
           -279.232,
-          84.232
+          72.232
          ],
          "influence_alpha": true,
          "children": [
@@ -2782,7 +2782,7 @@
          ],
          "translate": [
           -305.232,
-          84.232
+          72.232
          ],
          "influence_alpha": true,
          "children": [
@@ -2854,7 +2854,7 @@
          ],
          "translate": [
           -119.448,
-          46.462
+          44.462
          ],
          "font": "CKingMain.bffnt",
          "font_size": [
@@ -4988,7 +4988,7 @@
           34.0,
           34.0
          ],
-         "text": "",
+         "text": "\ue001",
          "capacity": 4,
          "text_position": [
           "left",
@@ -5193,7 +5193,7 @@
           34.0,
           34.0
          ],
-         "text": "",
+         "text": "\ue000",
          "capacity": 4,
          "text_position": [
           "left",

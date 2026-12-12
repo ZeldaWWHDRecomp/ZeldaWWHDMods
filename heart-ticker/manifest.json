@@ -21,7 +21,7 @@
   ],
   "author": "ZeldaWWHDRecomp contributors",
   "description": "Guest SDK example: hearts tick down to half a heart and refill; never lethal.",
-  "minimum_manager_version": "1.5.0",
+  "minimum_manager_version": "1.13.0",
   "setup": [
     {
       "id": "build",

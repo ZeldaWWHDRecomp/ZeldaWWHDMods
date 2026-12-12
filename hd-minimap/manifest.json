@@ -2,7 +2,7 @@
   "format_version": 1,
   "id": "hd-minimap",
   "name": "HD minimap",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "game_id": "wwhd",
   "kind": "guest",
   "guest": {
@@ -11,7 +11,7 @@
   },
   "author": "ZeldaWWHDRecomp contributors",
   "description": "A corner minimap on the TV with the HD game's own GamePad maps: islands, dungeon floors, treasure charts. Based on Minimap HD by Chironeyes (MIT).",
-  "minimum_manager_version": "1.5.0",
+  "minimum_manager_version": "1.13.0",
   "options": [
     {
       "id": "x",

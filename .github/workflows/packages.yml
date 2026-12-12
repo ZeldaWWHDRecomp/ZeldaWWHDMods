@@ -43,6 +43,8 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/mod-policy"
           git show "$BASE_SHA:tools/guard.py" > "$RUNNER_TEMP/mod-policy/guard.py"
+          # the .rmc music checker the guard loads from beside itself; a base without it refuses every .rmc asset
+          git show "$BASE_SHA:tools/rmc.py" > "$RUNNER_TEMP/mod-policy/rmc.py" 2>/dev/null || rm -f "$RUNNER_TEMP/mod-policy/rmc.py"
           git show "$BASE_SHA:sdk.json" > "$RUNNER_TEMP/mod-policy/sdk.json"
       - name: Read pinned SDK
         id: sdk
