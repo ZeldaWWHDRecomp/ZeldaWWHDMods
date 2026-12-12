@@ -22,13 +22,16 @@ Nothing to run, no setup and no second window. Install the mod and play:
 |---|---|---|
 | Chests | yes | the chest hook, and the chest's save flag, bit `(params >> 7) & 0x1F` of its stage's chest flags |
 | Dungeon boss heart containers (6) | yes | bit 4 of the dungeon's item byte (stage records 2 to 7) |
-| Sunken treasure (57), item pickups (15), events (11), shop/mail/gift rewards (59), special cases (4) | not yet | their save flags are not mapped |
+| Sunken treasures, Big Octos and gunboats | yes | the salvage hook (sea room and chart number) |
+| Item pickups in dungeons | yes | the stage's item bits |
+| Events, shop, mail and gift rewards | yes | their story event bits (`dev/confirmed_events.json`) |
+| Lenzo's firefly and Maggie's delivery | yes | save-byte rules (`src/byte_rules.c`) |
 
 ### Every region
 
 The table says where each chest is in the game's own stage data (stage name and flag), not what is in it. The
 randomizer only changes the items, so the table does not depend on the seed, and the stage data is shared by the
-regions, so one table serves them all (not yet confirmed for regions other than the one it was built from).
+regions, so one table serves them all (not yet confirmed on the USA and Japan regions; the mod has only been played on the European game).
 `dev/dump_chest_table.py GAME_DIR --verify chest_table.json` compares any game folder against the table and lists every
 chest whose stage or flag differs, so a region can be confirmed without sending files.
 
@@ -59,20 +62,21 @@ or an addition to `dev/confirmed_chests.json`, `dev/confirmed_events.json` or `d
 On by default (option "Show the checks panel in the game"). A panel at the top left of the TV picture:
 
 ```
-Checks: 24 available, 1 possible / 120
+Checks: 24 available, 90 done / 315
 Great Sea  3 / 4
 + Salvage Corp Gift
 + Cyclos
-? Beedle Shop 20 Rupee Item
++ Beedle Shop 20 Rupee Item
 ```
 
-- The first line counts every check the chosen scope tracks.
+- The first line: checks available now, checks done, and the total the seed tracks. The total stays the same
+  when you do a check; only "available" goes down.
 - Then one region at a time (`available / total`), with its checks. `+` means your items prove the check is
-  reachable. `?` means it is reachable only if items the save cannot show are held (see below).
+  reachable.
 - The panel moves to the next region (or the next page of a long one) on its own. Tap or click it to move on at once;
   that also pauses the cycling for 20 seconds.
 
-Options (Settings, Mods): show the panel, which checks to track, show possible checks, rows per page, seconds per page.
+Options (Settings, Mods): show the panel, which checks to track, rows per page, seconds per page.
 All of them change while you play.
 
 ## How it works
@@ -86,7 +90,7 @@ All of them change while you play.
 3. `checks.c` re-evaluates only when an item or an option changes. `hud.c` draws the panel.
 4. `flags.c` reads the save's stage flags; `collected.c` turns them into collected checks using the built-in `chest_table.h`.
 5. `file_writer.c` writes `tracker_state.json` (health, rupees, inventory, sword and shield; unchanged format) and
-   `tracker_checks.json` (every available or possible check with its region) to the mod's data folder, for other tools.
+   `tracker_checks.json` (every available check with its region) to the mod's data folder, for other tools.
 
 ## Log lines and troubleshooting
 
@@ -100,7 +104,7 @@ of the tracker that wrote it:
 | `[collect]` | a check marked collected, and why (chest opened, chest flag, story event bits, item pickup, sunken treasure, boss heart container) |
 | `[salvage]` | a salvaged treasure that matches no check of the table |
 | `[items]` | an item learned from a collected chest |
-| `[checks]` | the logic result (available, possible, collected, remaining), resets and new-file detection |
+| `[checks]` | the logic result (available, collected, total), resets and new-file detection |
 
 If a chest you opened does not disappear, look for `[chest] not in the built-in table, stage X` and the three lines under
 it (parameters, flag, room): the chest is not in the table, or shares a flag and room with another chest. Send those
@@ -112,10 +116,16 @@ lines to add or correct it. A `[watch]` line only appears when **Log save flag c
   SDK's `wwhd_save_event_test`, the likely route for gifts and cutscene rewards).
 - **Which save file is which.** Collected checks are remembered for the installation, not per save slot. A new file
   clears them; switching between two existing files needs **Reset collected checks**.
-- **Your seed's settings.** The logic assumes the randomizer's defaults: vanilla entrances, no
-  required bosses. Three seed settings can be switched in the mod's options: **Open Dragon Roost Cavern** (`open_drc` in the spoiler log), **Skip rematch bosses** (`skip_rematch_bosses`) and **Swordless mode** (`remove_swords`); all start off. Swordless switches itself off as soon as the save holds a sword, and Magic always double needs no option (the tracker counts the save's 32 magic as two meters). "Checks to track" picks which categories count: Standard (the
-  randomizer's default), Beginner, Everything, or All locations. Choose the one that matches your seed's Progression
-  settings.
+- **Your seed's settings.** The best way is the seed's **permalink**: if the game provides it (port setting
+  `randomizer.permalink`) the mod reads it by itself, otherwise paste it into the option **Seed permalink** and press
+  Enter. The permalink sets which check categories count, the locations the seed excluded, Open Dragon Roost Cavern,
+  Skip rematch bosses and Swordless mode, and the panel shows the seed's name under the summary line. The permalink is
+  tied to one randomizer release (the layout of its bits); one from another release is refused and the options below
+  stay in charge. Not read from it: required bosses (the logic assumes none) and Progress Dungeons in race mode (every
+  dungeon is counted).
+  Without a permalink the logic assumes the randomizer's defaults (Standard check categories, closed Dragon Roost
+  Cavern, rematch bosses, swords, vanilla entrances, no required bosses). Swordless mode switches itself off as soon as
+  the save holds a sword.
 - **Items the save cannot show.** Treasure and Triforce charts, Tingle statues, Cabana Deed, Maggie's and Moblin's
   letters, the Note to Mom and Blue Chu Jelly are treated as unknown: a check that needs one is `?`, not `+`. The game
   removes a small key from the save when a door uses it, so the mod counts the keys in hand plus the key doors you have
@@ -144,6 +154,7 @@ the SDK's include folder, needed for the native test of `src/collected.c`:
 
 ```sh
 python3 dev/test_table.py <sdk>/runtime/guest/include
+python3 dev/test_permalink.py <sdk>/runtime/guest/include   # the permalink decoder; dev/gen_permalink.py makes src/permalink_data.h
 ```
 
 `dev/gen_locations.py PORT_CHECKOUT` regenerates `dev/locdata.py` (chest names with their game-file paths and offsets).
@@ -154,8 +165,7 @@ The packager compiles only `src/mod.c`, so it includes every other `.c` file; `b
 
 Built by the catalogue's `build_guest_mod` step against the Wind Waker HD Guest Mod SDK. It needs port 0.5.0 or later
 (live options, HUD API, touch claims). It uses only USA addresses through the SDK, which the port translates for European installs. The mod is
-experimental: it has been compiled and checked against the repository's guard, packager and validator and tested
-natively, but not yet played in the game.
+tested natively and played on the European game, where every check it tracks has been seen working. The USA and Japan regions have not been tried yet.
 
 ## Finding the flag of a check that is not a chest
 

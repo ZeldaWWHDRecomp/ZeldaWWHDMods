@@ -64,11 +64,10 @@ CATEGORIES = [
 ]
 # Never checks: they hold no item.
 EXCLUDED = {"Blue Chu Chu", "Ho Ho Hint"}
+# The last fight ends the game, so it is not tracked as a check.
+EXCLUDED_NAMES = {"Ganon's Tower - Defeat Ganondorf"}
 STANDARD = ["Dungeon", "Great Fairy", "Puzzle Secret Cave", "Free Gift", "Expensive Purchase", "Misc",
             "Always Progression"]
-BEGINNER = [c for c in STANDARD if c not in ("Puzzle Secret Cave", "Expensive Purchase")]
-EVERYTHING = [c for c in CATEGORIES if c != "Obscure"]
-ALL = list(CATEGORIES)
 
 OP_TRUE, OP_FALSE, OP_ITEM, OP_AREA, OP_EVENT, OP_AND, OP_OR = range(7)
 
@@ -316,7 +315,7 @@ def main():
     loc_mask = []
     for name, _ in loc_names:
         c = cats[name]
-        if any(x in EXCLUDED for x in c):
+        if any(x in EXCLUDED for x in c) or name in EXCLUDED_NAMES:
             loc_mask.append(None)
             continue
         loc_mask.append(sum(bit[x] for x in c))
@@ -379,11 +378,11 @@ def main():
     out += [f"#define LG_TRACKED {len(TRACKED)}", f"#define LG_ITEMS {len(comp.items)}",
             f"#define LG_AREAS {len(world)}", f"#define LG_EVENTS {len(comp.events)}",
             f"#define LG_LOCS {len(loc_names)}", f"#define LG_LOC_ENTRIES {len(loc_entries)}",
-            f"#define LG_REGIONS {len(region_names)}", f"#define LG_CODE_LEN {len(emit.code)}",
+            f"#define LG_REGIONS {len(region_names)}",
             f"#define LG_START_AREA {area_idx['Root']}", ""]
     for i, c in enumerate(CATEGORIES):
         out.append(f"#define LG_CAT_{re.sub('[^A-Z]+', '_', c.upper())} (1u << {i})")
-    for label, lst in (("STANDARD", STANDARD), ("BEGINNER", BEGINNER), ("EVERYTHING", EVERYTHING), ("ALL", ALL)):
+    for label, lst in (("STANDARD", STANDARD),):
         out.append(f"#define LG_PRESET_{label} 0x{sum(bit[c] for c in lst):08X}u")
     out.append("")
     out.append("static const char lg_strings[] =")
@@ -430,7 +429,7 @@ def main():
         print("unknown items (assumed false for sure / true for possible):")
         for n in comp.items[len(TRACKED):]:
             print("  ", n)
-        for label, lst in (("Standard", STANDARD), ("Everything", EVERYTHING)):
+        for label, lst in (("Standard", STANDARD), ("Everything", [c for c in CATEGORIES if c != "Obscure"])):
             m = sum(bit[c] for c in lst)
             print(label, sum(1 for x in loc_mask if (x & ~m) == 0), "checks")
 

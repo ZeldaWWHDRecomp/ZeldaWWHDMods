@@ -21,8 +21,8 @@
 #define PAUSE_SECONDS 20.0f
 
 /* Lines: heading, region, rows, footer. */
-static char lines[MAX_ROWS + 3][LINE_CHARS];
-static unsigned int line_color[MAX_ROWS + 3];
+static char lines[MAX_ROWS + 4][LINE_CHARS];
+static unsigned int line_color[MAX_ROWS + 4];
 static unsigned int line_count;
 
 static wwhd_hud_element element;
@@ -36,7 +36,6 @@ static int advance_requested;
 /* Option values, read again when their revision changes. */
 static unsigned long long opt_rev[4];
 static int opt_show;
-static int opt_possible;
 static int opt_rows;
 static int opt_seconds;
 
@@ -68,7 +67,7 @@ static void add_summary_line(unsigned int color, const char* a, unsigned int n1,
     char* dst;
     unsigned int len = 0;
 
-    if (line_count >= MAX_ROWS + 3) {
+    if (line_count >= MAX_ROWS + 4) {
         return;
     }
     dst = lines[line_count];
@@ -85,13 +84,13 @@ static void add_summary_line(unsigned int color, const char* a, unsigned int n1,
 #define NONE 0xFFFFFFFFu
 
 /* A check's name without its region prefix ("Windfall Island - "), cut to fit the panel. */
-static void add_check_line(unsigned int l, unsigned int region, int sure) {
+static void add_check_line(unsigned int l, unsigned int region) {
     const char* name = logic_location_name(l);
     const char* reg = logic_region_name(region);
     char* dst;
     unsigned int len = 0, i = 0;
 
-    if (line_count >= MAX_ROWS + 3) {
+    if (line_count >= MAX_ROWS + 4) {
         return;
     }
 
@@ -104,7 +103,7 @@ static void add_check_line(unsigned int l, unsigned int region, int sure) {
 
     dst = lines[line_count];
     dst[0] = '\0';
-    append_text_to_line(dst, &len, sure ? "+ " : "? ");
+    append_text_to_line(dst, &len, "+ ");
     for (i = 0; name[i] && i < NAME_CHARS; i++) {
         dst[len++] = name[i];
     }
@@ -113,7 +112,7 @@ static void add_check_line(unsigned int l, unsigned int region, int sure) {
         dst[len++] = '.';
     }
     dst[len] = '\0';
-    line_color[line_count++] = sure ? 0x80FF80FFu : 0xFFC060FFu;
+    line_color[line_count++] = 0x80FF80FFu;
 }
 
 static void read_hud_options(void) {
@@ -121,8 +120,6 @@ static void read_hud_options(void) {
 
     r = wwhd_config_changed("hud");
     if (r != opt_rev[0]) { opt_rev[0] = r; opt_show = wwhd_config_bool("hud", 1); }
-    r = wwhd_config_changed("possible");
-    if (r != opt_rev[1]) { opt_rev[1] = r; opt_possible = wwhd_config_bool("possible", 1); }
     r = wwhd_config_changed("rows");
     if (r != opt_rev[2]) {
         opt_rev[2] = r;
@@ -139,7 +136,7 @@ static void read_hud_options(void) {
 }
 
 static unsigned int count_visible_in_region(unsigned int r) {
-    return checks_region_available(r) + (opt_possible ? checks_region_possible(r) : 0);
+    return checks_region_available(r);
 }
 
 /* The region after `r` that has something to show, wrapping around; LG_REGIONS when none has. */
@@ -160,8 +157,11 @@ static void build_panel_lines(float dt) {
 
     line_count = 0;
 
-    add_summary_line(0xFFFFFFFFu, "Checks: ", checks_available(), " available, ", checks_possible(), " possible / ",
+    add_summary_line(0xFFFFFFFFu, "Checks: ", checks_available(), " available, ", checks_done(), " done / ",
              checks_total(), "");
+    if (seed_settings()) {
+        add_summary_line(0xC0C0C0FFu, "Seed: ", NONE, seed_settings()->seed, NONE, "", NONE, "");
+    }
 
     if (count_visible_in_region(current_region) == 0) {
         current_region = next_visible_region(current_region);
@@ -221,16 +221,8 @@ static void build_panel_lines(float dt) {
     for (l = 0; l < LG_LOCS && shown < (unsigned int)opt_rows; l++) {
         if (lg_loc_region[l] != current_region || checks_state(l) != CHECK_AVAILABLE) continue;
         if (skipped++ < skip) continue;
-        add_check_line(l, current_region, 1);
+        add_check_line(l, current_region);
         shown++;
-    }
-    if (opt_possible) {
-        for (l = 0; l < LG_LOCS && shown < (unsigned int)opt_rows; l++) {
-            if (lg_loc_region[l] != current_region || checks_state(l) != CHECK_POSSIBLE) continue;
-            if (skipped++ < skip) continue;
-            add_check_line(l, current_region, 0);
-            shown++;
-        }
     }
 }
 

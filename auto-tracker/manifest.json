@@ -53,60 +53,14 @@
       "description": "Each press goes panel + items, then items only, then hidden. When hidden, tap the small Tracker tab to bring it back."
     },
     {
-      "id": "scope",
-      "type": "enum",
-      "name": "Checks to track",
-      "choices": [
-        "Standard seed",
-        "Beginner seed",
-        "Everything",
-        "All locations"
-      ],
-      "default": "Standard seed",
+      "id": "permalink",
+      "type": "string",
+      "name": "Seed permalink",
+      "default": "",
       "menu": true,
       "live": true,
       "section": "Auto Tracker",
-      "description": "Which locations count as checks. Match your seed's Progression settings: Standard is the randomizer's default, Beginner leaves out puzzle caves and expensive purchases, Everything turns every progression option on, All locations also adds the obscure ones."
-    },
-    {
-      "id": "open_drc",
-      "type": "bool",
-      "name": "Seed: Open Dragon Roost Cavern",
-      "default": false,
-      "menu": true,
-      "live": true,
-      "section": "Auto Tracker",
-      "description": "Switch on if your seed was made with Open Dragon Roost Cavern (the spoiler log says open_drc: true). Then the cavern's first room is reachable from the start."
-    },
-    {
-      "id": "skip_refights",
-      "type": "bool",
-      "name": "Seed: Skip rematch bosses",
-      "default": false,
-      "menu": true,
-      "live": true,
-      "section": "Auto Tracker",
-      "description": "Switch on if your seed was made with Skip Rematch Bosses (the spoiler log says skip_rematch_bosses: true)."
-    },
-    {
-      "id": "swordless",
-      "type": "bool",
-      "name": "Seed: Swordless mode",
-      "default": false,
-      "menu": true,
-      "live": true,
-      "section": "Auto Tracker",
-      "description": "Switch on if your seed was made with Swordless mode (the spoiler log says remove_swords: true)."
-    },
-    {
-      "id": "possible",
-      "type": "bool",
-      "name": "Show possible checks",
-      "default": true,
-      "menu": true,
-      "live": true,
-      "section": "Auto Tracker",
-      "description": "Also lists checks that need items the save cannot show (treasure charts, Tingle statues, trading-quest items, used small keys), marked with a question mark."
+      "description": "Paste the seed's randomizer permalink (it is in the spoiler log and the randomizer's settings) to take the seed's settings from it: which checks exist, excluded locations, open Dragon Roost Cavern, rematch bosses and swordless. Press Enter to apply. Not needed when the game provides the permalink itself. Without any permalink the tracker assumes the randomizer's default settings."
     },
     {
       "id": "rows",

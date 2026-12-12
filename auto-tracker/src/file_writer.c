@@ -284,8 +284,8 @@ int file_writer_write_checks(void) {
 
     if (!append_text(json, CHECKS_JSON_SIZE, &length, "{\"available\":") ||
         !append_uint(json, CHECKS_JSON_SIZE, &length, checks_available()) ||
-        !append_text(json, CHECKS_JSON_SIZE, &length, ",\"possible\":") ||
-        !append_uint(json, CHECKS_JSON_SIZE, &length, checks_possible()) ||
+        !append_text(json, CHECKS_JSON_SIZE, &length, ",\"done\":") ||
+        !append_uint(json, CHECKS_JSON_SIZE, &length, checks_done()) ||
         !append_text(json, CHECKS_JSON_SIZE, &length, ",\"total\":") ||
         !append_uint(json, CHECKS_JSON_SIZE, &length, checks_total()) ||
         !append_text(json, CHECKS_JSON_SIZE, &length, ",\"checks\":[")) {
@@ -305,8 +305,7 @@ int file_writer_write_checks(void) {
             !append_json_string(json, CHECKS_JSON_SIZE, &length, logic_location_name(l)) ||
             !append_text(json, CHECKS_JSON_SIZE, &length, ",\"region\":") ||
             !append_json_string(json, CHECKS_JSON_SIZE, &length, logic_region_name(lg_loc_region[l])) ||
-            !append_text(json, CHECKS_JSON_SIZE, &length,
-                         check == CHECK_AVAILABLE ? ",\"state\":\"available\"}" : ",\"state\":\"possible\"}")) {
+            !append_text(json, CHECKS_JSON_SIZE, &length, "}")) {
             return 0;
         }
     }

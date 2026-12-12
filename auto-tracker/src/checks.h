@@ -18,18 +18,17 @@ bool checks_loaded(void);
 /* True when location l is one of the checks the chosen scope tracks. */
 bool checks_in_scope(unsigned int l);
 
-/* CHECK_AVAILABLE, CHECK_POSSIBLE or CHECK_UNAVAILABLE for location l (CHECK_UNAVAILABLE out of scope). */
+/* CHECK_AVAILABLE or CHECK_UNAVAILABLE for location l (CHECK_UNAVAILABLE out of scope or already done). */
 unsigned int checks_state(unsigned int l);
 
 /* Counts over the checks in scope. */
 unsigned int checks_total(void);
 unsigned int checks_available(void);
-unsigned int checks_possible(void);
+unsigned int checks_done(void);  /* the checks in scope the player has done (they stay in the total) */
 
 /* The same per region (LG_REGIONS of them). */
 unsigned int checks_region_total(unsigned int r);
 unsigned int checks_region_available(unsigned int r);
-unsigned int checks_region_possible(unsigned int r);
 
 /* How many of LG_ item i the save proves (0 when nothing is loaded or i is out of range). */
 int checks_item(unsigned int i);

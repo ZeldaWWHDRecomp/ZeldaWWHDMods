@@ -3,6 +3,7 @@
  *   flags STAGE STAGE_NO CHESTS_HEX D2 D3 D4 D5 D6 D7   set the pretend save flags and run collected_update
  *   event BYTE VALUE_HEX                                set a story event byte and run collected_update
  *   salvage SAVE_NUMBER ROOM                                collected_note_salvage
+ *   octo ROOM SAVE_NUMBER                                   collected_note_octo (a kind 2 salvage)
  *   items GAME_ITEM_ID                                  print the logic item index and its known count
  *   chest PARAMS REWARD ROOM                                collected_note_chest (the log goes to stderr)
  *   list                                                print the collected checks
@@ -89,6 +90,11 @@ int main(int argc, char** argv) {
 
             if (scanf("%i %d", &save_number, &room) != 2) return 3;
             collected_note_salvage(save_number, room);
+        } else if (!strcmp(cmd, "octo")) {
+            int room, save_number;
+
+            if (scanf("%d %d", &room, &save_number) != 2) return 3;
+            collected_note_octo(room, save_number);
         } else if (!strcmp(cmd, "event")) {
             unsigned int byte, value;
             bool changed;

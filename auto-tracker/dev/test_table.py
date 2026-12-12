@@ -288,6 +288,11 @@ def main():
     check(len([l for l in out if l.startswith("done")]) == 1, "a salvage in the Headstone Island room collects its check")
     out = run_harness(real_bin, tempfile.mkdtemp(), "flags sea 0 0 0 0 0 0 0 0\nsalvage 32 0\nlist")
     check(not any(l.startswith("done") for l in out), "a salvage in a room without a table entry collects nothing")
+    # Rock Spire Isle has two gunboats in room 16; only chart save number 0 (the southeast one) is a check
+    out = run_harness(real_bin, tempfile.mkdtemp(), "flags sea 0 0 0 0 0 0 0 0\nocto 16 1\nlist")
+    check(not any(l.startswith("done") for l in out), "the other Rock Spire gunboat is not a check")
+    out = run_harness(real_bin, tempfile.mkdtemp(), "flags sea 0 0 0 0 0 0 0 0\nocto 16 0\nlist")
+    check(len([l for l in out if l.startswith("done")]) == 1, "the southeast Rock Spire gunboat is collected")
 
     # forget_check.py removes one entry from a collected.bin written by the mod
     sys.path.insert(0, str(ROOT / "dev"))

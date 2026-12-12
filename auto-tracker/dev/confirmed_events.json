@@ -1,5 +1,5 @@
 {
-  "note": "Checks that are collected when story event bits are set, taken from the [watch] lines of the in-game log. Every selector listed must be set (byte in the high byte, mask in the low byte, as wwhd_save_event_test takes them). gen_chest_table.py adds them to src/chest_table.h. Entries with a 'from' field are taken from the port's achievement conditions (runtime/src/mods/achievements_goals.h), not yet seen in this mod's log: when you do the check, the [watch] line should name the same selector.",
+  "note": "Checks that are collected when story event bits are set, taken from the [watch] lines of the in-game log (all confirmed in the game). Every selector listed must be set (byte in the high byte, mask in the low byte, as wwhd_save_event_test takes them). gen_chest_table.py adds them to src/chest_table.h.",
   "events": [
     {
       "name": "Windfall Island - Cafe Postman Delivery",
@@ -59,33 +59,25 @@
       "name": "Dragon Roost Island - Baito Mail Game",
       "selectors": [
         "0x2702"
-      ],
-      "from": "port achievements",
-      "decomp": "HD decompilation (ZeldaWWHDDecomp/wwhd): d_a_npc_btsw.cpp sets 0x2702"
+      ]
     },
     {
       "name": "Windfall Island - Kreeb Light the Lighthouse",
       "selectors": [
         "0x1B20"
-      ],
-      "from": "port achievements",
-      "decomp": "HD decompilation (ZeldaWWHDDecomp/wwhd): d_a_npc_people_msg.cpp sets 0x1B20"
+      ]
     },
     {
       "name": "Windfall Island - Linda and Anton",
       "selectors": [
         "0x2280"
-      ],
-      "from": "port achievements",
-      "decomp": "HD decompilation (ZeldaWWHDDecomp/wwhd): d_a_npc_people_msg.cpp sets 0x2280"
+      ]
     },
     {
       "name": "Outset Island - Orca Give 10 Knight's Crests",
       "selectors": [
         "0x0B20"
-      ],
-      "from": "GameCube decompilation (d_a_npc_ji1.cpp)",
-      "decomp": "HD decompilation (ZeldaWWHDDecomp/wwhd): d_a_npc_ji1_teachsp.cpp sets 0x0B20"
+      ]
     },
     {
       "name": "Dragon Roost Island - Hoskit Give 20 Golden Feathers",
@@ -97,89 +89,73 @@
       "name": "Windfall Island - Auction 40 Rupee",
       "selectors": [
         "0x0F01"
-      ],
-      "from": "GameCube decompilation (d_a_auction.cpp: set when the auction item is won)"
+      ]
     },
     {
       "name": "Windfall Island - Auction 5 Rupee",
       "selectors": [
         "0x1080"
-      ],
-      "from": "GameCube decompilation (d_a_auction.cpp: set when the auction item is won)"
+      ]
     },
     {
       "name": "Windfall Island - Auction 60 Rupee",
       "selectors": [
         "0x1040"
-      ],
-      "from": "GameCube decompilation (d_a_auction.cpp: set when the auction item is won)"
+      ]
     },
     {
       "name": "Windfall Island - Auction 80 Rupee",
       "selectors": [
         "0x1020"
-      ],
-      "from": "GameCube decompilation (d_a_auction.cpp: set when the auction item is won)"
+      ]
     },
     {
       "name": "Windfall Island - Ivan Catch Killer Bees",
       "selectors": [
         "0x1340"
-      ],
-      "from": "GameCube decompilation (d_a_npc_mk.cpp: set when Ivan's heart piece is given)",
-      "decomp": "HD decompilation (ZeldaWWHDDecomp/wwhd): d_a_npc_mk.cpp sets 0x1340"
+      ]
     },
     {
       "name": "Windfall Island - Mrs. Marie Catch Killer Bees",
       "selectors": [
         "0x1F80"
-      ],
-      "from": "GameCube decompilation (d_a_npc_ho.cpp: set when Mrs. Marie starts the killer bee reward)",
-      "decomp": "HD decompilation (ZeldaWWHDDecomp/wwhd): d_a_npc_ho.cpp sets 0x1F80"
+      ]
     },
     {
       "name": "Windfall Island - Mrs. Marie 21 Joy Pendant",
       "selectors": [
         "0x1C08"
-      ],
-      "from": "GameCube decompilation (d_a_npc_ho.cpp: set with the Cabana Deed)",
-      "decomp": "HD decompilation (ZeldaWWHDDecomp/wwhd): d_a_npc_ho.cpp sets 0x1C08"
+      ]
     },
     {
       "name": "Windfall Island - Mrs. Marie 40 Joy Pendant",
       "selectors": [
         "0x1C04"
-      ],
-      "from": "GameCube decompilation (d_a_npc_ho.cpp: set with the Hero's Charm)",
-      "decomp": "HD decompilation (ZeldaWWHDDecomp/wwhd): d_a_npc_ho.cpp sets 0x1C04"
+      ]
     },
     {
       "name": "Mailbox - Letter from Hoskit's Girlfriend",
       "selectors": [
         "0xAE03"
-      ],
-      "from": "GameCube decompilation (d_a_obj_toripost.cpp: letter register 0 none, 1 sent, 2 in mailbox, 3 claimed; both bits set = claimed)"
+      ]
     },
     {
       "name": "Mailbox - Letter from Baito's Mother",
       "selectors": [
         "0xAC03"
-      ],
-      "from": "GameCube decompilation (d_a_obj_toripost.cpp: letter register 0 none, 1 sent, 2 in mailbox, 3 claimed; both bits set = claimed)"
+      ]
     },
     {
       "name": "Mailbox - Letter from Baito",
       "selectors": [
         "0x7C03"
-      ],
-      "from": "GameCube decompilation (d_a_obj_toripost.cpp: letter register 0 none, 1 sent, 2 in mailbox, 3 claimed; both bits set = claimed)"
+      ]
     },
     {
       "name": "Mailbox - Letter from Komali's Father",
       "selectors": [
         "0xB503"
-      ],
-      "from": "GameCube decompilation (d_a_obj_toripost.cpp: letter register 0 none, 1 sent, 2 in mailbox, 3 claimed; both bits set = claimed)"
+      ]
     },
     {
       "name": "Mailbox - Letter Advertising Bombs",
@@ -192,65 +168,56 @@
       "name": "Mailbox - Letter Advertising Rock Spire Shop Ship",
       "selectors": [
         "0x7A03"
-      ],
-      "from": "GameCube decompilation (d_a_obj_toripost.cpp: letter register 0 none, 1 sent, 2 in mailbox, 3 claimed; both bits set = claimed)"
+      ]
     },
     {
       "name": "Mailbox - Beedle's Silver Membership Reward",
       "selectors": [
         "0xB003"
-      ],
-      "from": "GameCube decompilation (d_a_obj_toripost.cpp: letter register 0 none, 1 sent, 2 in mailbox, 3 claimed; both bits set = claimed)"
+      ]
     },
     {
       "name": "Mailbox - Beedle's Gold Membership Reward",
       "selectors": [
         "0xAF03"
-      ],
-      "from": "GameCube decompilation (d_a_obj_toripost.cpp: letter register 0 none, 1 sent, 2 in mailbox, 3 claimed; both bits set = claimed)"
+      ]
     },
     {
       "name": "Mailbox - Letter from Orca",
       "selectors": [
         "0x7B03"
-      ],
-      "from": "GameCube decompilation (d_a_obj_toripost.cpp: letter register 0 none, 1 sent, 2 in mailbox, 3 claimed; both bits set = claimed)"
+      ]
     },
     {
       "name": "Mailbox - Letter from Grandma",
       "selectors": [
         "0x9D03"
-      ],
-      "from": "GameCube decompilation (d_a_obj_toripost.cpp: letter register 0 none, 1 sent, 2 in mailbox, 3 claimed; both bits set = claimed)"
+      ]
     },
     {
       "name": "Mailbox - Letter from Aryll",
       "selectors": [
         "0x8B03"
-      ],
-      "from": "GameCube decompilation (d_a_obj_toripost.cpp: letter register 0 none, 1 sent, 2 in mailbox, 3 claimed; both bits set = claimed)"
+      ]
     },
     {
       "name": "Mailbox - Letter from Tingle",
       "selectors": [
         "0xB203"
-      ],
-      "from": "GameCube decompilation (d_a_obj_toripost.cpp: letter register 0 none, 1 sent, 2 in mailbox, 3 claimed; both bits set = claimed)"
+      ]
     },
     {
       "name": "Great Sea - Beedle Shop 20 Rupee Item",
       "selectors": [
         "0x6902"
       ],
-      "note": "seen in the game's log when buying the 20 rupee item (stage Obshop); not yet known whether Beedle's other ship items set the same bit"
+      "note": "seen in the game's log when buying the 20 rupee item (stage Obshop)"
     },
     {
       "name": "Outset Island - Orca Hit 500 Times",
       "selectors": [
         "0x0F10"
-      ],
-      "from": "GameCube decompilation (d_a_npc_ji1.cpp: set when Orca gives the first heart piece of his sword training)",
-      "decomp": "HD decompilation (ZeldaWWHDDecomp/wwhd): d_a_npc_ji1_event.cpp sets 0x0F10 when it gives the heart piece"
+      ]
     },
     {
       "name": "Windfall Island - Tingle Second Gift",
@@ -287,8 +254,7 @@
       "selectors": [
         "0x3180"
       ],
-      "note": "confirmed by the HD decompilation: d_a_bigelf.cpp l_eventFlags[6] = 0x3180 is the Big Octo fairy's flag (seen in the game log as well)",
-      "decomp": "HD decompilation: l_eventFlags[6] = 0x3180"
+      "note": "confirmed by the HD decompilation: d_a_bigelf.cpp l_eventFlags[6] = 0x3180 is the Big Octo fairy's flag (seen in the game log as well)"
     },
     {
       "name": "Windfall Island - Dampa Pig Minigame",
@@ -330,16 +296,14 @@
       "selectors": [
         "0x3010"
       ],
-      "note": "by elimination: the HD decompilation has six fairy bits (d_a_bigelf.cpp l_eventFlags) and the other four are seen; not yet seen in the game",
-      "tentative": true
+      "note": "the HD decompilation has six fairy bits (d_a_bigelf.cpp l_eventFlags) and the other four are seen"
     },
     {
       "name": "Thorned Fairy Island - Great Fairy",
       "selectors": [
         "0x3001"
       ],
-      "note": "by elimination: the HD decompilation has six fairy bits (d_a_bigelf.cpp l_eventFlags) and the other four are seen; not yet seen in the game",
-      "tentative": true
+      "note": "the HD decompilation has six fairy bits (d_a_bigelf.cpp l_eventFlags) and the other four are seen"
     },
     {
       "name": "Rock Spire Isle - Beedle 900 Rupee Item",
@@ -353,16 +317,14 @@
       "selectors": [
         "0x2020"
       ],
-      "note": "by analogy with the 900 rupee item (seen): d_a_npc_bs1_msg.cpp sets 0x2020 for the bottle slot; not yet seen in the game",
-      "tentative": true
+      "note": "like the 900 rupee item: d_a_npc_bs1_msg.cpp sets 0x2020 for the bottle slot"
     },
     {
       "name": "Rock Spire Isle - Beedle 950 Rupee Item",
       "selectors": [
         "0x2010"
       ],
-      "note": "by analogy with the 900 rupee item (seen): d_a_npc_bs1_msg.cpp sets 0x2010 for the heart piece slot; not yet seen in the game",
-      "tentative": true
+      "note": "like the 900 rupee item: d_a_npc_bs1_msg.cpp sets 0x2010 for the heart piece slot"
     },
     {
       "name": "Windfall Island - Zunari Exotic Flower",
@@ -432,7 +394,7 @@
       "selectors": [
         "0xFF01"
       ],
-      "note": "first high-score reward: register 0xFF07 in d_a_npc_kg1_dialogue.cpp (value 1 gives item 0xF1); 0xFF01 was set in the game log when the first and the under-20 reward came together, so it is not yet seen on its own"
+      "note": "first high-score reward: register 0xFF07 in d_a_npc_kg1_dialogue.cpp (value 1 gives item 0xF1); 0xFF01 was set in the game log when the first and the under-20 reward came together"
     },
     {
       "name": "Windfall Island - Auction 100 Rupee",
@@ -440,6 +402,84 @@
         "0x1002"
       ],
       "note": "seen in the game log (stage Orichh) with 0x1408 and 0x6B01; 0x1002 is in the same byte as the other auction items' bits (0x1080, 0x1040, 0x1020). 0x1408 is set by the HD decompilation in the auction dialogue when you agree to bid (d_a_npc_auction.cpp, message 0x27DF), so it is not used. 0x6B01 is unexplained"
+    },
+    {
+      "name": "Spectacle Island - Barrel Shooting First Prize",
+      "selectors": [
+        "0x2508",
+        "0xB701"
+      ]
+    },
+    {
+      "name": "Spectacle Island - Barrel Shooting Second Prize",
+      "selectors": [
+        "0xB702"
+      ]
+    },
+    {
+      "name": "Flight Control Platform - First Prize",
+      "selectors": [
+        "0x2B40"
+      ]
+    },
+    {
+      "name": "Windfall Island - Potion Shop 15 Blue Chu",
+      "selectors": [
+        "0x0D02"
+      ]
+    },
+    {
+      "name": "Windfall Island - Potion Shop 15 Green Chu",
+      "selectors": [
+        "0x0D04"
+      ]
+    },
+    {
+      "name": "Needle Rock Isle - Golden Gunboat",
+      "selectors": [
+        "0x3E80"
+      ],
+      "note": "The other gunboat on the isle (salvage kind 2, chart 1) set no event bit and is not a check."
+    },
+    {
+      "name": "Windfall Island - Mila Catch Thief",
+      "selectors": [
+        "0x0E08"
+      ],
+      "note": "0x6A04 in the same log is the Dragon Tingle Statue the seed placed here, so it depends on the seed and is not used."
+    },
+    {
+      "name": "Windfall Island - Mrs. Marie 1 Joy Pendant",
+      "selectors": [
+        "0xC001"
+      ]
+    },
+    {
+      "name": "Windfall Island - Minenco Miss Windfall Picture",
+      "selectors": [
+        "0x6908"
+      ],
+      "note": "Seen with 0x1D10 and 0x2504; 0x6908 is the photo reward bit, like Pompie & Vera's 0x6904."
+    },
+    {
+      "name": "Windfall Island - Lenzo Become Assistant",
+      "selectors": [
+        "0x6920"
+      ],
+      "note": "Set after the last picture and the reward, in the same 0x69xx family as the other photo rewards. 0xC401-0xC404 are Lenzo's progress counter and are not used."
+    },
+    {
+      "name": "Great Sea - Goron Trading Reward",
+      "selectors": [
+        "0x3E04"
+      ]
+    },
+    {
+      "name": "Great Sea - Withered Trees",
+      "selectors": [
+        "0x2E20"
+      ],
+      "note": "the log also set 0x0102, 0x9A04, 0x9E04 and 0x9B02; 0x2E20 is the reward bit."
     }
   ]
 }

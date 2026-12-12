@@ -65,6 +65,21 @@
    "name": "Headstone Island - Top of Island",
    "stage": "sea",
    "flag": 8
+  },
+  {
+   "name": "Wind Temple - Behind Stone Head in Hidden Upper Room",
+   "stage": "kaze",
+   "flag": 0
+  },
+  {
+   "name": "Wind Temple - Behind Stone Head in Many Cyclones Room",
+   "stage": "kaze",
+   "flag": 1
+  },
+  {
+   "name": "Outset Island - Dig up Black Soil",
+   "stage": "sea",
+   "flag": 2
   }
  ]
 }

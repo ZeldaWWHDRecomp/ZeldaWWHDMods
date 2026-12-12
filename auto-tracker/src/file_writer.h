@@ -17,7 +17,7 @@ int file_writer_write(
 
 int file_writer_write_disconnected(void);
 
-/* Writes tracker_checks.json: every check in scope that is available or possible. */
+/* Writes tracker_checks.json: every check in scope that is available. */
 int file_writer_write_checks(void);
 
 #endif

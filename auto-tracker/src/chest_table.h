@@ -208,7 +208,7 @@ static const AtChest at_chests[AT_CHEST_COUNT] = {
     {0x64FA2149U, {'k', 'e', 'n', 'r', 'o', 'o', 'm', '\0'}, 0, -1, 0x0000}, /* Hyrule Castle - Sword Chamber Chest */
 };
 
-#define AT_EVENT_COUNT 61
+#define AT_EVENT_COUNT 73
 
 static const AtEvent at_events[AT_EVENT_COUNT] = {
     {0xFC2B3491U, {0x6A02, 0x0000}}, /* Windfall Island - Cafe Postman Delivery */
@@ -272,9 +272,21 @@ static const AtEvent at_events[AT_EVENT_COUNT] = {
     {0x70A2E2DCU, {0xFE02, 0x0000}}, /* Windfall Island - Battle Squid Second Prize */
     {0x78A54058U, {0xFF01, 0x0000}}, /* Windfall Island - Battle Squid Under 20 Prize */
     {0x4C2ABC73U, {0x1002, 0x0000}}, /* Windfall Island - Auction 100 Rupee */
+    {0xD43F8476U, {0x2508, 0xB701}}, /* Spectacle Island - Barrel Shooting First Prize */
+    {0xC2D17394U, {0xB702, 0x0000}}, /* Spectacle Island - Barrel Shooting Second Prize */
+    {0x6A1DBFD8U, {0x2B40, 0x0000}}, /* Flight Control Platform - First Prize */
+    {0x2A975C21U, {0x0D02, 0x0000}}, /* Windfall Island - Potion Shop 15 Blue Chu */
+    {0x5CC61C10U, {0x0D04, 0x0000}}, /* Windfall Island - Potion Shop 15 Green Chu */
+    {0x625AAFFEU, {0x3E80, 0x0000}}, /* Needle Rock Isle - Golden Gunboat */
+    {0x1D120A8AU, {0x0E08, 0x0000}}, /* Windfall Island - Mila Catch Thief */
+    {0xDD9AA3C3U, {0xC001, 0x0000}}, /* Windfall Island - Mrs. Marie 1 Joy Pendant */
+    {0xC469C0F0U, {0x6908, 0x0000}}, /* Windfall Island - Minenco Miss Windfall Picture */
+    {0x6BE1E015U, {0x6920, 0x0000}}, /* Windfall Island - Lenzo Become Assistant */
+    {0x72F589ADU, {0x3E04, 0x0000}}, /* Great Sea - Goron Trading Reward */
+    {0x88831FBDU, {0x2E20, 0x0000}}, /* Great Sea - Withered Trees */
 };
 
-#define AT_TREASURE_COUNT 48
+#define AT_TREASURE_COUNT 49
 
 static const AtTreasure at_treasures[AT_TREASURE_COUNT] = {
     {0xEF690D14U, 1}, /* Forsaken Fortress Sector - Sunken Treasure */
@@ -325,9 +337,10 @@ static const AtTreasure at_treasures[AT_TREASURE_COUNT] = {
     {0x479051EBU, 47}, /* Angular Isles - Sunken Treasure */
     {0x79AE2C60U, 48}, /* Boating Course - Sunken Treasure */
     {0xE9A2BDA1U, 49}, /* Five Star Isles - Sunken Treasure */
+    {0x9F8CD7C4U, 9}, /* Mother & Child Isles - Sunken Treasure */
 };
 
-#define AT_ITEM_COUNT 13
+#define AT_ITEM_COUNT 16
 
 static const AtItem at_items[AT_ITEM_COUNT] = {
     {0xE954B98CU, {'M', '_', 'N', 'e', 'w', 'D', '2', '\0'}, 3}, /* Dragon Roost Cavern - Bird's Nest */
@@ -343,6 +356,9 @@ static const AtItem at_items[AT_ITEM_COUNT] = {
     {0x967FECF0U, {'O', 'm', 'o', 'r', 'i', '\0', '\0', '\0'}, 2}, /* Forest Haven - On Tree Branch */
     {0x0BAF5760U, {'k', 'i', 'n', 'd', 'a', 'n', '\0', '\0'}, 22}, /* Forbidden Woods - Highest Pot in Vine Maze */
     {0xC00C7D4BU, {'s', 'e', 'a', '\0', '\0', '\0', '\0', '\0'}, 8}, /* Headstone Island - Top of Island */
+    {0x53BDE86AU, {'k', 'a', 'z', 'e', '\0', '\0', '\0', '\0'}, 0}, /* Wind Temple - Behind Stone Head in Hidden Upper Room */
+    {0x6FC46DE5U, {'k', 'a', 'z', 'e', '\0', '\0', '\0', '\0'}, 1}, /* Wind Temple - Behind Stone Head in Many Cyclones Room */
+    {0x55079F80U, {'s', 'e', 'a', '\0', '\0', '\0', '\0', '\0'}, 2}, /* Outset Island - Dig up Black Soil */
 };
 
 #define AT_BOSS_COUNT 6

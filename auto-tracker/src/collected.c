@@ -331,35 +331,46 @@ static bool same_text(const char* a, const char* b) {
     return *a == *b;
 }
 
-/* A Big Octo's reward was salvaged (salvage kind 2) in sea room `room` (island N is room N; seen at room 36). */
-void collected_note_octo(int room) {
-    static const struct { int room; const char* name; } octos[] = {
-        {6, "Seven Star Isles - Big Octo"},
-        {17, "Tingle Island - Big Octo"},
-        {20, "Fire Mountain - Big Octo"},
-        {33, "Private Oasis - Big Octo"},
-        {36, "Diamond Steppe Island - Big Octo"},
-    };
-    unsigned int i, l;
+/* Marks the check called `name` as done (a check a rule in byte_rules.c or the salvage code recognised); false when there is no such check. */
+bool collected_note_named(const char* name) {
+    unsigned int l;
 
-    for (i = 0; i < sizeof octos / sizeof octos[0]; i++) {
-        if (octos[i].room != room) {
-            continue;
-        }
-        for (l = 0; l < LG_LOCS; l++) {
-            if (same_text(logic_location_name(l), octos[i].name)) {
-                if (!collected_done_flags[l]) {
-                    autotracker_log_text("collect", "big octo: ", octos[i].name, "");
-                    collected_done_flags[l] = 1;
-                    collected_item_ids[l] = CT_NO_ITEM;
-                    collected_recount();
-                    collected_save_to_disk();
-                }
-                return;
+    for (l = 0; l < LG_LOCS; l++) {
+        if (same_text(logic_location_name(l), name)) {
+            if (!collected_done_flags[l]) {
+                autotracker_log_text("collect", "done: ", name, "");
+                collected_done_flags[l] = 1;
+                collected_item_ids[l] = CT_NO_ITEM;
+                collected_recount();
+                collected_save_to_disk();
             }
+            return true;
         }
     }
-    autotracker_log_int("salvage", "no Big Octo known in sea room ", room);
+    return false;
+}
+
+/* A kind 2 salvage (a Big Octo's reward, or a gunboat's drop) in sea room `room` (island N is room N; seen at rooms 16
+ * and 36). Rock Spire Isle has two gunboats in room 16: the southeast one is the check (chart save number 0), the
+ * other (number 1) is not. -1 below means any save number. */
+void collected_note_octo(int room, int save_number) {
+    static const struct { int room, save_number; const char* name; } octos[] = {
+        {6, -1, "Seven Star Isles - Big Octo"},
+        {16, 0, "Rock Spire Isle - Defeat Southeast Gunboat"},
+        {17, -1, "Tingle Island - Big Octo"},
+        {20, -1, "Fire Mountain - Big Octo"},
+        {33, -1, "Private Oasis - Big Octo"},
+        {36, -1, "Diamond Steppe Island - Big Octo"},
+    };
+    unsigned int i;
+
+    for (i = 0; i < sizeof octos / sizeof octos[0]; i++) {
+        if (octos[i].room == room && (octos[i].save_number < 0 || octos[i].save_number == save_number) &&
+            collected_note_named(octos[i].name)) {
+            return;
+        }
+    }
+    autotracker_log_int("salvage", "no Big Octo or gunboat check for this salvage in sea room ", room);
 }
 
 bool collected_ready(void) {

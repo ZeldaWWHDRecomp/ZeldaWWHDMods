@@ -5,6 +5,7 @@
 #include "file_writer.h"
 #include "checks.h"
 #include "flag_watch.h"
+#include "byte_rules.h"
 #include "wwhd_guest.h"
 
 static bool inventory_changed(
@@ -65,6 +66,7 @@ void tracker_update(void) {
 
     /* Work out which checks the held items open up (cheap unless the items changed). */
     flag_watch_update();
+    byte_rules_update();
     checks_update();
     if (checks_loaded() && checks_revision() != last_checks_revision) {
         if (file_writer_write_checks()) {

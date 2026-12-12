@@ -6,9 +6,11 @@
  * Order: the generated logic and its engine first, then what reads the save, then what shows and exports it.
  */
 #include "logic.c"
+#include "permalink.c"
 #include "flags.c"
 #include "collected.c"
 #include "flag_watch.c"
+#include "byte_rules.c"
 #include "keys.c"
 #include "items.c"
 #include "checks.c"

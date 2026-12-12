@@ -139,6 +139,19 @@ static void read_delivery_bag(Save d, short* sure, short* most) {
     }
 }
 
+/* Blue Chu Jelly (item 0x4B) is counted in the bag's quantity table: byte 0xA2 went 0x54 to 0x55 on picking one up and 0x63 to
+ * 0x54 when the Potion Shop took 15. Held while the count is above zero; the only check that needs it is the Potion Shop's. */
+#define OFF_BLUE_CHU_COUNT 0xA2
+
+static void read_blue_chu_jelly(Save d, short* sure, short* most) {
+    unsigned int idx = lg_game_item[0x4B];
+
+    if (idx < LG_ITEMS) {
+        sure[idx] = d[OFF_BLUE_CHU_COUNT] > 0;
+        most[idx] = sure[idx];
+    }
+}
+
 static unsigned int inventory_slot_item(Save d, unsigned int n) {
     return d[OFF_ITEMS + n];
 }
@@ -168,35 +181,19 @@ static int big_key_count(Save d, int stage) {
     return (v >> 2) & 1u;
 }
 
-/* The seed settings the player switches in the mod's options (logic items that are 1 when the option is on). */
-/* The seed's settings the logic depends on and the game does not tell a mod: the mod's options (all off by default).
- * The randomizer keeps some of them in the patched game, but the port lets a mod name game data only inside the base
- * game's data (a fixed address past it is refused when the mod is built, on the European game at least), so they are
- * set by hand: the spoiler log of the seed names them (open_drc, skip_rematch_bosses, remove_swords).
+/* The seed's settings the logic depends on and the game does not tell a mod come from the permalink (see checks.c);
+ * without one the randomizer's defaults apply: closed Dragon Roost Cavern, rematch bosses, swords.
  *
- * Two follow from the save itself. Magic always double needs nothing: the logic only asks for it when the player holds
- * one magic meter, and with it the first meter already makes the save's maximum magic 32, which the tracker counts as
- * two. Swordless mode never gives Link a sword, so once the save holds one the seed is not swordless, whatever the
- * option says; with no sword yet the option decides (a seed can also start without one and place it later). */
+ * Magic always double needs nothing: the logic only asks for it when the player holds one magic meter, and with it
+ * the first meter already makes the save's maximum magic 32, which the tracker counts as two. Swordless mode never
+ * gives Link a sword, so once the save holds one the seed is not swordless, whatever the permalink says; with no
+ * sword yet the permalink decides (a seed can also start without one and place it later). */
 static void read_setting_options(short* sure) {
-    static unsigned long long revision[3] = {0, 0, 0};
-    static int value[3], read_once = 0;
-    static const char* const id[3] = {"open_drc", "skip_refights", "swordless"};
-    unsigned int i;
-    int swordless;
+    const Permalink* seed = seed_settings();
+    int swordless = seed && seed->remove_swords && sure[LG_PROGRESSIVE_SWORD] == 0;
 
-    for (i = 0; i < 3; i++) {
-        unsigned long long r = wwhd_config_changed(id[i]);
-
-        if (!read_once || r != revision[i]) {
-            revision[i] = r;
-            value[i] = wwhd_config_bool(id[i], 0) ? 1 : 0;
-        }
-    }
-    read_once = 1;
-    swordless = value[2] && sure[LG_PROGRESSIVE_SWORD] == 0;
-    sure[LG_OPEN_DRC] = (short)value[0];
-    sure[LG_SKIP_REFIGHTS] = (short)value[1];
+    sure[LG_OPEN_DRC] = (short)(seed && seed->open_drc);
+    sure[LG_SKIP_REFIGHTS] = (short)(seed && seed->skip_refights);
     sure[LG_REMOVE_SWORDS] = (short)swordless;
     sure[LG_REMOVE_SWORDS_OFF] = (short)!swordless;
     sure[LG_PROGRESSIVE_MAGIC_ALWAYS_DOUBLE] = 0;
@@ -319,6 +316,7 @@ bool read_items_from_save(short* sure, short* most) {
     read_charts(d, sure, most);
     read_statues(sure, most);
     read_delivery_bag(d, sure, most);
+    read_blue_chu_jelly(d, sure, most);
 
     /* Statues, letters and keys found in chests the player has opened (and charts, which the save already showed). */
     collected_apply_items(sure, most);
