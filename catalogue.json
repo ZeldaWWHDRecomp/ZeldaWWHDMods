@@ -438,22 +438,15 @@
       },
       "experimental": true
     },
-	{
+    {
       "id": "auto-tracker",
       "name": "Auto Tracker",
-      "description": "Reads the live save and shows which randomizer checks your items open up, on screen and in a JSON file for the WWHD AutoTracker application.",
-      "version": "0.2.0",
-      "kind": "guest",
-      "setup": [
-        {
-          "id": "build",
-          "type": "build_guest_mod",
-          "title": "Build Auto Tracker for this installation"
-        }
-      ],
+      "description": "Shows which randomizer checks your items open up, in a panel in the game, and removes the ones you have done. Reads the seed's settings from its permalink.",
       "authors": [
         "StevGod"
       ],
+      "version": "0.2.0",
+      "kind": "guest",
       "licences": [
         "MPL-2.0"
       ],
@@ -462,8 +455,15 @@
         "EU"
       ],
       "requires": [],
+      "setup": [
+        {
+          "id": "build",
+          "type": "build_guest_mod",
+          "title": "Build Auto Tracker for this installation"
+        }
+      ],
       "port_versions": {
-        "minimum": "0.5.0"
+        "minimum": "0.5.2"
       },
       "experimental": true
     }
