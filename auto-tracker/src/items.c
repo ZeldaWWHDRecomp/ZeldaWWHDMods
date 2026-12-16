@@ -105,7 +105,7 @@ static void read_statues(short* sure, short* most) {
 
 static void read_delivery_bag(Save d, short* sure, short* most) {
     static unsigned char seen;
-    static unsigned int seen_key;
+    static unsigned int seen_key, seen_serial;
     unsigned int key = collected_slot_file_key();
     char name[24];
     unsigned char before;
@@ -119,6 +119,16 @@ static void read_delivery_bag(Save d, short* sure, short* most) {
         collected_file_name(name, "letters-", key);
         if (key != 0 && wwhd_file_read(name, &b, 1) == 1) {
             seen = b;
+        }
+    }
+    if (seen_serial != collected_new_file_serial()) { /* a new save file was started in this slot: no letters yet */
+        seen_serial = collected_new_file_serial();
+        seen = 0;
+        if (key != 0) {
+            unsigned char zero = 0;
+
+            collected_file_name(name, "letters-", key);
+            wwhd_file_write(name, &zero, 1);
         }
     }
     before = seen;

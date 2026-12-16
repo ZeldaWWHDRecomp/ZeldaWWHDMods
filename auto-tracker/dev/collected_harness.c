@@ -54,7 +54,14 @@ bool read_event_flags(unsigned char* out) { memcpy(out, events, sizeof events); 
 static unsigned char player_name[17] = "Link";
 bool read_player_name(unsigned char* out) { memcpy(out, player_name, 17); return true; }
 static unsigned char save_slot;
+static unsigned int save_count = 1;
+bool read_save_count(unsigned int* out) { *out = save_count; return true; }
 bool read_save_slot(unsigned char* out) { *out = save_slot; return true; }
+/* a loaded file normally carries the marker of an earlier session: a high number, so nothing is taken back */
+static bool live_marker_set = true, disk_marker_set = true;
+static unsigned int live_marker = 0x7FFFFFFFu, disk_marker = 0x7FFFFFFFu;
+bool read_save_marker(unsigned int* seq) { *seq = live_marker; return live_marker_set; }
+void write_save_marker(unsigned int seq) { live_marker = seq; live_marker_set = true; }
 static Permalink seed_data;
 static bool have_seed_data;
 const Permalink* seed_settings(void) { return have_seed_data ? &seed_data : 0; }
@@ -145,6 +152,22 @@ int main(int argc, char** argv) {
                 strncpy(seed_data.seed, text, sizeof seed_data.seed - 1);
                 have_seed_data = true;
             }
+        } else if (!strcmp(cmd, "save")) { /* the game writes the file: its marker goes to disk */
+            disk_marker = live_marker;
+            disk_marker_set = live_marker_set;
+        } else if (!strcmp(cmd, "load")) { /* the game loads the file from disk */
+            live_marker = disk_marker;
+            live_marker_set = disk_marker_set;
+            collected_update();
+            printf("loaded count %u\n", collected_count());
+        } else if (!strcmp(cmd, "nomarker")) { /* the file in memory and the one on disk are saves made before the mod put its marker in */
+            live_marker_set = disk_marker_set = false;
+            live_marker = disk_marker = 0;
+        } else if (!strcmp(cmd, "newgame")) { /* the game starts a new file: nothing in its save, not even the marker */
+            live_marker = 0;
+            live_marker_set = false;
+        } else if (!strcmp(cmd, "saves")) {
+            if (scanf("%u", &save_count) != 1) return 3;
         } else if (!strcmp(cmd, "slot")) {
             unsigned int v;
 

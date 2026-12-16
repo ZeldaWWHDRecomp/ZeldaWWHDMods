@@ -12,7 +12,8 @@
 #endif
 
 #define CT_MAX (AT_CHEST_COUNT + AT_BOSS_COUNT + AT_EVENT_COUNT + AT_TREASURE_COUNT + AT_ITEM_COUNT)
-#define CT_SAVE_MAX (4 + LG_LOCS * 5)
+#define CT_SAVE_MAX (4 + LG_LOCS * 9)
+#define CT_FILE_WITH_SEQ 0x80000000u /* set in the count of a file whose records carry the sequence number */
 #define CT_NO_ITEM 0xFFu
 
 typedef struct {
@@ -32,6 +33,10 @@ static unsigned int collected_hashes[LG_LOCS]; /* FNV-1a of every check's name, 
 static unsigned int collected_key;      /* which file's set is in memory (0 = none yet): hash of the player name and the seed name */
 static unsigned int collected_name_hash, collected_seed_hash;
 static unsigned char collected_done_flags[LG_LOCS];
+static unsigned int collected_seq[LG_LOCS]; /* when each check was collected: 0 for old ones, else a counter the save file remembers too (see collected_reconcile) */
+static unsigned int collected_top_seq;
+static bool collected_marker_written; /* this file carries the mod's marker (or is a loaded save that should have one) */
+static bool collected_baseline; /* the first scan after a file is followed: what the save already holds counts as saved */
 static unsigned char collected_item_ids[LG_LOCS]; /* the item a collected chest held, when seen opening; else CT_NO_ITEM */
 static unsigned int collected_done_total;
 static unsigned char collected_learned_items[LG_ITEMS];
@@ -244,6 +249,12 @@ unsigned int collected_file_key(void) {
     return collected_key;
 }
 
+static unsigned int collected_new_file_count;
+
+unsigned int collected_new_file_serial(void) {
+    return collected_new_file_count;
+}
+
 unsigned int collected_slot_file_key(void) {
     return collected_slot_key;
 }
@@ -251,7 +262,7 @@ unsigned int collected_slot_file_key(void) {
 /* Reads a saved set from `name` into memory (checks the table does not know are dropped); the number of checks read, or -1 when the file is missing or unreadable. */
 static int collected_read_set(const char* name) {
     static unsigned char file[CT_SAVE_MAX];
-    unsigned int i, j, got, m;
+    unsigned int i, j, got, m, step = 5;
     int r = (int)wwhd_file_read(name, file, CT_SAVE_MAX);
 
     if (r < 0) {
@@ -259,17 +270,25 @@ static int collected_read_set(const char* name) {
     }
     got = (unsigned int)r;
     m = got >= 4 ? read_big_endian_u32(file) : LG_LOCS + 1;
-    if (m > LG_LOCS || got != 4 + m * 5) {
+    if (m & CT_FILE_WITH_SEQ) {
+        step = 9;
+        m &= ~CT_FILE_WITH_SEQ;
+    }
+    if (m > LG_LOCS || got != 4 + m * step) {
         autotracker_log_text("table", name, " has an unknown format and was ignored", "");
         return -1;
     }
     for (i = 0; i < m; i++) {
-        unsigned int h = read_big_endian_u32(file + 4 + i * 5);
+        unsigned int h = read_big_endian_u32(file + 4 + i * step);
 
         for (j = 0; j < LG_LOCS; j++) {
             if (collected_hashes[j] == h) {
                 collected_done_flags[j] = 1;
-                collected_item_ids[j] = file[8 + i * 5];
+                collected_item_ids[j] = file[8 + i * step];
+                collected_seq[j] = step == 9 ? read_big_endian_u32(file + 9 + i * step) : 0;
+                if (collected_seq[j] > collected_top_seq) {
+                    collected_top_seq = collected_seq[j];
+                }
             }
         }
     }
@@ -282,7 +301,9 @@ static void collected_clear_set(void) {
     for (i = 0; i < LG_LOCS; i++) {
         collected_done_flags[i] = 0;
         collected_item_ids[i] = CT_NO_ITEM;
+        collected_seq[i] = 0;
     }
+    collected_top_seq = 0;
 }
 
 static void collected_write_set(const char* name) {
@@ -293,19 +314,23 @@ static void collected_write_set(const char* name) {
         if (collected_done_flags[i]) {
             unsigned int h = collected_hashes[i];
 
-            out[4 + n * 5] = (unsigned char)(h >> 24);
-            out[5 + n * 5] = (unsigned char)(h >> 16);
-            out[6 + n * 5] = (unsigned char)(h >> 8);
-            out[7 + n * 5] = (unsigned char)h;
-            out[8 + n * 5] = collected_item_ids[i];
+            out[4 + n * 9] = (unsigned char)(h >> 24);
+            out[5 + n * 9] = (unsigned char)(h >> 16);
+            out[6 + n * 9] = (unsigned char)(h >> 8);
+            out[7 + n * 9] = (unsigned char)h;
+            out[8 + n * 9] = collected_item_ids[i];
+            out[9 + n * 9] = (unsigned char)(collected_seq[i] >> 24);
+            out[10 + n * 9] = (unsigned char)(collected_seq[i] >> 16);
+            out[11 + n * 9] = (unsigned char)(collected_seq[i] >> 8);
+            out[12 + n * 9] = (unsigned char)collected_seq[i];
             n++;
         }
     }
-    out[0] = (unsigned char)(n >> 24);
+    out[0] = (unsigned char)((n | CT_FILE_WITH_SEQ) >> 24);
     out[1] = (unsigned char)(n >> 16);
     out[2] = (unsigned char)(n >> 8);
     out[3] = (unsigned char)n;
-    wwhd_file_write(name, out, 4 + n * 5);
+    wwhd_file_write(name, out, 4 + n * 9);
 }
 
 /* The set is saved under the current file's key; before a save file is known there is nothing to save it under. */
@@ -320,12 +345,71 @@ static void collected_save_to_disk(void) {
     collected_write_set(name);
 }
 
+/* A check was done now: it gets the next number, and the save file's marker (see read_save_marker) is set to it, so a save
+ * that happens afterwards keeps the number, and a load of an older save brings back a smaller one. */
+static void collected_put_marker(void) {
+    write_save_marker(collected_top_seq);
+    collected_marker_written = true;
+}
+
+static void collected_mark(unsigned int loc) {
+    collected_done_flags[loc] = 1;
+    collected_seq[loc] = ++collected_top_seq;
+    collected_put_marker();
+}
+
+/* A check found in the save's own flags while the file is first scanned: it is in the loaded game, so it has the number of
+ * the save's marker (0 when there is none) and is never taken back. */
+static void collected_mark_loaded(unsigned int loc) {
+    unsigned int marker = 0;
+
+    read_save_marker(&marker);
+    collected_done_flags[loc] = 1;
+    collected_seq[loc] = marker;
+}
+
+/* The game was loaded from a save older than some checks: the marker it brings back is smaller than their numbers, so
+ * they were done after that save and are not in the game any more. Nothing happens while the save has no marker yet
+ * (it gets one with the first check done, and keeps it from the next save on). */
+static bool collected_reconcile(void) {
+    unsigned int marker, count, i;
+    bool dropped = false, absent = false;
+
+    if (!read_save_marker(&marker)) {
+        /* A loaded save without the marker is older than every number given so far (the marker is put into each file
+         * as soon as the mod sees it, so a save made since then has one): all of those checks were done after it. */
+        if (!collected_marker_written || !read_save_count(&count) || count == 0) {
+            return false;
+        }
+        marker = 0;
+        absent = true;
+    }
+    for (i = 0; i < LG_LOCS; i++) {
+        if (collected_done_flags[i] && collected_seq[i] > marker) {
+            autotracker_log_text("collect", "not in the loaded save, collected again later: ", logic_location_name(i), "");
+            collected_done_flags[i] = 0;
+            collected_item_ids[i] = CT_NO_ITEM;
+            collected_seq[i] = 0;
+            dropped = true;
+        }
+    }
+    if (dropped) {
+        collected_top_seq = marker;
+        collected_recount();
+        collected_needs_save = true;
+    }
+    if (absent) {
+        collected_put_marker();
+    }
+    return dropped;
+}
+
 /* Which save file is loaded: its player name and the seed (the permalink's seed name, when one is known) key the
  * collected set, so a second file, or the same player name with another seed, has its own set. The mod follows the file
  * on every step. When the seed becomes known for the file in play (a permalink pasted later), the checks done so far
  * move to the new key instead of being lost. The first set ever found (the old single collected.bin) goes to the first
  * file seen. */
-static void collected_follow_file(void) {
+static void collected_follow_key(void) {
     unsigned char name[17];
     const Permalink* seed = seed_settings();
     unsigned int i, name_hash = 0x811C9DC5u, seed_hash = 0, key;
@@ -373,12 +457,56 @@ static void collected_follow_file(void) {
         }
     }
     autotracker_log_int("table", "save slot: ", (int)slot);
+    {
+        unsigned int marker = 0;
+
+        if (read_save_marker(&marker)) {
+            autotracker_log_int("table", "save marker found, number ", (int)marker);
+        } else {
+            autotracker_log("table", "no save marker in this file yet");
+        }
+    }
+    {
+        unsigned int count = 0;
+
+        /* a saved file (count above 0) is expected to carry the marker; collected_reconcile deals with one that does not */
+        collected_marker_written = read_save_count(&count) && count > 0;
+    }
+    collected_baseline = true;
     collected_key = key;
     collected_name_hash = name_hash;
     collected_seed_hash = seed_hash;
     collected_recount();
     collected_needs_save = true;
     autotracker_log_int("table", "collected checks of this file and seed: ", (int)collected_done_total);
+}
+
+/* A new save file has a save count of 0 until its first save, a loaded one never does. Seeing 0 after anything else
+ * (another file, the title screen, nothing yet) means a new file was started: its checks start empty even if the slot,
+ * name and seed are the same as an older file's. */
+static void collected_follow_new_file(void) {
+    static int last_count = -1;
+    unsigned int count, marker;
+
+    if (!read_save_count(&count)) {
+        return;
+    }
+    /* Two new files in a row both show 0, but the first one carries the marker the mod wrote into it (see
+     * write_save_marker) and the second one does not: a check was done in the game before, so this file is another. */
+    if (count == 0 && collected_key != 0 && (last_count != 0 || (collected_top_seq > 0 && !read_save_marker(&marker)))) {
+        collected_clear_set();
+        collected_recount();
+        collected_needs_save = true;
+        collected_new_file_count++;
+        autotracker_log("table", "a new save file was started: its collected checks start empty");
+        collected_put_marker();
+    }
+    last_count = (int)count;
+}
+
+static void collected_follow_file(void) {
+    collected_follow_key();
+    collected_follow_new_file();
 }
 
 static void collected_prepare(void) {
@@ -406,7 +534,7 @@ void collected_note_chest(unsigned int params, unsigned int reward, int room) {
 
             if (!collected_done_flags[loc] || collected_item_ids[loc] == CT_NO_ITEM) {
                 autotracker_log_text("collect", "chest opened: ", logic_location_name(loc), "");
-                collected_done_flags[loc] = 1;
+                collected_mark(loc);
                 collected_item_ids[loc] = (unsigned char)reward;
                 collected_recount();
                 collected_save_to_disk();
@@ -431,7 +559,7 @@ void collected_note_salvage(unsigned int save_number, int room) {
         if (c->kind == 4 && c->flag == room) {
             if (!collected_done_flags[c->loc]) {
                 autotracker_log_text("collect", "sunken treasure: ", logic_location_name(c->loc), "");
-                collected_done_flags[c->loc] = 1;
+                collected_mark(c->loc);
                 collected_item_ids[c->loc] = CT_NO_ITEM;
                 collected_recount();
                 collected_save_to_disk();
@@ -459,7 +587,7 @@ bool collected_note_named(const char* name) {
         if (same_text(logic_location_name(l), name)) {
             if (!collected_done_flags[l]) {
                 autotracker_log_text("collect", "done: ", name, "");
-                collected_done_flags[l] = 1;
+                collected_mark(l);
                 collected_item_ids[l] = CT_NO_ITEM;
                 collected_recount();
                 collected_save_to_disk();
@@ -511,7 +639,9 @@ void collected_reset(void) {
     for (i = 0; i < LG_LOCS; i++) {
         collected_done_flags[i] = 0;
         collected_item_ids[i] = CT_NO_ITEM;
+        collected_seq[i] = 0;
     }
+    collected_top_seq = 0;
     collected_recount();
     collected_needs_save = true;
     autotracker_log("collect", "all collected checks forgotten");
@@ -540,6 +670,9 @@ bool collected_update(void) {
     collected_prepare();
     if (!read_stage_flags(&f) || !read_event_flags(events)) {
         return false;
+    }
+    if (collected_reconcile()) {
+        changed = true;
     }
     if (collected_have_last_stage) {
         const unsigned char* a = (const unsigned char*)&f;
@@ -582,7 +715,11 @@ bool collected_update(void) {
             done = item_pickup_is_set(&f, c->stage, c->flag);
         }
         if (done) {
-            collected_done_flags[c->loc] = 1;
+            if (collected_baseline) {
+                collected_mark_loaded(c->loc);
+            } else {
+                collected_mark(c->loc);
+            }
             collected_item_ids[c->loc] = CT_NO_ITEM;
             changed = true;
             if (c->kind == 3) {
@@ -597,6 +734,7 @@ bool collected_update(void) {
             }
         }
     }
+    collected_baseline = false;
     if (changed || collected_needs_save) {
         collected_recount();
         collected_save_to_disk();

@@ -4,8 +4,8 @@
     python3 dev/forget_check.py collected-1a2b3c4d.bin "Southern Fairy Island - Sunken Treasure"
 
 collected-<key>.bin is a file the mod writes, one per save file and seed (the key comes from the player name and the seed name;
-the newest file is the one you just played): a u32 count, then per check a u32 FNV-1a hash of its name and a u8 item id
-(all big endian). Close the game first. A backup is written next to it as <file>.bak.
+the newest file is the one you just played): a u32 count (bit 31 set: the records carry a sequence number), then per check a u32 FNV-1a hash of its name, a u8 item id
+and, when bit 31 is set, a u32 sequence number (all big endian). Close the game first. A backup is written next to it as <file>.bak.
 """
 import shutil
 import struct
@@ -21,12 +21,13 @@ def fnv1a(text):
 
 def forget(data, name):
     """(new bytes, number of entries removed)."""
-    count = struct.unpack_from(">I", data, 0)[0]
-    if len(data) != 4 + 5 * count:
+    head = struct.unpack_from(">I", data, 0)[0]
+    count, step = head & 0x7FFFFFFF, 9 if head & 0x80000000 else 5
+    if len(data) != 4 + step * count:
         raise ValueError("the file has an unexpected size")
     want = fnv1a(name)
-    kept = [data[4 + 5 * i:9 + 5 * i] for i in range(count) if struct.unpack_from(">I", data, 4 + 5 * i)[0] != want]
-    return struct.pack(">I", len(kept)) + b"".join(kept), count - len(kept)
+    kept = [data[4 + step * i:4 + step * (i + 1)] for i in range(count) if struct.unpack_from(">I", data, 4 + step * i)[0] != want]
+    return struct.pack(">I", len(kept) | (head & 0x80000000)) + b"".join(kept), count - len(kept)
 
 
 def main():
@@ -39,7 +40,7 @@ def main():
         sys.exit("%r is not in %s" % (name, path))
     shutil.copyfile(path, path + ".bak")
     open(path, "wb").write(new)
-    print("removed %d entry; %d checks left (backup: %s.bak)" % (removed, struct.unpack_from(">I", new, 0)[0], path))
+    print("removed %d entry; %d checks left (backup: %s.bak)" % (removed, struct.unpack_from(">I", new, 0)[0] & 0x7FFFFFFF, path))
 
 
 if __name__ == "__main__":
