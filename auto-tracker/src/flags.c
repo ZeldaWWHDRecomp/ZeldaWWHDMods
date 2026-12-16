@@ -69,6 +69,35 @@ bool read_event_flags(unsigned char* out) {
     return true;
 }
 
+#define FLAGS_OFFSET_PLAYER_NAME 0x15Cu /* dSv_save_c mInfo (0x148) + mPlayerName (0x14) */
+
+bool read_player_name(unsigned char* out) {
+    unsigned int base = WWHD_GAME_DATA(WWHD_ADDR_save_info_pointer, u32);
+    SaveBytes d;
+    unsigned int i;
+
+    if (base == 0 || dComIfGs_player_status_a.max_life < 12 || dComIfGs_player_status_a.max_life > 80) {
+        return false;
+    }
+    d = (SaveBytes)(base + WWHD_OFFSET_save_info);
+    for (i = 0; i < 17; i++) {
+        out[i] = d[FLAGS_OFFSET_PLAYER_NAME + i];
+    }
+    return true;
+}
+
+#define FLAGS_OFFSET_SAVE_SLOT 0x1290u /* dSv_info_c mDataNum: the save slot the game was started from */
+
+bool read_save_slot(unsigned char* out) {
+    unsigned int base = WWHD_GAME_DATA(WWHD_ADDR_save_info_pointer, u32);
+
+    if (base == 0 || dComIfGs_player_status_a.max_life < 12 || dComIfGs_player_status_a.max_life > 80) {
+        return false;
+    }
+    *out = ((SaveBytes)(base + WWHD_OFFSET_save_info))[FLAGS_OFFSET_SAVE_SLOT];
+    return true;
+}
+
 bool read_player_region(unsigned char* out) {
     unsigned int base = WWHD_GAME_DATA(WWHD_ADDR_save_info_pointer, u32);
     SaveBytes d;

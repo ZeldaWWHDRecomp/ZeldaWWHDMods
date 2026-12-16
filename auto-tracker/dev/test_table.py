@@ -299,11 +299,43 @@ def main():
     import forget_check
     fold = tempfile.mkdtemp()
     run_harness(real_bin, fold, "flags sea 0 0 0 0 0 0 0 0\nsalvage 32 45\nsalvage 10 47\nlist")
-    data = (Path(fold) / "collected.bin").read_bytes()
+    saved = list(Path(fold).glob("collected-*.bin"))
+    check(len(saved) == 1, "the set of a save file is kept in its own collected-<key>.bin")
+    data = saved[0].read_bytes()
     new, removed = forget_check.forget(data, "Headstone Island - Sunken Treasure")
-    (Path(fold) / "collected.bin").write_bytes(new)
+    saved[0].write_bytes(new)
     out = run_harness(real_bin, fold, "flags sea 0 0 0 0 0 0 0 0\nlist")
     check(removed == 1 and len([l for l in out if l.startswith("done")]) == 1, "forget_check: one check leaves collected.bin, the other stays")
+
+    # one set per save file and seed
+    def done(out):
+        return sorted(l for l in out if l.startswith("done"))
+    FLAGS = "flags sea 0 0 0 0 0 0 0 0\n"
+    fold = tempfile.mkdtemp()
+    out = run_harness(real_bin, fold, "name Aaa\n" + FLAGS + "salvage 32 45\nname Bbb\n" + FLAGS + "list\nname Aaa\n" + FLAGS + "list")
+    check([l for l in out if l.startswith("changed")] == ["changed 0 count 0", "changed 0 count 0", "changed 0 count 1"] and len(done(out)) == 1, "another save file starts with nothing collected, and the first file gets its set back")
+    out = run_harness(real_bin, fold, "name Aaa\nseed SeedOne\n" + FLAGS + "list\nseed SeedTwo\n" + FLAGS + "list")
+    check(not done(out), "the same player name with another seed has its own set")
+    out = run_harness(real_bin, fold, "name Aaa\n" + FLAGS + "list")
+    check(len(done(out)) == 1, "and the file without a seed is still there")
+    # two files with the same name and seed, told apart by the save slot
+    fold = tempfile.mkdtemp()
+    out = run_harness(real_bin, fold, "name Aaa\nseed S\nslot 0\n" + FLAGS + "salvage 32 45\nslot 1\n" + FLAGS + "list\nslot 0\n" + FLAGS + "list")
+    check([l for l in out if l.startswith("changed")] == ["changed 0 count 0", "changed 0 count 0", "changed 0 count 1"] and len(done(out)) == 1, "the same name and seed in another save slot has its own set")
+    # the seed becomes known while the file is in play (a permalink pasted later): what was collected stays
+    fold = tempfile.mkdtemp()
+    out = run_harness(real_bin, fold, "name Ccc\n" + FLAGS + "salvage 32 45\nseed LateSeed\n" + FLAGS + "list")
+    check(len(done(out)) == 1, "a seed that becomes known keeps the checks done so far")
+    out = run_harness(real_bin, fold, "name Ccc\nseed LateSeed\n" + FLAGS + "list")
+    check(len(done(out)) == 1, "and they are saved under the seed")
+    # the old single collected.bin: the first file takes it, a later file starts empty
+    fold = tempfile.mkdtemp()
+    old = struct.pack(">I", 1) + struct.pack(">I", forget_check.fnv1a("Headstone Island - Sunken Treasure")) + bytes([0xFF])
+    (Path(fold) / "collected.bin").write_bytes(old)
+    out = run_harness(real_bin, fold, "name Ddd\n" + FLAGS + "list\nname Eee\n" + FLAGS + "list")
+    check(len(done(out)) == 1 and "changed 0 count 1" in out, "the old collected.bin goes to the first file seen")
+    out = run_harness(real_bin, fold, "name Ddd\n" + FLAGS + "list")
+    check(len(done(out)) == 1, "and stays with it")
 
     # the flag-change log
     watch_bin = Path(tempfile.mkdtemp()) / "harness_watch"

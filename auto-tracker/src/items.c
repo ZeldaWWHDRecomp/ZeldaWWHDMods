@@ -99,21 +99,25 @@ static void read_statues(short* sure, short* most) {
 }
 
 /* Delivery Bag (dSv mReserve, 8 slots at 0x86). Item ids 0x98 to 0x9C are the letters and the Cabana Deed. An item leaves the
- * bag once it is handed over, so every one the bag has shown is remembered (letters.bin, one bit per item) and counts as held
+ * bag once it is handed over, so every one the bag has shown is remembered (letters-<key>.bin, one bit per item, kept per save slot) and counts as held
  * from then on. An item never seen is not held: it is neither sure nor possible. */
 #define OFF_DELIVERY_BAG 0x86
 
 static void read_delivery_bag(Save d, short* sure, short* most) {
     static unsigned char seen;
-    static bool loaded;
+    static unsigned int seen_key;
+    unsigned int key = collected_slot_file_key();
+    char name[24];
     unsigned char before;
     unsigned int n;
 
-    if (!loaded) {
+    if (key != seen_key) { /* another save slot: its own letters */
         unsigned char b = 0;
 
-        loaded = true;
-        if (wwhd_file_read("letters.bin", &b, 1) == 1) {
+        seen_key = key;
+        seen = 0;
+        collected_file_name(name, "letters-", key);
+        if (key != 0 && wwhd_file_read(name, &b, 1) == 1) {
             seen = b;
         }
     }
@@ -125,8 +129,9 @@ static void read_delivery_bag(Save d, short* sure, short* most) {
             seen |= (unsigned char)(1u << (id - 0x98));
         }
     }
-    if (seen != before) {
-        wwhd_file_write("letters.bin", &seen, 1);
+    if (seen != before && key != 0) {
+        collected_file_name(name, "letters-", key);
+        wwhd_file_write(name, &seen, 1);
         autotracker_log_int("items", "delivery items seen in the bag (bit mask, saved): ", seen);
     }
     for (n = 0; n < 5; n++) {

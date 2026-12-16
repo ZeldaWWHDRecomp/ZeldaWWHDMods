@@ -9,7 +9,7 @@
  * chest_table.h (built into the mod, the same for every region) says where each chest is kept: its stage and save
  * flag. A chest the game opens is collected on the spot (the chest hook calls collected_note_chest), and so is any
  * chest whose flag is set in the stage being played, or a boss whose heart container flag is set. Collected checks are
- * kept in collected.bin so they stay collected in other stages and next time.
+ * kept per save file and seed in collected-<key>.bin so they stay collected in other stages and next time.
  *
  * The item a chest held when it opened is remembered too: a treasure chart, Tingle statue, letter or dungeon small key
  * found in a chest is an item the save cannot show later (the game spends keys), so the logic can use it as a known item.
@@ -31,6 +31,12 @@ void collected_apply_items(short* sure, short* most);
 
 /* The game opened a chest (chest_tracker.c): logs how its stage, room, flag and item compare with the table. */
 void collected_note_chest(unsigned int params, unsigned int reward, int room);
+
+/* Which save file (and seed) the mod is following: 0 until a file is loaded. Files of the mod that belong to one save
+ * file are named from it, see collected_file_name. */
+unsigned int collected_file_key(void);
+unsigned int collected_slot_file_key(void); /* save slot + 1, or 0 while the slot is unknown */
+void collected_file_name(char* out, const char* prefix, unsigned int key);
 
 /* Forget everything collected (a new file, or the option "Reset collected checks"). */
 void collected_note_salvage(unsigned int save_number, int room);

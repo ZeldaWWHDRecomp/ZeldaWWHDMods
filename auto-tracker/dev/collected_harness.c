@@ -7,6 +7,8 @@
  *   items GAME_ITEM_ID                                  print the logic item index and its known count
  *   chest PARAMS REWARD ROOM                                collected_note_chest (the log goes to stderr)
  *   list                                                print the collected checks
+ *   name TEXT                                           the save file's player name (default Link)
+ *   seed TEXT                                           the seed name the permalink gave (none until set)
  *   reset                                               collected_reset */
 #include <stdio.h>
 #include <string.h>
@@ -15,6 +17,7 @@
 #include "wwhd_guest.h"
 #include "../src/logic.c"
 #include "../src/flags.h"
+#include "../src/permalink.h"
 
 static const char* dir;
 static TrackerFlags state;
@@ -48,6 +51,13 @@ void wwhd_log_int(const char* l, int v) { fprintf(stderr, "[log] %s = %d\n", l, 
 bool read_stage_flags(TrackerFlags* out) { *out = state; return true; }
 static unsigned char events[FLAGS_EVENT_BYTES];
 bool read_event_flags(unsigned char* out) { memcpy(out, events, sizeof events); return true; }
+static unsigned char player_name[17] = "Link";
+bool read_player_name(unsigned char* out) { memcpy(out, player_name, 17); return true; }
+static unsigned char save_slot;
+bool read_save_slot(unsigned char* out) { *out = save_slot; return true; }
+static Permalink seed_data;
+static bool have_seed_data;
+const Permalink* seed_settings(void) { return have_seed_data ? &seed_data : 0; }
 #include "../src/collected.c"
 
 int main(int argc, char** argv) {
@@ -123,6 +133,23 @@ int main(int argc, char** argv) {
             unsigned int i;
 
             for (i = 0; i < LG_LOCS; i++) if (collected_is(i)) printf("done %s\n", logic_location_name(i));
+        } else if (!strcmp(cmd, "name") || !strcmp(cmd, "seed")) {
+            char text[48];
+
+            if (scanf("%47s", text) != 1) return 3;
+            if (cmd[0] == 'n') {
+                memset(player_name, 0, sizeof player_name);
+                strncpy((char*)player_name, text, 16);
+            } else {
+                memset(&seed_data, 0, sizeof seed_data);
+                strncpy(seed_data.seed, text, sizeof seed_data.seed - 1);
+                have_seed_data = true;
+            }
+        } else if (!strcmp(cmd, "slot")) {
+            unsigned int v;
+
+            if (scanf("%u", &v) != 1) return 3;
+            save_slot = (unsigned char)v;
         } else if (!strcmp(cmd, "reset")) {
             collected_reset();
             collected_update(); /* the mod does this on the same frame; it saves the reset */

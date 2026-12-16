@@ -2,6 +2,7 @@
 #include "atlog.h"
 #include "flags.h"
 #include "logic.h"
+#include "permalink.h"
 #include "wwhd_guest.h"
 
 #ifdef AT_TEST_TABLE
@@ -27,6 +28,9 @@ typedef struct {
 static CtRec collected_chest_records[CT_MAX];
 static unsigned int collected_total;
 static bool collected_table_loaded;
+static unsigned int collected_hashes[LG_LOCS]; /* FNV-1a of every check's name, to match the entries of a saved set */
+static unsigned int collected_key;      /* which file's set is in memory (0 = none yet): hash of the player name and the seed name */
+static unsigned int collected_name_hash, collected_seed_hash;
 static unsigned char collected_done_flags[LG_LOCS];
 static unsigned char collected_item_ids[LG_LOCS]; /* the item a collected chest held, when seen opening; else CT_NO_ITEM */
 static unsigned int collected_done_total;
@@ -115,19 +119,17 @@ static void collected_recount(void) {
     }
 }
 
-static void collected_load_from_disk(void) {
-    static unsigned char file[CT_SAVE_MAX];
-    static unsigned int hashes[LG_LOCS];
-    unsigned int i, j, got;
+static void collected_load_table(void) {
+    unsigned int i, j;
 
     collected_table_loaded = true;
     for (i = 0; i < LG_LOCS; i++) {
-        hashes[i] = hash_location_name(logic_location_name(i));
+        collected_hashes[i] = hash_location_name(logic_location_name(i));
         collected_item_ids[i] = CT_NO_ITEM;
     }
     for (i = 0; i < AT_CHEST_COUNT; i++) {
         for (j = 0; j < LG_LOCS; j++) {
-            if (hashes[j] == at_chests[i].hash) {
+            if (collected_hashes[j] == at_chests[i].hash) {
                 CtRec* c = &collected_chest_records[collected_total++];
                 unsigned int k;
 
@@ -147,7 +149,7 @@ static void collected_load_from_disk(void) {
     autotracker_log_int("table", "  matched to tracked locations: ", (int)collected_total);
     for (i = 0; i < AT_BOSS_COUNT; i++) {
         for (j = 0; j < LG_LOCS; j++) {
-            if (hashes[j] == at_bosses[i].hash) {
+            if (collected_hashes[j] == at_bosses[i].hash) {
                 CtRec* c = &collected_chest_records[collected_total++];
 
                 c->loc = (unsigned short)j;
@@ -162,7 +164,7 @@ static void collected_load_from_disk(void) {
     }
     for (i = 0; i < AT_EVENT_COUNT; i++) {
         for (j = 0; at_events[i].hash != 0 && j < LG_LOCS; j++) {
-            if (hashes[j] == at_events[i].hash) {
+            if (collected_hashes[j] == at_events[i].hash) {
                 CtRec* c = &collected_chest_records[collected_total++];
 
                 c->loc = (unsigned short)j;
@@ -179,7 +181,7 @@ static void collected_load_from_disk(void) {
     }
     for (i = 0; i < AT_TREASURE_COUNT; i++) {
         for (j = 0; at_treasures[i].hash != 0 && j < LG_LOCS; j++) {
-            if (hashes[j] == at_treasures[i].hash) {
+            if (collected_hashes[j] == at_treasures[i].hash) {
                 CtRec* c = &collected_chest_records[collected_total++];
 
                 c->loc = (unsigned short)j;
@@ -195,7 +197,7 @@ static void collected_load_from_disk(void) {
     }
     for (i = 0; i < AT_ITEM_COUNT; i++) {
         for (j = 0; at_items[i].hash != 0 && j < LG_LOCS; j++) {
-            if (hashes[j] == at_items[i].hash) {
+            if (collected_hashes[j] == at_items[i].hash) {
                 CtRec* c = &collected_chest_records[collected_total++];
                 unsigned int k;
 
@@ -216,38 +218,80 @@ static void collected_load_from_disk(void) {
     if (AT_CHEST_COUNT == 0) {
         autotracker_log("table", "this build has no chest table yet (dev/dump_chest_table.py, dev/gen_chest_table.py): only bosses are detected");
     }
-
-    /* what was collected before */
-    got = (unsigned int)wwhd_file_read("collected.bin", file, CT_SAVE_MAX);
-    if ((int)got >= 4) {
-        unsigned int m = read_big_endian_u32(file);
-
-        if (m <= LG_LOCS && got == 4 + m * 5) {
-            for (i = 0; i < m; i++) {
-                unsigned int h = read_big_endian_u32(file + 4 + i * 5);
-
-                for (j = 0; j < LG_LOCS; j++) {
-                    if (hashes[j] == h) {
-                        collected_done_flags[j] = 1;
-                        collected_item_ids[j] = file[8 + i * 5];
-                    }
-                }
-            }
-        } else {
-            autotracker_log("table", "collected.bin has an unknown format and was ignored");
-        }
-    }
-    collected_recount();
-    autotracker_log_int("table", "collected checks restored from collected.bin: ", (int)collected_done_total);
 }
 
-static void collected_save_to_disk(void) {
+/* "<prefix><key as 8 hex digits>.bin" (prefix at most 12 characters; out holds 24). */
+void collected_file_name(char* out, const char* prefix, unsigned int key) {
+    static const char hex[] = "0123456789abcdef";
+    unsigned int i, n = 0;
+
+    for (; prefix[n]; n++) {
+        out[n] = prefix[n];
+    }
+    for (i = 0; i < 8; i++) {
+        out[n++] = hex[(key >> (28 - 4 * i)) & 15u];
+    }
+    out[n++] = '.';
+    out[n++] = 'b';
+    out[n++] = 'i';
+    out[n++] = 'n';
+    out[n] = '\0';
+}
+
+static unsigned int collected_slot_key; /* 0 until the save slot has been read, then slot + 1 */
+
+unsigned int collected_file_key(void) {
+    return collected_key;
+}
+
+unsigned int collected_slot_file_key(void) {
+    return collected_slot_key;
+}
+
+/* Reads a saved set from `name` into memory (checks the table does not know are dropped); the number of checks read, or -1 when the file is missing or unreadable. */
+static int collected_read_set(const char* name) {
+    static unsigned char file[CT_SAVE_MAX];
+    unsigned int i, j, got, m;
+    int r = (int)wwhd_file_read(name, file, CT_SAVE_MAX);
+
+    if (r < 0) {
+        return -1;
+    }
+    got = (unsigned int)r;
+    m = got >= 4 ? read_big_endian_u32(file) : LG_LOCS + 1;
+    if (m > LG_LOCS || got != 4 + m * 5) {
+        autotracker_log_text("table", name, " has an unknown format and was ignored", "");
+        return -1;
+    }
+    for (i = 0; i < m; i++) {
+        unsigned int h = read_big_endian_u32(file + 4 + i * 5);
+
+        for (j = 0; j < LG_LOCS; j++) {
+            if (collected_hashes[j] == h) {
+                collected_done_flags[j] = 1;
+                collected_item_ids[j] = file[8 + i * 5];
+            }
+        }
+    }
+    return (int)m;
+}
+
+static void collected_clear_set(void) {
+    unsigned int i;
+
+    for (i = 0; i < LG_LOCS; i++) {
+        collected_done_flags[i] = 0;
+        collected_item_ids[i] = CT_NO_ITEM;
+    }
+}
+
+static void collected_write_set(const char* name) {
     static unsigned char out[CT_SAVE_MAX];
     unsigned int i, n = 0;
 
     for (i = 0; i < LG_LOCS; i++) {
         if (collected_done_flags[i]) {
-            unsigned int h = hash_location_name(logic_location_name(i));
+            unsigned int h = collected_hashes[i];
 
             out[4 + n * 5] = (unsigned char)(h >> 24);
             out[5 + n * 5] = (unsigned char)(h >> 16);
@@ -261,7 +305,87 @@ static void collected_save_to_disk(void) {
     out[1] = (unsigned char)(n >> 16);
     out[2] = (unsigned char)(n >> 8);
     out[3] = (unsigned char)n;
-    wwhd_file_write("collected.bin", out, 4 + n * 5);
+    wwhd_file_write(name, out, 4 + n * 5);
+}
+
+/* The set is saved under the current file's key; before a save file is known there is nothing to save it under. */
+static void collected_save_to_disk(void) {
+    char name[24];
+
+    if (collected_key == 0) {
+        collected_needs_save = true;
+        return;
+    }
+    collected_file_name(name, "collected-", collected_key);
+    collected_write_set(name);
+}
+
+/* Which save file is loaded: its player name and the seed (the permalink's seed name, when one is known) key the
+ * collected set, so a second file, or the same player name with another seed, has its own set. The mod follows the file
+ * on every step. When the seed becomes known for the file in play (a permalink pasted later), the checks done so far
+ * move to the new key instead of being lost. The first set ever found (the old single collected.bin) goes to the first
+ * file seen. */
+static void collected_follow_file(void) {
+    unsigned char name[17];
+    const Permalink* seed = seed_settings();
+    unsigned int i, name_hash = 0x811C9DC5u, seed_hash = 0, key;
+    char file[24];
+    unsigned char probe[4], slot = 0;
+
+    if (!read_player_name(name)) {
+        return;
+    }
+    if (read_save_slot(&slot)) {
+        collected_slot_key = (unsigned int)slot + 1u;
+    }
+    /* two files with the same name and seed still differ by their slot */
+    for (i = 0; i < 17; i++) {
+        name_hash = (name_hash ^ name[i]) * 0x01000193u;
+    }
+    name_hash = (name_hash ^ slot) * 0x01000193u;
+    if (seed) {
+        seed_hash = hash_location_name(seed->seed);
+    }
+    key = name_hash ^ (seed_hash * 0x9E3779B1u);
+    if (key == 0) {
+        key = 1;
+    }
+    if (key == collected_key) {
+        return;
+    }
+
+    if (collected_key != 0) {
+        collected_save_to_disk(); /* the file we are leaving */
+    }
+    collected_file_name(file, "collected-", key);
+    if (collected_key != 0 && collected_name_hash == name_hash && collected_seed_hash == 0 && seed_hash != 0 &&
+        wwhd_file_read(file, probe, sizeof probe) < 0) {
+        /* the same file, and its seed is known now: keep what was collected */
+        autotracker_log("collect", "the seed of this file is known now: collected checks kept");
+    } else {
+        collected_clear_set();
+        if (collected_read_set(file) < 0 && collected_key == 0 && collected_read_set("collected.bin") > 0) {
+            static const unsigned char empty[4] = {0, 0, 0, 0};
+
+            /* from before the sets were kept per file: the first file seen takes them, a later one starts empty */
+            autotracker_log("table", "the checks of the old collected.bin go to this file");
+            wwhd_file_write("collected.bin", empty, sizeof empty);
+        }
+    }
+    autotracker_log_int("table", "save slot: ", (int)slot);
+    collected_key = key;
+    collected_name_hash = name_hash;
+    collected_seed_hash = seed_hash;
+    collected_recount();
+    collected_needs_save = true;
+    autotracker_log_int("table", "collected checks of this file and seed: ", (int)collected_done_total);
+}
+
+static void collected_prepare(void) {
+    if (!collected_table_loaded) {
+        collected_load_table();
+    }
+    collected_follow_file();
 }
 
 /* The game opened a chest: collect its check at once, and remember what it held. */
@@ -269,9 +393,7 @@ void collected_note_chest(unsigned int params, unsigned int reward, int room) {
     TrackerFlags f;
     unsigned int flag = (params >> 7) & 0x1Fu, i;
 
-    if (!collected_table_loaded) {
-        collected_load_from_disk();
-    }
+    collected_prepare();
     if (!read_stage_flags(&f)) {
         autotracker_log("chest", "save flags not readable right now");
         return;
@@ -302,9 +424,7 @@ void collected_note_chest(unsigned int params, unsigned int reward, int room) {
 void collected_note_salvage(unsigned int save_number, int room) {
     unsigned int i;
 
-    if (!collected_table_loaded) {
-        collected_load_from_disk();
-    }
+    collected_prepare();
     for (i = 0; i < collected_total; i++) {
         CtRec* c = &collected_chest_records[i];
 
@@ -417,9 +537,7 @@ bool collected_update(void) {
     unsigned int i;
     bool changed = false;
 
-    if (!collected_table_loaded) {
-        collected_load_from_disk();
-    }
+    collected_prepare();
     if (!read_stage_flags(&f) || !read_event_flags(events)) {
         return false;
     }

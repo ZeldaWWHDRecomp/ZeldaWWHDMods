@@ -2,7 +2,9 @@
 #include "wwhd_guest.h"
 #include "collected.h"
 
-#define CHEST_VTABLE_ADDRESS 0x1003FE44u
+/* the chest actor's vtable, a game data address the SDK translates for each region */
+#define CHEST_VTABLE_ADDRESS 0x1003FE44
+#define chest_vtable() ((u32)&WWHD_GAME_DATA(CHEST_VTABLE_ADDRESS, u8))
 
 #define CHEST_HOME_X_OFFSET       0x2ECu
 #define CHEST_HOME_Y_OFFSET       0x2F0u
@@ -42,7 +44,7 @@ void chest_tracker_on_open(void* chest)
     vtable = read_u32((const void*)(base + CHEST_VTABLE_OFFSET));
 
     /* Only process confirmed treasure chest actors. */
-    if (vtable != CHEST_VTABLE_ADDRESS)
+    if (vtable != chest_vtable())
         return;
 
     parameters = read_u32((const void*)(base + CHEST_PARAMETERS_OFFSET));

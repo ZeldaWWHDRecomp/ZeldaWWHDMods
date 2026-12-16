@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Remove one check from collected.bin, so it shows in the list again.
+"""Remove one check from a collected-<key>.bin, so it shows in the list again.
 
-    python3 dev/forget_check.py collected.bin "Southern Fairy Island - Sunken Treasure"
+    python3 dev/forget_check.py collected-1a2b3c4d.bin "Southern Fairy Island - Sunken Treasure"
 
-collected.bin is the file the mod writes: a u32 count, then per check a u32 FNV-1a hash of its name and a u8 item id
-(all big endian). Close the game first. A backup is written next to it as collected.bin.bak.
+collected-<key>.bin is a file the mod writes, one per save file and seed (the key comes from the player name and the seed name;
+the newest file is the one you just played): a u32 count, then per check a u32 FNV-1a hash of its name and a u8 item id
+(all big endian). Close the game first. A backup is written next to it as <file>.bak.
 """
 import shutil
 import struct
@@ -22,7 +23,7 @@ def forget(data, name):
     """(new bytes, number of entries removed)."""
     count = struct.unpack_from(">I", data, 0)[0]
     if len(data) != 4 + 5 * count:
-        raise ValueError("collected.bin has an unexpected size")
+        raise ValueError("the file has an unexpected size")
     want = fnv1a(name)
     kept = [data[4 + 5 * i:9 + 5 * i] for i in range(count) if struct.unpack_from(">I", data, 4 + 5 * i)[0] != want]
     return struct.pack(">I", len(kept)) + b"".join(kept), count - len(kept)

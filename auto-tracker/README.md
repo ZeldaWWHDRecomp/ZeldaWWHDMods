@@ -12,7 +12,7 @@ Nothing to run, no setup and no second window. Install the mod and play:
 - **A chest you open is collected on the spot.** The mod hooks the game's chest opening, looks the chest up in a table
   that is built into the mod (its stage and save flag), and drops that check from the panel. A chest whose flag is set
   in the stage you are standing in counts too, and so does a boss whose heart container flag is set.
-- **It is remembered.** Collected checks are kept in `collected.bin` in the mod's data folder, so they stay gone in every
+- **It is remembered.** Collected checks are kept per save file and seed (`collected-<key>.bin`, from the save slot, the player name and the seed name) in the mod's data folder, so they stay gone in every
   stage and next time. A new save file clears them; **Reset collected checks** (Settings, Mods) clears them on demand.
 - **It learns items from the chests you open.** The save cannot show treasure charts, Tingle statues, letters, the Blue
   Chu Jelly. The chest tells the mod what it holds as it opens, so those
@@ -86,7 +86,7 @@ All of them change while you play.
 2. `logic.c` evaluates the TWWHD Randomizer's own logic (areas, exits, events, locations and their requirements)
    against those items. `logic_data.h` is that logic compiled to compact tables by `dev/gen_logic.py` from the
    randomizer's `world.yaml`, `macros.yaml` and `location_data.yaml` (TWWHD Randomizer 1.2.0 by SuperDude88 and
-   contributors, MIT).
+   contributors, MIT; the notice is in `THIRD_PARTY.md`).
 3. `checks.c` re-evaluates only when an item or an option changes. `hud.c` draws the panel.
 4. `flags.c` reads the save's stage flags; `collected.c` turns them into collected checks using the built-in `chest_table.h`.
 5. `file_writer.c` writes `tracker_state.json` (health, rupees, inventory, sword and shield; unchanged format) and
@@ -99,7 +99,7 @@ of the tracker that wrote it:
 
 | Tag | What it tells you |
 |---|---|
-| `[table]` | the built-in table loaded: chests in it, how many matched a tracked location; collected checks restored from `collected.bin` |
+| `[table]` | the built-in table loaded: chests in it, how many matched a tracked location; collected checks restored for this file and seed |
 | `[chest]` | only a chest the table does not know: its stage, parameters, flag and room |
 | `[collect]` | a check marked collected, and why (chest opened, chest flag, story event bits, item pickup, sunken treasure, boss heart container) |
 | `[salvage]` | a salvaged treasure that matches no check of the table |
@@ -112,10 +112,10 @@ lines to add or correct it. A `[watch]` line only appears when **Log save flag c
 
 ## What it does not know
 
-- **Collected non-chest checks.** See the table above; they need their flags mapped (event flags are readable with the
-  SDK's `wwhd_save_event_test`, the likely route for gifts and cutscene rewards).
-- **Which save file is which.** Collected checks are remembered for the installation, not per save slot. A new file
-  clears them; switching between two existing files needs **Reset collected checks**.
+- **Which save file is which.** Collected checks are kept per save file and seed, and the letters seen in the Delivery Bag
+  per save slot. The checks are keyed by the file's save slot, its player name and the seed name from the permalink. Two files only share a set if they
+  are in the same slot with the same name and seed (for example after the slot is overwritten); **Reset collected checks** clears the current one. Settings made before
+  this version (`collected.bin`) go to the first file the mod sees; delivery letters seen before are forgotten.
 - **Your seed's settings.** The best way is the seed's **permalink**: if the game provides it (port setting
   `randomizer.permalink`) the mod reads it by itself, otherwise paste it into the option **Seed permalink** and press
   Enter. The permalink sets which check categories count, the locations the seed excluded, Open Dragon Roost Cavern,

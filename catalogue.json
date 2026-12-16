@@ -493,7 +493,7 @@
         "minimum": "0.6.2"
       }
     },
-	{
+    {
       "id": "auto-tracker",
       "name": "Auto Tracker",
       "description": "Shows which randomizer checks your items open up, in a panel in the game, and removes the ones you have done. Reads the seed's settings from its permalink.",

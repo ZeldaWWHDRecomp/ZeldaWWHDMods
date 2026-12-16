@@ -27,6 +27,9 @@ bool read_event_flags(unsigned char* out);
 
 /* Copies the player part of the save (items, charts, map and other player data); false when no save file is loaded. */
 bool read_player_region(unsigned char* out);
+/* The file's player name (17 bytes, NUL padded): the same for the life of a save file. */
+bool read_player_name(unsigned char* out);
+bool read_save_slot(unsigned char* out);
 
 /* Fills `out` from the save; false when no save file is loaded. */
 bool read_stage_flags(TrackerFlags* out);
