@@ -15,14 +15,14 @@ Nothing to run, no setup and no second window. Install the mod and play:
 - **It is remembered.** Collected checks are kept per save file and seed (`collected-<key>.bin`, from the save slot, the player name and the seed name) in the mod's data folder, so they stay gone in every
   stage and next time. A new save file starts with none (the mod sees the file's save count is 0), even in a slot you used before;
   **Reset collected checks** (Settings, Mods) clears them on demand.
-- **It takes back what you did not save.** Each check gets a number, and the mod writes the latest number into a few unused
-  bytes of the save file in memory (the 17 spare bytes after the player name), so the game saves it with the file. The
-  marker is put into every file as soon as the mod sees it. When you load an older save (after a crash, or quitting
-  without saving), the number that comes back is smaller, and every check done after that save is taken off the list
-  again; a save with no marker is older than all of them. Checks the mod found already set in a loaded save are never
-  taken back. A **new save file** starts with no checks, even in a slot you used before (the mod sees the file's save
-  count is 0, or that the new file lacks the marker the last one had). Nothing needs to be reset by hand; **Reset
-  collected checks** (Settings, Mods) is only there to start over.
+- **It takes back what you did not save.** The mod never writes into your save. Every time the game saves (the file's
+  save count goes up), the mod keeps a copy of the collected checks and of the Delivery Bag letters seen, named after that
+  count (16 of them per file, in the mod's data folder). When a file is loaded, or its count goes down (an older save),
+  the copy for its count replaces them, so what you did after that save is taken off the list again, and so is a letter you
+  got after it. Checks the save itself shows (events, bosses, chests in the stage you are in) come back by themselves.
+  A file the mod has no copy for (a save from before the mod, or older than the last 16 saves) keeps what is there. A
+  **new save file** starts with no checks, even in a slot you used before (the file's save count is 0). Nothing needs
+  to be reset by hand; **Reset collected checks** (Settings, Mods) is only there to start over.
 - **It learns items from the chests you open.** The save cannot show treasure charts, Tingle statues, letters, the Blue
   Chu Jelly. The chest tells the mod what it holds as it opens, so those
   checks move from `?` to `+`. Nothing is revealed before you open a chest.
@@ -122,8 +122,8 @@ lines to add or correct it. A `[watch]` line only appears when **Log save flag c
 ## What it does not know
 
 - **Which save file is which.** Collected checks are kept per save file and seed, and the letters seen in the Delivery Bag
-  per save slot. The checks are keyed by the file's save slot, its player name and the seed name from the permalink. A new file starts empty, so two files only share a set while
-  both are in the same slot with the same name and seed; **Reset collected checks** clears the current one. Settings made before
+  per save slot. The checks are keyed by the file's save slot, its player name and the seed name from the permalink. A new file starts empty. Loading the same save again without leaving the game does not change its save count, so what you did since the last save stays until the mod sees the file again (a restart, or an older save). If you paste or correct the permalink while a file is in
+  play, its checks stay (they move to the new seed); **Reset collected checks** clears the current one. Settings made before
   this version (`collected.bin`) go to the first file the mod sees; delivery letters seen before are forgotten.
 - **Your seed's settings.** The best way is the seed's **permalink**: if the game provides it (port setting
   `randomizer.permalink`) the mod reads it by itself, otherwise paste it into the option **Seed permalink** and press

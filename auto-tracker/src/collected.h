@@ -35,8 +35,7 @@ void collected_note_chest(unsigned int params, unsigned int reward, int room);
 /* Which save file (and seed) the mod is following: 0 until a file is loaded. Files of the mod that belong to one save
  * file are named from it, see collected_file_name. */
 unsigned int collected_file_key(void);
-unsigned int collected_new_file_serial(void); /* grows each time a new save file is started */
-unsigned int collected_slot_file_key(void); /* save slot + 1, or 0 while the slot is unknown */
+unsigned char collected_letters(const unsigned char* bag); /* the Delivery Bag items seen so far (see collected.c) */
 void collected_file_name(char* out, const char* prefix, unsigned int key);
 
 /* Forget everything collected (a new file, or the option "Reset collected checks"). */

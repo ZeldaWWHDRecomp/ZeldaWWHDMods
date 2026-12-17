@@ -13,7 +13,7 @@
 
 #define CT_MAX (AT_CHEST_COUNT + AT_BOSS_COUNT + AT_EVENT_COUNT + AT_TREASURE_COUNT + AT_ITEM_COUNT)
 #define CT_SAVE_MAX (4 + LG_LOCS * 9)
-#define CT_FILE_WITH_SEQ 0x80000000u /* set in the count of a file whose records carry the sequence number */
+#define CT_FILE_WITH_SEQ 0x80000000u /* set in the count of a file written by an earlier version, whose records carry a number that is ignored now */
 #define CT_NO_ITEM 0xFFu
 
 typedef struct {
@@ -33,10 +33,10 @@ static unsigned int collected_hashes[LG_LOCS]; /* FNV-1a of every check's name, 
 static unsigned int collected_key;      /* which file's set is in memory (0 = none yet): hash of the player name and the seed name */
 static unsigned int collected_name_hash, collected_seed_hash;
 static unsigned char collected_done_flags[LG_LOCS];
-static unsigned int collected_seq[LG_LOCS]; /* when each check was collected: 0 for old ones, else a counter the save file remembers too (see collected_reconcile) */
-static unsigned int collected_top_seq;
-static bool collected_marker_written; /* this file carries the mod's marker (or is a loaded save that should have one) */
-static bool collected_baseline; /* the first scan after a file is followed: what the save already holds counts as saved */
+static bool collected_snapshot_due; /* the set has a new key: take a snapshot of it at the file's save count */
+static bool collected_restore_due; /* a file was just followed: its set is taken back to the snapshot of its save count */
+static unsigned char letters_seen; /* Delivery Bag items the bag has shown (bit n = item 0x98 + n) */
+static unsigned int letters_key, letters_serial;
 static unsigned char collected_item_ids[LG_LOCS]; /* the item a collected chest held, when seen opening; else CT_NO_ITEM */
 static unsigned int collected_done_total;
 static unsigned char collected_learned_items[LG_ITEMS];
@@ -251,25 +251,33 @@ unsigned int collected_file_key(void) {
 
 static unsigned int collected_new_file_count;
 
-unsigned int collected_new_file_serial(void) {
-    return collected_new_file_count;
-}
-
-unsigned int collected_slot_file_key(void) {
-    return collected_slot_key;
-}
-
 /* Reads a saved set from `name` into memory (checks the table does not know are dropped); the number of checks read, or -1 when the file is missing or unreadable. */
-static int collected_read_set(const char* name) {
-    static unsigned char file[CT_SAVE_MAX];
-    unsigned int i, j, got, m, step = 5;
-    int r = (int)wwhd_file_read(name, file, CT_SAVE_MAX);
+static void collected_clear_set(void) {
+    unsigned int i;
+
+    for (i = 0; i < LG_LOCS; i++) {
+        collected_done_flags[i] = 0;
+        collected_item_ids[i] = CT_NO_ITEM;
+    }
+}
+
+/* Reads a saved set from `name` into memory (checks the table does not know are dropped); the number of checks read, or -1
+ * when the file is missing or unreadable. With `snapshot_count` (a snapshot, see below) the file starts with the save count
+ * it was taken at, which must match, and the set in memory is replaced; nothing is touched when the file does not fit. */
+static int collected_read_set(const char* name, int snapshot_count) {
+    static unsigned char file[CT_SAVE_MAX + 2];
+    unsigned int i, j, got, m, step = 5, o = snapshot_count >= 0 ? 2u : 0u;
+    int r = (int)wwhd_file_read(name, file, CT_SAVE_MAX + 2);
 
     if (r < 0) {
         return -1;
     }
     got = (unsigned int)r;
-    m = got >= 4 ? read_big_endian_u32(file) : LG_LOCS + 1;
+    if (got < o || (o && (((unsigned int)file[0] << 8) | file[1]) != (unsigned int)snapshot_count)) {
+        return -1;
+    }
+    got -= o;
+    m = got >= 4 ? read_big_endian_u32(file + o) : LG_LOCS + 1;
     if (m & CT_FILE_WITH_SEQ) {
         step = 9;
         m &= ~CT_FILE_WITH_SEQ;
@@ -278,59 +286,48 @@ static int collected_read_set(const char* name) {
         autotracker_log_text("table", name, " has an unknown format and was ignored", "");
         return -1;
     }
+    if (o) {
+        collected_clear_set();
+    }
     for (i = 0; i < m; i++) {
-        unsigned int h = read_big_endian_u32(file + 4 + i * step);
+        unsigned int h = read_big_endian_u32(file + o + 4 + i * step);
 
         for (j = 0; j < LG_LOCS; j++) {
             if (collected_hashes[j] == h) {
                 collected_done_flags[j] = 1;
-                collected_item_ids[j] = file[8 + i * step];
-                collected_seq[j] = step == 9 ? read_big_endian_u32(file + 9 + i * step) : 0;
-                if (collected_seq[j] > collected_top_seq) {
-                    collected_top_seq = collected_seq[j];
-                }
+                collected_item_ids[j] = file[o + 8 + i * step];
             }
         }
     }
     return (int)m;
 }
 
-static void collected_clear_set(void) {
-    unsigned int i;
+/* With `snapshot_count` the file starts with that save count (2 bytes). */
+static void collected_write_set(const char* name, int snapshot_count) {
+    static unsigned char out[CT_SAVE_MAX + 2];
+    unsigned int i, n = 0, o = snapshot_count >= 0 ? 2u : 0u;
 
-    for (i = 0; i < LG_LOCS; i++) {
-        collected_done_flags[i] = 0;
-        collected_item_ids[i] = CT_NO_ITEM;
-        collected_seq[i] = 0;
+    if (o) {
+        out[0] = (unsigned char)((unsigned int)snapshot_count >> 8);
+        out[1] = (unsigned char)snapshot_count;
     }
-    collected_top_seq = 0;
-}
-
-static void collected_write_set(const char* name) {
-    static unsigned char out[CT_SAVE_MAX];
-    unsigned int i, n = 0;
-
     for (i = 0; i < LG_LOCS; i++) {
         if (collected_done_flags[i]) {
             unsigned int h = collected_hashes[i];
 
-            out[4 + n * 9] = (unsigned char)(h >> 24);
-            out[5 + n * 9] = (unsigned char)(h >> 16);
-            out[6 + n * 9] = (unsigned char)(h >> 8);
-            out[7 + n * 9] = (unsigned char)h;
-            out[8 + n * 9] = collected_item_ids[i];
-            out[9 + n * 9] = (unsigned char)(collected_seq[i] >> 24);
-            out[10 + n * 9] = (unsigned char)(collected_seq[i] >> 16);
-            out[11 + n * 9] = (unsigned char)(collected_seq[i] >> 8);
-            out[12 + n * 9] = (unsigned char)collected_seq[i];
+            out[o + 4 + n * 5] = (unsigned char)(h >> 24);
+            out[o + 5 + n * 5] = (unsigned char)(h >> 16);
+            out[o + 6 + n * 5] = (unsigned char)(h >> 8);
+            out[o + 7 + n * 5] = (unsigned char)h;
+            out[o + 8 + n * 5] = collected_item_ids[i];
             n++;
         }
     }
-    out[0] = (unsigned char)((n | CT_FILE_WITH_SEQ) >> 24);
-    out[1] = (unsigned char)(n >> 16);
-    out[2] = (unsigned char)(n >> 8);
-    out[3] = (unsigned char)n;
-    wwhd_file_write(name, out, 4 + n * 9);
+    out[o] = (unsigned char)(n >> 24);
+    out[o + 1] = (unsigned char)(n >> 16);
+    out[o + 2] = (unsigned char)(n >> 8);
+    out[o + 3] = (unsigned char)n;
+    wwhd_file_write(name, out, o + 4 + n * 5);
 }
 
 /* The set is saved under the current file's key; before a save file is known there is nothing to save it under. */
@@ -342,66 +339,86 @@ static void collected_save_to_disk(void) {
         return;
     }
     collected_file_name(name, "collected-", collected_key);
-    collected_write_set(name);
+    collected_write_set(name, -1);
 }
 
-/* A check was done now: it gets the next number, and the save file's marker (see read_save_marker) is set to it, so a save
- * that happens afterwards keeps the number, and a load of an older save brings back a smaller one. */
-static void collected_put_marker(void) {
-    write_save_marker(collected_top_seq);
-    collected_marker_written = true;
-}
-
+/* A check was done now. */
 static void collected_mark(unsigned int loc) {
     collected_done_flags[loc] = 1;
-    collected_seq[loc] = ++collected_top_seq;
-    collected_put_marker();
 }
 
-/* A check found in the save's own flags while the file is first scanned: it is in the loaded game, so it has the number of
- * the save's marker (0 when there is none) and is never taken back. */
-static void collected_mark_loaded(unsigned int loc) {
-    unsigned int marker = 0;
+/* Taking back what was not saved, without writing anything into the save: every time the game saves (the save count of the
+ * file goes up) the set is copied to a snapshot named after that count, and when a file is loaded, or its count goes down,
+ * the snapshot of its count replaces the set, so everything done after that save is dropped again. The snapshots of one
+ * file go round a ring of 16 names (the count is kept inside the file), so an older save than that has none and keeps
+ * what is there. A file seen for the first time with no snapshot gets one of what is there. */
+#define SNAP_RING 16u
 
-    read_save_marker(&marker);
-    collected_done_flags[loc] = 1;
-    collected_seq[loc] = marker;
+static void collected_snapshot_name(char* out, char kind, unsigned int key, unsigned int count) {
+    static const char hex[] = "0123456789abcdef";
+    char prefix[5];
+
+    prefix[0] = 's';
+    prefix[1] = kind;
+    prefix[2] = hex[count % SNAP_RING];
+    prefix[3] = '-';
+    prefix[4] = '\0';
+    collected_file_name(out, prefix, key);
 }
 
-/* The game was loaded from a save older than some checks: the marker it brings back is smaller than their numbers, so
- * they were done after that save and are not in the game any more. Nothing happens while the save has no marker yet
- * (it gets one with the first check done, and keeps it from the next save on). */
-static bool collected_reconcile(void) {
-    unsigned int marker, count, i;
-    bool dropped = false, absent = false;
+static void letters_file_name(char* name);
 
-    if (!read_save_marker(&marker)) {
-        /* A loaded save without the marker is older than every number given so far (the marker is put into each file
-         * as soon as the mod sees it, so a save made since then has one): all of those checks were done after it. */
-        if (!collected_marker_written || !read_save_count(&count) || count == 0) {
-            return false;
-        }
-        marker = 0;
-        absent = true;
+static unsigned char letters_current(void) {
+    unsigned char b = 0;
+    char name[24];
+
+    if (letters_key != 0 && letters_key == collected_slot_key) {
+        return letters_seen;
     }
-    for (i = 0; i < LG_LOCS; i++) {
-        if (collected_done_flags[i] && collected_seq[i] > marker) {
-            autotracker_log_text("collect", "not in the loaded save, collected again later: ", logic_location_name(i), "");
-            collected_done_flags[i] = 0;
-            collected_item_ids[i] = CT_NO_ITEM;
-            collected_seq[i] = 0;
-            dropped = true;
+    if (collected_slot_key != 0) {
+        letters_file_name(name);
+        if (wwhd_file_read(name, &b, 1) == 1) {
+            return (unsigned char)(b & 31u);
         }
     }
-    if (dropped) {
-        collected_top_seq = marker;
-        collected_recount();
-        collected_needs_save = true;
+    return 0;
+}
+
+static void collected_snapshot_take(unsigned int count) {
+    char name[24];
+    unsigned char b[3];
+
+    collected_snapshot_name(name, 'c', collected_key, count);
+    collected_write_set(name, (int)count);
+    if (collected_slot_key != 0) {
+        b[0] = (unsigned char)(count >> 8);
+        b[1] = (unsigned char)count;
+        b[2] = letters_current();
+        collected_snapshot_name(name, 'l', collected_slot_key, count);
+        wwhd_file_write(name, b, sizeof b);
     }
-    if (absent) {
-        collected_put_marker();
+}
+
+static void letters_put(unsigned char mask);
+
+/* False when this count has no snapshot (nothing is changed then). */
+static bool collected_snapshot_restore(unsigned int count) {
+    char name[24];
+    unsigned char b[3];
+
+    collected_snapshot_name(name, 'c', collected_key, count);
+    if (collected_read_set(name, (int)count) < 0) {
+        return false;
     }
-    return dropped;
+    if (collected_slot_key != 0) {
+        collected_snapshot_name(name, 'l', collected_slot_key, count);
+        if (wwhd_file_read(name, b, sizeof b) == (s32)sizeof b && (((unsigned int)b[0] << 8) | b[1]) == count) {
+            letters_put(b[2]);
+        }
+    }
+    collected_recount();
+    collected_needs_save = true;
+    return true;
 }
 
 /* Which save file is loaded: its player name and the seed (the permalink's seed name, when one is known) key the
@@ -414,7 +431,7 @@ static void collected_follow_key(void) {
     const Permalink* seed = seed_settings();
     unsigned int i, name_hash = 0x811C9DC5u, seed_hash = 0, key;
     char file[24];
-    unsigned char probe[4], slot = 0;
+    unsigned char slot = 0;
 
     if (!read_player_name(name)) {
         return;
@@ -442,13 +459,20 @@ static void collected_follow_key(void) {
         collected_save_to_disk(); /* the file we are leaving */
     }
     collected_file_name(file, "collected-", key);
-    if (collected_key != 0 && collected_name_hash == name_hash && collected_seed_hash == 0 && seed_hash != 0 &&
-        wwhd_file_read(file, probe, sizeof probe) < 0) {
-        /* the same file, and its seed is known now: keep what was collected */
-        autotracker_log("collect", "the seed of this file is known now: collected checks kept");
+    if (collected_key != 0 && collected_name_hash == name_hash) {
+        /* the same file (slot and player name), so only the seed changed: a permalink pasted later, or corrected. What
+         * was collected stays, under the new seed; the set of the old seed is emptied so it is not taken up again. */
+        static const unsigned char empty[4] = {0, 0, 0, 0};
+        char old_file[24];
+
+        collected_file_name(old_file, "collected-", collected_key);
+        wwhd_file_write(old_file, empty, sizeof empty);
+        autotracker_log("collect", "the seed of this file changed: collected checks kept");
+        collected_snapshot_due = true; /* the snapshots of the old seed are not this key's */
     } else {
         collected_clear_set();
-        if (collected_read_set(file) < 0 && collected_key == 0 && collected_read_set("collected.bin") > 0) {
+        collected_restore_due = true;
+        if (collected_read_set(file, -1) < 0 && collected_key == 0 && collected_read_set("collected.bin", -1) > 0) {
             static const unsigned char empty[4] = {0, 0, 0, 0};
 
             /* from before the sets were kept per file: the first file seen takes them, a later one starts empty */
@@ -457,22 +481,6 @@ static void collected_follow_key(void) {
         }
     }
     autotracker_log_int("table", "save slot: ", (int)slot);
-    {
-        unsigned int marker = 0;
-
-        if (read_save_marker(&marker)) {
-            autotracker_log_int("table", "save marker found, number ", (int)marker);
-        } else {
-            autotracker_log("table", "no save marker in this file yet");
-        }
-    }
-    {
-        unsigned int count = 0;
-
-        /* a saved file (count above 0) is expected to carry the marker; collected_reconcile deals with one that does not */
-        collected_marker_written = read_save_count(&count) && count > 0;
-    }
-    collected_baseline = true;
     collected_key = key;
     collected_name_hash = name_hash;
     collected_seed_hash = seed_hash;
@@ -481,32 +489,44 @@ static void collected_follow_key(void) {
     autotracker_log_int("table", "collected checks of this file and seed: ", (int)collected_done_total);
 }
 
-/* A new save file has a save count of 0 until its first save, a loaded one never does. Seeing 0 after anything else
- * (another file, the title screen, nothing yet) means a new file was started: its checks start empty even if the slot,
- * name and seed are the same as an older file's. */
-static void collected_follow_new_file(void) {
+/* The save count of the file (mSaveCount) tells the mod what the game does with it. 0 is a new file, which starts empty even
+ * in a slot used before. A count that went up by a save takes a snapshot of the set; a file seen for the first time, or a
+ * count that went down (an older save was loaded), brings back the snapshot of its count. */
+static void collected_follow_count(void) {
     static int last_count = -1;
-    unsigned int count, marker;
+    unsigned int count;
+    bool due = collected_restore_due;
 
-    if (!read_save_count(&count)) {
+    if (!read_save_count(&count) || collected_key == 0) {
         return;
     }
-    /* Two new files in a row both show 0, but the first one carries the marker the mod wrote into it (see
-     * write_save_marker) and the second one does not: a check was done in the game before, so this file is another. */
-    if (count == 0 && collected_key != 0 && (last_count != 0 || (collected_top_seq > 0 && !read_save_marker(&marker)))) {
-        collected_clear_set();
-        collected_recount();
-        collected_needs_save = true;
-        collected_new_file_count++;
-        autotracker_log("table", "a new save file was started: its collected checks start empty");
-        collected_put_marker();
+    collected_restore_due = false;
+    if (count == 0) {
+        if (last_count != 0 || due) {
+            collected_clear_set();
+            collected_recount();
+            collected_needs_save = true;
+            collected_new_file_count++;
+            autotracker_log("table", "a new save file was started: its collected checks start empty");
+        }
+    } else if (due || (int)count < last_count) {
+        if (collected_snapshot_restore(count)) {
+            autotracker_log_int("collect", "the snapshot of save count was brought back: ", (int)count);
+        } else {
+            autotracker_log_int("table", "no snapshot for save count, the checks stay as they are: ", (int)count);
+            collected_snapshot_take(count);
+        }
+        collected_snapshot_due = false;
+    } else if ((int)count > last_count || collected_snapshot_due) {
+        collected_snapshot_take(count); /* the game saved */
+        collected_snapshot_due = false;
     }
     last_count = (int)count;
 }
 
 static void collected_follow_file(void) {
     collected_follow_key();
-    collected_follow_new_file();
+    collected_follow_count();
 }
 
 static void collected_prepare(void) {
@@ -514,6 +534,82 @@ static void collected_prepare(void) {
         collected_load_table();
     }
     collected_follow_file();
+}
+
+/* Delivery Bag letters and the Cabana Deed (item ids 0x98 to 0x9C). An item leaves the bag once it is handed over, so every
+ * one the bag has shown is remembered (letters-<slot>.bin, one byte: a bit mask) and counts as held. The mask is part of
+ * the snapshots (see collected_snapshot_take), so a load of an older save forgets the items received after it. */
+#define LETTERS 5
+
+static void letters_file_name(char* name) {
+    collected_file_name(name, "letters-", collected_slot_key);
+}
+
+static void letters_save(void) {
+    char name[24];
+
+    if (letters_key == 0) {
+        return;
+    }
+    letters_file_name(name);
+    wwhd_file_write(name, &letters_seen, 1);
+}
+
+/* A snapshot brought the mask of its save count back. */
+static void letters_put(unsigned char mask) {
+    mask &= 31u;
+    if (letters_key != 0 && letters_key == collected_slot_key) {
+        letters_seen = mask;
+        letters_save();
+    } else if (collected_slot_key != 0) {
+        char name[24];
+
+        letters_file_name(name);
+        wwhd_file_write(name, &mask, 1);
+    }
+}
+
+/* `bag` is the 8 item ids of the Delivery Bag; the result has bit n set when item 0x98 + n is held or was shown by the bag. */
+unsigned char collected_letters(const unsigned char* bag) {
+    unsigned int n;
+    bool changed = false;
+    unsigned char before;
+
+    collected_prepare();
+    if (collected_slot_key != letters_key) { /* another save slot: its own letters */
+        unsigned char b = 0;
+        char name[24];
+
+        letters_key = collected_slot_key;
+        letters_seen = 0;
+        if (letters_key != 0) {
+            letters_file_name(name);
+            if (wwhd_file_read(name, &b, 1) >= 1) {
+                letters_seen = (unsigned char)(b & 31u);
+            }
+        }
+    }
+    if (letters_serial != collected_new_file_count) { /* a new save file was started in this slot: no letters yet */
+        letters_serial = collected_new_file_count;
+        letters_seen = 0;
+        changed = true;
+    }
+    before = letters_seen;
+    for (n = 0; n < 8; n++) {
+        unsigned int id = bag[n];
+
+        if (id >= 0x98 && id < 0x98 + LETTERS) {
+            letters_seen |= (unsigned char)(1u << (id - 0x98));
+        }
+    }
+    if (letters_seen != before) {
+        autotracker_log_int("items", "delivery items seen in the bag (bit mask, saved): ", letters_seen);
+        changed = true;
+    }
+    if (changed) {
+        letters_save();
+    }
+    return letters_seen;
 }
 
 /* The game opened a chest: collect its check at once, and remember what it held. */
@@ -639,11 +735,22 @@ void collected_reset(void) {
     for (i = 0; i < LG_LOCS; i++) {
         collected_done_flags[i] = 0;
         collected_item_ids[i] = CT_NO_ITEM;
-        collected_seq[i] = 0;
     }
-    collected_top_seq = 0;
     collected_recount();
     collected_needs_save = true;
+    /* the snapshots hold the old set: none of them may bring it back, so they are made unusable and a new one of the
+     * empty set is taken */
+    if (collected_key != 0) {
+        static const unsigned char unusable[2] = {0xFF, 0xFF};
+        char name[24];
+        unsigned int r;
+
+        for (r = 0; r < SNAP_RING; r++) {
+            collected_snapshot_name(name, 'c', collected_key, r);
+            wwhd_file_write(name, unusable, sizeof unusable);
+        }
+        collected_snapshot_due = true;
+    }
     autotracker_log("collect", "all collected checks forgotten");
 }
 
@@ -670,9 +777,6 @@ bool collected_update(void) {
     collected_prepare();
     if (!read_stage_flags(&f) || !read_event_flags(events)) {
         return false;
-    }
-    if (collected_reconcile()) {
-        changed = true;
     }
     if (collected_have_last_stage) {
         const unsigned char* a = (const unsigned char*)&f;
@@ -715,11 +819,7 @@ bool collected_update(void) {
             done = item_pickup_is_set(&f, c->stage, c->flag);
         }
         if (done) {
-            if (collected_baseline) {
-                collected_mark_loaded(c->loc);
-            } else {
-                collected_mark(c->loc);
-            }
+            collected_mark(c->loc);
             collected_item_ids[c->loc] = CT_NO_ITEM;
             changed = true;
             if (c->kind == 3) {
@@ -734,7 +834,6 @@ bool collected_update(void) {
             }
         }
     }
-    collected_baseline = false;
     if (changed || collected_needs_save) {
         collected_recount();
         collected_save_to_disk();

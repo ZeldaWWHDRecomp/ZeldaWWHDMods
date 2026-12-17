@@ -98,44 +98,6 @@ bool read_save_slot(unsigned char* out) {
     return true;
 }
 
-/* The tracker's marker lives in the 17 unused bytes after the player name (mInfo + 0x25): 'A' 'T', a 32-bit counter and an
- * xor check byte. The game saves it with the rest of the file and loads it back, so after a load it holds the counter of the
- * last save, which tells the mod which checks were only done since then. */
-#define FLAGS_OFFSET_MARKER 0x16Du /* mInfo (0x148) + 0x25 */
-
-bool read_save_marker(unsigned int* seq) {
-    unsigned int base = WWHD_GAME_DATA(WWHD_ADDR_save_info_pointer, u32);
-    SaveBytes d;
-
-    if (base == 0 || dComIfGs_player_status_a.max_life < 12 || dComIfGs_player_status_a.max_life > 80) {
-        return false;
-    }
-    d = (SaveBytes)(base + WWHD_OFFSET_save_info);
-    if (d[FLAGS_OFFSET_MARKER] != 'A' || d[FLAGS_OFFSET_MARKER + 1] != 'T' ||
-        (unsigned char)(d[FLAGS_OFFSET_MARKER + 2] ^ d[FLAGS_OFFSET_MARKER + 3] ^ d[FLAGS_OFFSET_MARKER + 4] ^ d[FLAGS_OFFSET_MARKER + 5]) != d[FLAGS_OFFSET_MARKER + 6]) {
-        return false;
-    }
-    *seq = read_save_u32(d, FLAGS_OFFSET_MARKER + 2);
-    return true;
-}
-
-void write_save_marker(unsigned int seq) {
-    unsigned int base = WWHD_GAME_DATA(WWHD_ADDR_save_info_pointer, u32);
-    volatile unsigned char* d;
-
-    if (base == 0 || dComIfGs_player_status_a.max_life < 12 || dComIfGs_player_status_a.max_life > 80) {
-        return;
-    }
-    d = (volatile unsigned char*)(base + WWHD_OFFSET_save_info) + FLAGS_OFFSET_MARKER;
-    d[0] = 'A';
-    d[1] = 'T';
-    d[2] = (unsigned char)(seq >> 24);
-    d[3] = (unsigned char)(seq >> 16);
-    d[4] = (unsigned char)(seq >> 8);
-    d[5] = (unsigned char)seq;
-    d[6] = (unsigned char)(d[2] ^ d[3] ^ d[4] ^ d[5]);
-}
-
 #define FLAGS_OFFSET_SAVE_COUNT 0x158u /* dSv_player_info_c mSaveCount (u16, big endian): 0 on a new file, +1 on every save */
 
 bool read_save_count(unsigned int* out) {

@@ -223,6 +223,7 @@ def main():
         "flags testS 1 0x20 0 0 0 0 0 0",        # same state again: no change
         "flags sea 0 0 0 0 0 0 0 0",             # elsewhere: still collected
         "flags sea 0 0 0 0x10 0 0 0 0",          # DRC boss bit
+        "save",
         "list"]))
     check(out[0] == "changed 0 count 0", "another stage's chest bits collect nothing")
     check(out[1] == "changed 1 count 1", "a chest whose flag is set in its stage is collected")
@@ -252,7 +253,7 @@ def main():
     check(any(l.startswith("item 163") and l.endswith("sure 1") for l in out) and any(l.startswith("item 64") and l.endswith("sure 0") for l in out),
           "and the item it held becomes a known item (a Tingle statue), others stay unknown")
     # a chest seen first through its flag learns its item when it opens later
-    out = run_harness(binary, run, "flags TestS 1 0 0 0 0 0 0 0\nchest 0x280 163 -1\nitems 163")
+    out = run_harness(binary, run, "saves 2\nflags TestS 1 0 0 0 0 0 0 0\nchest 0x280 163 -1\nitems 163\nsave")
     check(out[-2].startswith("item 163") and out[-2].endswith("sure 1"), "a chest collected from its flag learns its item when it opens")
 
 
@@ -294,50 +295,77 @@ def main():
     out = run_harness(real_bin, tempfile.mkdtemp(), "flags sea 0 0 0 0 0 0 0 0\nocto 16 0\nlist")
     check(len([l for l in out if l.startswith("done")]) == 1, "the southeast Rock Spire gunboat is collected")
 
-    # forget_check.py removes one entry from a collected.bin written by the mod
+    # forget_check.py removes one check from the set and its snapshots
     sys.path.insert(0, str(ROOT / "dev"))
     import forget_check
     fold = tempfile.mkdtemp()
-    run_harness(real_bin, fold, "flags sea 0 0 0 0 0 0 0 0\nsalvage 32 45\nsalvage 10 47\nlist")
-    saved = list(Path(fold).glob("collected-*.bin"))
-    check(len(saved) == 1, "the set of a save file is kept in its own collected-<key>.bin")
-    data = saved[0].read_bytes()
-    new, removed = forget_check.forget(data, "Headstone Island - Sunken Treasure")
-    saved[0].write_bytes(new)
-    out = run_harness(real_bin, fold, "flags sea 0 0 0 0 0 0 0 0\nlist")
-    check(removed == 1 and len([l for l in out if l.startswith("done")]) == 1, "forget_check: one check leaves collected.bin, the other stays")
+    run_harness(real_bin, fold, "flags sea 0 0 0 0 0 0 0 0\nsalvage 32 45\nsalvage 10 47\nsave\nlist")
+    check(len(list(Path(fold).glob("collected-*.bin"))) == 1, "the set of a save file is kept in its own collected-<key>.bin")
+    check(len(list(Path(fold).glob("sc?-*.bin"))) >= 1, "and a snapshot of it is taken at each save")
+    removed = forget_check.forget_in(fold, "Headstone Island - Sunken Treasure")
+    out = run_harness(real_bin, fold, "saves 2\nflags sea 0 0 0 0 0 0 0 0\nlist")
+    check(removed >= 2 and len([l for l in out if l.startswith("done")]) == 1, "forget_check: one check leaves the set and its snapshots, the other stays")
 
     # one set per save file and seed
     def done(out):
         return sorted(l for l in out if l.startswith("done"))
     FLAGS = "flags sea 0 0 0 0 0 0 0 0\n"
     fold = tempfile.mkdtemp()
-    out = run_harness(real_bin, fold, "name Aaa\n" + FLAGS + "salvage 32 45\nname Bbb\n" + FLAGS + "list\nname Aaa\n" + FLAGS + "list")
+    out = run_harness(real_bin, fold, "name Aaa\n" + FLAGS + "salvage 32 45\nsave\nname Bbb\n" + FLAGS + "list\nname Aaa\n" + FLAGS + "list")
     check([l for l in out if l.startswith("changed")] == ["changed 0 count 0", "changed 0 count 0", "changed 0 count 1"] and len(done(out)) == 1, "another save file starts with nothing collected, and the first file gets its set back")
-    out = run_harness(real_bin, fold, "name Aaa\nseed SeedOne\n" + FLAGS + "list\nseed SeedTwo\n" + FLAGS + "list")
+    out = run_harness(real_bin, fold, "saves 2\nname Aaa\nseed SeedOne\n" + FLAGS + "list\nseed SeedTwo\n" + FLAGS + "list")
     check(not done(out), "the same player name with another seed has its own set")
-    out = run_harness(real_bin, fold, "name Aaa\n" + FLAGS + "list")
+    out = run_harness(real_bin, fold, "saves 2\nname Aaa\n" + FLAGS + "list")
     check(len(done(out)) == 1, "and the file without a seed is still there")
-    # checks done after the last save are taken back when an older save is loaded
+    # checks done after the last save are taken back (snapshots of the set, one per save count)
+    def letters(out):
+        return [l for l in out if l.startswith("letters")]
     fold = tempfile.mkdtemp()
-    out = run_harness(real_bin, fold, FLAGS + "salvage 32 45\nsave\nsalvage 10 47\nload\nlist")
-    check([l for l in out if l.startswith("loaded")] == ["loaded count 1"] and len(done(out)) == 1, "a check done after the last save is taken back when the save is loaded")
-    out = run_harness(real_bin, fold, FLAGS + "list")
-    check(len(done(out)) == 1, "and the file keeps only the saved check")
-    out = run_harness(real_bin, tempfile.mkdtemp(), FLAGS + "salvage 32 45\nsalvage 10 47\nsave\nload\nlist")
-    check(len(done(out)) == 2, "checks done before a save stay after loading it")
-    out = run_harness(real_bin, tempfile.mkdtemp(), FLAGS + "salvage 32 45\nnomarker\nload\nlist")
-    check(not done(out), "a loaded save without the marker is older than the checks done since: they are taken back")
+    run_harness(real_bin, fold, FLAGS + "salvage 32 45\nsave\nsalvage 10 47\nlist")
+    out = run_harness(real_bin, fold, "saves 2\n" + FLAGS + "list")
+    check(len(done(out)) == 1, "after a crash, the check done after the last save is taken back when the file is seen again")
+    out = run_harness(real_bin, fold, "saves 2\n" + FLAGS + "list")
+    check(len(done(out)) == 1, "and the saved check stays")
     fold = tempfile.mkdtemp()
-    run_harness(real_bin, fold, FLAGS + "salvage 32 45\nlist")
-    out = run_harness(real_bin, fold, "nomarker\n" + FLAGS + "list")
-    check(not done(out), "after a crash, the checks of a save that lacks the marker are taken back at the first sight of the file")
-    out = run_harness(real_bin, fold, FLAGS + "salvage 32 45\nsave\nlist")
-    out = run_harness(real_bin, fold, FLAGS + "list")
-    check(len(done(out)) == 1, "a saved check stays across a restart")
+    run_harness(real_bin, fold, FLAGS + "salvage 32 45\nsalvage 10 47\nsave\nlist")
+    out = run_harness(real_bin, fold, "saves 2\n" + FLAGS + "list")
+    check(len(done(out)) == 2, "checks done before a save stay after a restart")
+    fold = tempfile.mkdtemp()
+    out = run_harness(real_bin, fold, FLAGS + "salvage 32 45\nsave\nsalvage 10 47\nsave\nsalvage 11 48\nload 2\nlist")
+    check([l for l in out if l.startswith("loaded")] == ["loaded count 1"] and len(done(out)) == 1, "an older save (a lower save count) takes back what was done after it")
+    fold = tempfile.mkdtemp()
+    out = run_harness(real_bin, fold, "saves 9\n" + FLAGS + "salvage 32 45\nsave\nlist")
+    out = run_harness(real_bin, fold, "saves 10\n" + FLAGS + "list")
+    check(len(done(out)) == 1, "the snapshot of a save count brings back what was saved with it")
+    out = run_harness(real_bin, fold, "saves 100\n" + FLAGS + "list")
+    check(len(done(out)) == 1, "a save without a snapshot keeps what is there")
+    # the seed of the file in play is changed (a wrong permalink corrected): what was collected stays
+    fold = tempfile.mkdtemp()
+    out = run_harness(real_bin, fold, "name Aaa\nseed Wrong\nslot 0\n" + FLAGS + "salvage 32 45\nseed Right\n" + FLAGS + "save\nlist")
+    check(len(done(out)) == 1, "a corrected seed keeps the checks done under the wrong one")
+    out = run_harness(real_bin, fold, "name Aaa\nseed Right\nslot 0\nsaves 2\n" + FLAGS + "list")
+    check(len(done(out)) == 1, "and they are saved under the new seed")
+    out = run_harness(real_bin, fold, "name Aaa\nseed Wrong\nslot 0\n" + FLAGS + "list")
+    check(not done(out), "the wrong seed is left empty")
+    # Delivery Bag letters: part of the snapshots, so they are taken back like the checks; cleared by a new file
+    fold = tempfile.mkdtemp()
+    out = run_harness(real_bin, fold, "name Aaa\nslot 0\nbag 1 152\nbag 0\nsave\nbag 0\n")
+    check(letters(out) == ["letters 1", "letters 1", "letters 1"], "a letter the bag showed stays after it is handed over")
+    out = run_harness(real_bin, fold, "name Aaa\nslot 0\nsaves 2\nbag 0\n")
+    check(letters(out) == ["letters 1"], "and after a restart")
+    fold = tempfile.mkdtemp()
+    run_harness(real_bin, fold, "name Aaa\nslot 0\nbag 1 152\nsave\nbag 1 153\nbag 0\n")
+    out = run_harness(real_bin, fold, "name Aaa\nslot 0\nsaves 2\nbag 0\n")
+    check(letters(out) == ["letters 1"], "a letter received after the last save is forgotten after a crash")
+    fold = tempfile.mkdtemp()
+    run_harness(real_bin, fold, "name Aaa\nslot 0\nbag 1 152\nbag 1 153\nsave\nbag 0\n")
+    out = run_harness(real_bin, fold, "name Aaa\nslot 0\nsaves 2\nbag 0\n")
+    check(letters(out) == ["letters 3"], "letters received before the last save stay")
+    out = run_harness(real_bin, fold, "name Aaa\nslot 0\nsaves 3\nbag 0\nbag 1 154\nsaves 0\nbag 0\n")
+    check(letters(out)[-1] == "letters 0", "a new save file starts without letters")
     # two files with the same name and seed, told apart by the save slot
     fold = tempfile.mkdtemp()
-    out = run_harness(real_bin, fold, "name Aaa\nseed S\nslot 0\n" + FLAGS + "salvage 32 45\nslot 1\n" + FLAGS + "list\nslot 0\n" + FLAGS + "list")
+    out = run_harness(real_bin, fold, "name Aaa\nseed S\nslot 0\n" + FLAGS + "salvage 32 45\nsave\nslot 1\n" + FLAGS + "list\nslot 0\n" + FLAGS + "list")
     check([l for l in out if l.startswith("changed")] == ["changed 0 count 0", "changed 0 count 0", "changed 0 count 1"] and len(done(out)) == 1, "the same name and seed in another save slot has its own set")
     # a new file in the same slot, with the same name and seed, starts empty (save count 0); a loaded file keeps its set
     fold = tempfile.mkdtemp()
@@ -347,9 +375,6 @@ def main():
     check(len(done(out)) == 1, "checks of a file that is still new are not reset again")
     out = run_harness(real_bin, fold, "name Aaa\nseed S\nslot 0\nsaves 4\n" + FLAGS + "list")
     check(len(done(out)) == 1, "a loaded file keeps its checks")
-    # two new files in a row, neither saved: the second does not carry the marker of the first
-    out = run_harness(real_bin, tempfile.mkdtemp(), "name Aaa\nseed S\nslot 0\nsaves 0\n" + FLAGS + "salvage 32 45\n" + FLAGS + "newgame\n" + FLAGS + "list")
-    check([l for l in out if l.startswith("changed")] == ["changed 0 count 0", "changed 0 count 1", "changed 0 count 0"] and not done(out), "a second new file in a row starts empty too")
     # the seed becomes known while the file is in play (a permalink pasted later): what was collected stays
     fold = tempfile.mkdtemp()
     out = run_harness(real_bin, fold, "name Ccc\n" + FLAGS + "salvage 32 45\nseed LateSeed\n" + FLAGS + "list")
@@ -380,11 +405,11 @@ def main():
           "watch: a changed player byte is logged, a counter byte stops after a few lines")
 
     # persistence and a fresh process
-    out = run_harness(binary, run, "flags sea 0 0 0 0 0 0 0 0\nlist\nitems 163\nreset\nlist")
+    out = run_harness(binary, run, "saves 3\nflags sea 0 0 0 0 0 0 0 0\nlist\nitems 163\nreset\nlist")
     check(out[0] == "changed 0 count 2" and {"done " + BOSS, "done " + STATUE} <= set(out[1:3]), "collected checks survive a restart")
     check(any(l.startswith("item 163") and l.endswith("sure 1") for l in out), "and so do the items learned")
     check("reset count 0" in out and not any(l.startswith("done") for l in out[out.index("reset count 0"):]), "reset forgets everything")
-    out = run_harness(binary, run, "flags sea 0 0 0 0 0 0 0 0\nlist")
+    out = run_harness(binary, run, "saves 3\nflags sea 0 0 0 0 0 0 0 0\nlist")
     check(out[0] == "changed 0 count 0" and not any(l.startswith("done") for l in out), "a reset is saved")
 
     # the debugging log

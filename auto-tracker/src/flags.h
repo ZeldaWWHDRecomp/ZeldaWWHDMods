@@ -31,9 +31,6 @@ bool read_player_region(unsigned char* out);
 bool read_player_name(unsigned char* out);
 bool read_save_slot(unsigned char* out);
 bool read_save_count(unsigned int* out);
-/* The tracker's marker in the save file's unused bytes (see flags.c): false when there is none yet. */
-bool read_save_marker(unsigned int* seq);
-void write_save_marker(unsigned int seq);
 
 /* Fills `out` from the save; false when no save file is loaded. */
 bool read_stage_flags(TrackerFlags* out);

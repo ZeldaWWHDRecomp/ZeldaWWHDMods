@@ -99,51 +99,18 @@ static void read_statues(short* sure, short* most) {
 }
 
 /* Delivery Bag (dSv mReserve, 8 slots at 0x86). Item ids 0x98 to 0x9C are the letters and the Cabana Deed. An item leaves the
- * bag once it is handed over, so every one the bag has shown is remembered (letters-<key>.bin, one bit per item, kept per save slot) and counts as held
+ * bag once it is handed over, so every one the bag has shown is remembered (collected.c: letters-<slot>.bin, kept per save slot and taken back with a load of an older save) and counts as held
  * from then on. An item never seen is not held: it is neither sure nor possible. */
 #define OFF_DELIVERY_BAG 0x86
 
 static void read_delivery_bag(Save d, short* sure, short* most) {
-    static unsigned char seen;
-    static unsigned int seen_key, seen_serial;
-    unsigned int key = collected_slot_file_key();
-    char name[24];
-    unsigned char before;
+    unsigned char bag[8], seen;
     unsigned int n;
 
-    if (key != seen_key) { /* another save slot: its own letters */
-        unsigned char b = 0;
-
-        seen_key = key;
-        seen = 0;
-        collected_file_name(name, "letters-", key);
-        if (key != 0 && wwhd_file_read(name, &b, 1) == 1) {
-            seen = b;
-        }
-    }
-    if (seen_serial != collected_new_file_serial()) { /* a new save file was started in this slot: no letters yet */
-        seen_serial = collected_new_file_serial();
-        seen = 0;
-        if (key != 0) {
-            unsigned char zero = 0;
-
-            collected_file_name(name, "letters-", key);
-            wwhd_file_write(name, &zero, 1);
-        }
-    }
-    before = seen;
     for (n = 0; n < 8; n++) {
-        unsigned int id = d[OFF_DELIVERY_BAG + n];
-
-        if (id >= 0x98 && id <= 0x9C) {
-            seen |= (unsigned char)(1u << (id - 0x98));
-        }
+        bag[n] = d[OFF_DELIVERY_BAG + n];
     }
-    if (seen != before && key != 0) {
-        collected_file_name(name, "letters-", key);
-        wwhd_file_write(name, &seen, 1);
-        autotracker_log_int("items", "delivery items seen in the bag (bit mask, saved): ", seen);
-    }
+    seen = collected_letters(bag);
     for (n = 0; n < 5; n++) {
         unsigned int idx = lg_game_item[0x98 + n];
 
