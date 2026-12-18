@@ -1,0 +1,43 @@
+{
+  "note": "Chests the dump cannot find, confirmed from the in-game [chest] log lines. gen_chest_table.py adds them to the dump. An entry may carry 'params' (low 16 bits of the chest's actor parameters) to tell apart two chests that share a flag and room.",
+  "chests": [
+    {
+      "name": "Mother & Child Isles - Inside Mother Isle",
+      "stage": "sea",
+      "flag": 28,
+      "room": 9
+    },
+    {
+      "name": "Five Star Isles - Raft Chest",
+      "stage": "sea",
+      "flag": 2,
+      "room": 49,
+      "params": 61701
+    },
+    {
+      "name": "Five Star Isles - Lookout Platform Destroy Cannons",
+      "stage": "sea",
+      "flag": 2,
+      "room": 49,
+      "params": 16648
+    },
+    {
+      "name": "Outset Island - Jabun's Cave Chest",
+      "stage": "Pjavdou",
+      "flag": 6,
+      "room": -1
+    },
+    {
+      "name": "Dragon Roost Cavern - Mini Boss",
+      "stage": "M_Dra09",
+      "flag": 17,
+      "room": -1
+    },
+    {
+      "name": "Hyrule Castle - Sword Chamber Chest",
+      "stage": "kenroom",
+      "flag": 0,
+      "room": -1
+    }
+  ]
+}

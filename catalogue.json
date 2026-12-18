@@ -492,6 +492,35 @@
       "port_versions": {
         "minimum": "0.6.2"
       }
+    },
+    {
+      "id": "auto-tracker",
+      "name": "Auto Tracker",
+      "description": "Shows which randomizer checks your items open up, in a panel in the game, and removes the ones you have done. Reads the seed's settings from its permalink.",
+      "authors": [
+        "StevGod"
+      ],
+      "version": "0.2.0",
+      "kind": "guest",
+      "licences": [
+        "MPL-2.0"
+      ],
+      "builds": [
+        "USA",
+        "EU"
+      ],
+      "requires": [],
+      "setup": [
+        {
+          "id": "build",
+          "type": "build_guest_mod",
+          "title": "Build Auto Tracker for this installation"
+        }
+      ],
+      "port_versions": {
+        "minimum": "0.5.2"
+      },
+      "experimental": true
     }
   ]
 }

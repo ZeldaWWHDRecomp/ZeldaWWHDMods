@@ -1,0 +1,201 @@
+{
+ "note": "Sunken treasures raised by a Salvage actor and the sea room they are in (room N is island N). From dump_chest_table.py --survey. The mod collects the check when the salvage in that room ends.",
+ "treasures": [
+  {
+   "name": "Forsaken Fortress Sector - Sunken Treasure",
+   "room": 1
+  },
+  {
+   "name": "Star Island - Sunken Treasure",
+   "room": 2
+  },
+  {
+   "name": "Northern Fairy Island - Sunken Treasure",
+   "room": 3
+  },
+  {
+   "name": "Gale Isle - Sunken Treasure",
+   "room": 4
+  },
+  {
+   "name": "Crescent Moon Island - Sunken Treasure",
+   "room": 5
+  },
+  {
+   "name": "Seven Star Isles - Sunken Treasure",
+   "room": 6
+  },
+  {
+   "name": "Overlook Island - Sunken Treasure",
+   "room": 7
+  },
+  {
+   "name": "Four Eye Reef - Sunken Treasure",
+   "room": 8
+  },
+  {
+   "name": "Spectacle Island - Sunken Treasure",
+   "room": 10
+  },
+  {
+   "name": "Windfall Island - Sunken Treasure",
+   "room": 11
+  },
+  {
+   "name": "Pawprint Isle - Sunken Treasure",
+   "room": 12
+  },
+  {
+   "name": "Dragon Roost Island - Sunken Treasure",
+   "room": 13
+  },
+  {
+   "name": "Flight Control Platform - Sunken Treasure",
+   "room": 14
+  },
+  {
+   "name": "Western Fairy Island - Sunken Treasure",
+   "room": 15
+  },
+  {
+   "name": "Rock Spire Isle - Sunken Treasure",
+   "room": 16
+  },
+  {
+   "name": "Tingle Island - Sunken Treasure",
+   "room": 17
+  },
+  {
+   "name": "Northern Triangle Island - Sunken Treasure",
+   "room": 18
+  },
+  {
+   "name": "Eastern Fairy Island - Sunken Treasure",
+   "room": 19
+  },
+  {
+   "name": "Fire Mountain - Sunken Treasure",
+   "room": 20
+  },
+  {
+   "name": "Star Belt Archipelago - Sunken Treasure",
+   "room": 21
+  },
+  {
+   "name": "Three Eye Reef - Sunken Treasure",
+   "room": 22
+  },
+  {
+   "name": "Greatfish Isle - Sunken Treasure",
+   "room": 23
+  },
+  {
+   "name": "Cyclops Reef - Sunken Treasure",
+   "room": 24
+  },
+  {
+   "name": "Six Eye Reef - Sunken Treasure",
+   "room": 25
+  },
+  {
+   "name": "Tower of the Gods Sector - Sunken Treasure",
+   "room": 26
+  },
+  {
+   "name": "Eastern Triangle Island - Sunken Treasure",
+   "room": 27
+  },
+  {
+   "name": "Thorned Fairy Island - Sunken Treasure",
+   "room": 28
+  },
+  {
+   "name": "Needle Rock Isle - Sunken Treasure",
+   "room": 29
+  },
+  {
+   "name": "Islet of Steel - Sunken Treasure",
+   "room": 30
+  },
+  {
+   "name": "Stone Watcher Island - Sunken Treasure",
+   "room": 31
+  },
+  {
+   "name": "Southern Triangle Island - Sunken Treasure",
+   "room": 32
+  },
+  {
+   "name": "Private Oasis - Sunken Treasure",
+   "room": 33
+  },
+  {
+   "name": "Bomb Island - Sunken Treasure",
+   "room": 34
+  },
+  {
+   "name": "Birds Peak Rock - Sunken Treasure",
+   "room": 35
+  },
+  {
+   "name": "Diamond Steppe Island - Sunken Treasure",
+   "room": 36
+  },
+  {
+   "name": "Five Eye Reef - Sunken Treasure",
+   "room": 37
+  },
+  {
+   "name": "Shark Island - Sunken Treasure",
+   "room": 38
+  },
+  {
+   "name": "Southern Fairy Island - Sunken Treasure",
+   "room": 39
+  },
+  {
+   "name": "Ice Ring Isle - Sunken Treasure",
+   "room": 40
+  },
+  {
+   "name": "Forest Haven - Sunken Treasure",
+   "room": 41
+  },
+  {
+   "name": "Cliff Plateau Isles - Sunken Treasure",
+   "room": 42
+  },
+  {
+   "name": "Horseshoe Island - Sunken Treasure",
+   "room": 43
+  },
+  {
+   "name": "Outset Island - Sunken Treasure",
+   "room": 44
+  },
+  {
+   "name": "Headstone Island - Sunken Treasure",
+   "room": 45
+  },
+  {
+   "name": "Two Eye Reef - Sunken Treasure",
+   "room": 46
+  },
+  {
+   "name": "Angular Isles - Sunken Treasure",
+   "room": 47
+  },
+  {
+   "name": "Boating Course - Sunken Treasure",
+   "room": 48
+  },
+  {
+   "name": "Five Star Isles - Sunken Treasure",
+   "room": 49
+  },
+  {
+   "name": "Mother & Child Isles - Sunken Treasure",
+   "room": 9
+  }
+ ]
+}
