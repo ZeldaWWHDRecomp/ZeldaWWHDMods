@@ -18,7 +18,7 @@ Nothing to run, no setup and no second window. Install the mod and play:
 - **It takes back what you did not save.** The mod never writes into your save. Every time the game saves (the file's
   save count goes up), the mod keeps a copy of the collected checks and of the Delivery Bag letters seen, named after that
   count (16 of them per file, in the mod's data folder). When a file is loaded, or its count goes down (an older save),
-  the copy for its count replaces them, so what you did after that save is taken off the list again, and so is a letter you
+  the copy for its count replaces them (a hook on the game's file loading tells the mod about a load of the same file), so what you did after that save is taken off the list again, and so is a letter you
   got after it. Checks the save itself shows (events, bosses, chests in the stage you are in) come back by themselves.
   A file the mod has no copy for (a save from before the mod, or older than the last 16 saves) keeps what is there. A
   **new save file** starts with no checks, even in a slot you used before (the file's save count is 0). Nothing needs
@@ -122,7 +122,7 @@ lines to add or correct it. A `[watch]` line only appears when **Log save flag c
 ## What it does not know
 
 - **Which save file is which.** Collected checks are kept per save file and seed, and the letters seen in the Delivery Bag
-  per save slot. The checks are keyed by the file's save slot, its player name and the seed name from the permalink. A new file starts empty. Loading the same save again without leaving the game does not change its save count, so what you did since the last save stays until the mod sees the file again (a restart, or an older save). If you paste or correct the permalink while a file is in
+  per save slot. The checks are keyed by the file's save slot, its player name and the seed name from the permalink. A new file starts empty. The mod also hooks the game's file loading (`dSv_info_c::card_to_memory`), so loading a file again (file select, or Continue after a game over) takes back what you did since its last save even when its save count is the same. If you paste or correct the permalink while a file is in
   play, its checks stay (they move to the new seed); **Reset collected checks** clears the current one. Settings made before
   this version (`collected.bin`) go to the first file the mod sees; delivery letters seen before are forgotten.
 - **Your seed's settings.** The best way is the seed's **permalink**: if the game provides it (port setting

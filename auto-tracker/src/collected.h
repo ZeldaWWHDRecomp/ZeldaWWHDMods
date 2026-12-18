@@ -15,6 +15,9 @@
  * found in a chest is an item the save cannot show later (the game spends keys), so the logic can use it as a known item.
  */
 
+/* The game loaded a save file (a hook on its file loading): the snapshot of its save count is brought back. */
+void collected_note_file_load(void);
+
 /* True when at least one check can be detected. */
 bool collected_ready(void);
 

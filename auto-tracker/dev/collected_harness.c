@@ -152,6 +152,7 @@ int main(int argc, char** argv) {
             collected_update();
         } else if (!strcmp(cmd, "load")) { /* the game loads a save with this save count */
             if (scanf("%u", &save_count) != 1) return 3;
+            collected_note_file_load(); /* the hook on the game's file loading */
             collected_update();
             printf("loaded count %u\n", collected_count());
         } else if (!strcmp(cmd, "bag")) { /* the Delivery Bag holds N items (ids in decimal) */

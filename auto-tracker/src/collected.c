@@ -35,6 +35,12 @@ static unsigned int collected_name_hash, collected_seed_hash;
 static unsigned char collected_done_flags[LG_LOCS];
 static bool collected_snapshot_due; /* the set has a new key: take a snapshot of it at the file's save count */
 static bool collected_restore_due; /* a file was just followed: its set is taken back to the snapshot of its save count */
+/* The game loaded a save file into memory (the file select, or Continue after a game over): even when it is the same file
+ * with the same save count, what was done since its last save is gone, so the snapshot of its count is brought back. */
+void collected_note_file_load(void) {
+    collected_restore_due = true;
+}
+
 static unsigned char letters_seen; /* Delivery Bag items the bag has shown (bit n = item 0x98 + n) */
 static unsigned int letters_key, letters_serial;
 static unsigned char collected_item_ids[LG_LOCS]; /* the item a collected chest held, when seen opening; else CT_NO_ITEM */
