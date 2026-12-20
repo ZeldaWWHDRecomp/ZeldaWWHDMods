@@ -12,7 +12,7 @@
     "elf": "mod.elf",
     "heap_size": 262144
   },
-  "author": "Daniel-M-Wilson (sea chart view); StevGod (Auto Tracker engine)",
+  "author": "Daniel-M-Wilson",
   "description": "A small Great Sea chart in the corner of the TV showing how many randomizer checks you can do on each island right now, like the web tracker. Collected checks tick off by themselves. D-pad down lists the checks where you are.",
   "options": [
     {

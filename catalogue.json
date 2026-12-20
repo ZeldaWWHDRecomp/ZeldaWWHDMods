@@ -527,8 +527,7 @@
       "name": "Sea Chart Tracker",
       "description": "A small Great Sea chart in the corner of the TV showing how many randomizer checks you can do on each island right now, like the web tracker. Collected checks tick off by themselves. D-pad down lists the checks where you are.",
       "authors": [
-        "Daniel-M-Wilson",
-        "StevGod"
+        "Daniel-M-Wilson"
       ],
       "version": "1.0.0",
       "kind": "guest",
