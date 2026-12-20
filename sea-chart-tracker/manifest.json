@@ -1,0 +1,46 @@
+{
+  "format_version": 1,
+  "id": "sea-chart-tracker",
+  "name": "Sea Chart Tracker",
+  "version": "1.0.0",
+  "game_id": "wwhd",
+  "minimum_manager_version": "1.13.0",
+  "kind": "guest",
+  "experimental": true,
+  "guest": {
+    "api_version": 1,
+    "elf": "mod.elf",
+    "heap_size": 262144
+  },
+  "author": "Daniel-M-Wilson (sea chart view); StevGod (Auto Tracker engine)",
+  "description": "A small Great Sea chart in the corner of the TV showing how many randomizer checks you can do on each island right now, like the web tracker. Collected checks tick off by themselves. D-pad down lists the checks where you are.",
+  "options": [
+    {
+      "id": "hud",
+      "type": "bool",
+      "name": "Show the sea chart",
+      "default": true,
+      "menu": true,
+      "live": true,
+      "section": "Sea Chart Tracker",
+      "description": "A small sea chart in the bottom left: the number on each square is how many checks you can do there now. D-pad down shows the checks where you are, then hides the chart, then brings it back."
+    },
+    {
+      "id": "permalink",
+      "type": "string",
+      "name": "Seed permalink",
+      "default": "",
+      "menu": true,
+      "live": true,
+      "section": "Sea Chart Tracker",
+      "description": "Paste the seed's randomizer permalink (it is in the spoiler log and the randomizer's settings) to take the seed's settings from it: which checks exist, excluded locations, open Dragon Roost Cavern, rematch bosses and swordless. Press Enter to apply. Not needed when the game provides the permalink itself. Without any permalink the tracker assumes the randomizer's default settings."
+    }
+  ],
+  "setup": [
+    {
+      "id": "build",
+      "type": "build_guest_mod",
+      "title": "Build Sea Chart Tracker for this installation"
+    }
+  ]
+}
