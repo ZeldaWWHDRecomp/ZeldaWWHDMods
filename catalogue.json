@@ -535,7 +535,8 @@
         "MPL-2.0"
       ],
       "builds": [
-        "USA"
+        "USA",
+        "EU"
       ],
       "requires": [],
       "setup": [

@@ -56,8 +56,8 @@ Don't replace the files in the mod folder while the mod is on: the game refuses 
 ## Limits
 
 - **Entrance randomizer:** not followed. The logic assumes the vanilla world.
-- **Tested on** Linux (SteamOS) with the USA game, at 30 and 60 fps and with save states. The
-  catalogue lists it for the USA game only until the European game has been tried.
+- **Tested on** Linux (SteamOS) with the USA and European games, at 30 and 60 fps and with save
+  states. The Japanese game hasn't been tried.
 - **Event checks:** some of the story-event rules were confirmed on the European game. Two of them
   (Salvage Corp gift, Maggie's free item) did not fire on the USA game and are fixed here. If a check you
   have clearly done doesn't tick off, please open an issue saying which one.
