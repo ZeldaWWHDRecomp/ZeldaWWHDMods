@@ -81,8 +81,8 @@ static u32 ship;
 #define COMPASS_ROOM 96.0f        /* height kept free for the game's compass and clock (bottom left, at sea) */
 static unsigned int here_region = 0xFFFFFFFFu;
 static int busy;                  /* a cutscene, talk or stage change: draw nothing */
-static unsigned long long show_rev;
-static int opt_show = 1;
+static unsigned long long view_rev = ~0ull, dpad_rev = ~0ull;
+static int opt_dpad = 1;
 
 static int str_eq(const char* a, const char* b) {
     while (*a && *a == *b) { a++; b++; }
@@ -441,24 +441,40 @@ static void draw_here(u32 list) {
 }
 
 static void draw(u32 list) {
-    unsigned long long r = wwhd_config_changed("hud");
-    if (r != show_rev) { show_rev = r; opt_show = wwhd_config_bool("hud", 1); }
     text_next = 0;
-    if (!opt_show || busy || view == VIEW_HIDDEN || !checks_loaded()) return;
+    if (busy || view == VIEW_HIDDEN || !checks_loaded()) return;
     init_names();
     refresh_counts();
     if (view == VIEW_CHART) draw_chart(list);
     else draw_here(list);
 }
 
-/* D-pad down: chart -> here (each page) -> hidden -> chart. */
+/* The View menu option picks the view directly (works on touch controls and when an item
+   sits on D-pad down). Changing it in the menu applies at once. */
+static void read_options(void) {
+    unsigned long long r = wwhd_config_changed("view");
+    if (r != view_rev) {
+        char v[24];
+        view_rev = r;
+        v[0] = 0;
+        wwhd_config_string("view", v, sizeof v);
+        if (v[0] == 'H') view = VIEW_HIDDEN;
+        else if (v[0] == 'C' && v[1] == 'h' && v[2] == 'e') { view = VIEW_HERE; here_page = 0; }
+        else view = VIEW_CHART;
+    }
+    r = wwhd_config_changed("dpad");
+    if (r != dpad_rev) { dpad_rev = r; opt_dpad = wwhd_config_bool("dpad", 1); }
+}
+
+/* D-pad down (optional shortcut): chart -> here (each page) -> hidden -> chart. */
 static void poll_input(void) {
     wwhd_input_state in;
     unsigned int pressed;
+    read_options();
     wwhd_input_read(&in);
     pressed = in.buttons & ~last_buttons;
     last_buttons = in.buttons;
-    if (!(pressed & DPAD_DOWN) || busy) return;
+    if (!opt_dpad || !(pressed & DPAD_DOWN) || busy) return;
     if (view == VIEW_CHART) { view = VIEW_HERE; here_page = 0; }
     else if (view == VIEW_HERE) {
         if (here_page + 1 < here_pages()) here_page++;

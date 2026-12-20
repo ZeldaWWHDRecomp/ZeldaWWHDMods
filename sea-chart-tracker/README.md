@@ -21,7 +21,7 @@ compass and clock, so they stay visible; indoors and in dungeons it drops into t
 
 ## Controls
 
-**D-pad down** (unused by the game while you play) flips the view:
+**Settings → Mods → Sea Chart Tracker → View** picks what's shown:
 
 1. the chart;
 2. the checks where you are: the island you're at, or the dungeon you're in. Houses and caves count with
@@ -30,7 +30,12 @@ compass and clock, so they stay visible; indoors and in dungeons it drops into t
    press, page by page;
 3. hidden.
 
-Nothing changes on its own. **Settings → Mods → Sea Chart Tracker → Show the sea chart** turns it off.
+**D-pad down** is a shortcut that steps through the same three views. If you put an item on D-pad down
+or play with touch controls (where D-pad down is hidden), turn off **D-pad down switches views** and use
+**View** instead. Nothing changes on its own.
+
+**Use this or Auto Tracker, not both.** They share the same engine, so with both on you get two trackers
+and two displays.
 
 ## Checks tick off by themselves
 
@@ -51,8 +56,8 @@ Don't replace the files in the mod folder while the mod is on: the game refuses 
 ## Limits
 
 - **Entrance randomizer:** not followed. The logic assumes the vanilla world.
-- **Tested on** Linux (SteamOS) with the USA game. The European and Japanese games should work, but
-  haven't been tried with this view.
+- **Tested on** Linux (SteamOS) with the USA game, at 30 and 60 fps and with save states. The
+  catalogue lists it for the USA game only until the European game has been tried.
 - **Event checks:** some of the story-event rules were confirmed on the European game. Two of them
   (Salvage Corp gift, Maggie's free item) did not fire on the USA game and are fixed here. If a check you
   have clearly done doesn't tick off, please open an issue saying which one.
