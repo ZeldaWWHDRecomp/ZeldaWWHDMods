@@ -1,0 +1,61 @@
+{
+  "format_version": 1,
+  "id": "sea-chart-tracker",
+  "name": "Sea Chart Tracker",
+  "version": "1.1.0",
+  "game_id": "wwhd",
+  "minimum_manager_version": "1.13.0",
+  "kind": "guest",
+  "experimental": true,
+  "guest": {
+    "api_version": 1,
+    "elf": "mod.elf",
+    "heap_size": 262144
+  },
+  "author": "Daniel-M-Wilson",
+  "description": "A small Great Sea chart in the corner of the TV showing how many randomizer checks you can do on each island right now, like the web tracker. Collected checks tick off by themselves. D-pad down lists the checks where you are.",
+  "options": [
+    {
+      "id": "view",
+      "type": "enum",
+      "name": "View",
+      "choices": [
+        "Chart",
+        "Checks here",
+        "Hidden"
+      ],
+      "default": "Chart",
+      "menu": true,
+      "live": true,
+      "section": "Sea Chart Tracker",
+      "description": "Chart: a small sea chart in the bottom left; the number on each square is how many checks you can do there now. Checks here: the checks on the island or in the dungeon you are in. Hidden: nothing on screen."
+    },
+    {
+      "id": "dpad",
+      "type": "bool",
+      "name": "D-pad down switches views",
+      "default": true,
+      "menu": true,
+      "live": true,
+      "section": "Sea Chart Tracker",
+      "description": "Press D-pad down to go from the chart to the checks here, then hidden, then back. Turn this off if you put an item on D-pad down or play with touch controls; use View above instead."
+    },
+    {
+      "id": "permalink",
+      "type": "string",
+      "name": "Seed permalink",
+      "default": "",
+      "menu": true,
+      "live": true,
+      "section": "Sea Chart Tracker",
+      "description": "Paste the seed's randomizer permalink (it is in the spoiler log and the randomizer's settings) to take the seed's settings from it: which checks exist, excluded locations, open Dragon Roost Cavern, rematch bosses and swordless. Press Enter to apply. Not needed when the game provides the permalink itself. Without any permalink the tracker assumes the randomizer's default settings."
+    }
+  ],
+  "setup": [
+    {
+      "id": "build",
+      "type": "build_guest_mod",
+      "title": "Build Sea Chart Tracker for this installation"
+    }
+  ]
+}

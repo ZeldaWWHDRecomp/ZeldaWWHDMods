@@ -521,6 +521,35 @@
         "minimum": "0.5.2"
       },
       "experimental": true
+    },
+    {
+      "id": "sea-chart-tracker",
+      "name": "Sea Chart Tracker",
+      "description": "A small Great Sea chart in the corner of the TV showing how many randomizer checks you can do on each island right now, like the web tracker. Collected checks tick off by themselves. The View option, or D-pad down, lists the checks where you are.",
+      "authors": [
+        "Daniel-M-Wilson"
+      ],
+      "version": "1.1.0",
+      "kind": "guest",
+      "licences": [
+        "MPL-2.0"
+      ],
+      "builds": [
+        "USA",
+        "EU"
+      ],
+      "requires": [],
+      "setup": [
+        {
+          "id": "build",
+          "type": "build_guest_mod",
+          "title": "Build Sea Chart Tracker for this installation"
+        }
+      ],
+      "port_versions": {
+        "minimum": "0.6.2"
+      },
+      "experimental": true
     }
   ]
 }
