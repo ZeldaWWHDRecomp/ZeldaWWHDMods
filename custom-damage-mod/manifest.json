@@ -7,6 +7,14 @@
   "version": "1.0.0",
   "author": "CrowDite",
   "description": "This mod increases enemy attack movement and speed by 2x, whilst doubling their health and their damage to create a harder challenge for players",
+  "licences": [
+    "MPL-2.0"
+  ],
+  "builds": [
+    "USA",
+    "EU"
+  ],
+  "requires": [],
   "kind": "guest",
   "guest": {
     "api_version": 1,
@@ -19,5 +27,8 @@
       "type": "build_guest_mod",
       "title": "Build Veteran Mode for this installation"
     }
-  ]
+  ],
+  "port_versions": {
+    "minimum": "0.5.2"
+  }
 }
