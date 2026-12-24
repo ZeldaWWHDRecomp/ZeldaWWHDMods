@@ -1,4 +1,4 @@
-1. 
+
 # Veteran Mode 
 
 Increases enemy combat difficulty in *The Legend of Zelda: The Wind Waker HD* by scaling enemy speed, enemy HP, and incoming damage to Link.
