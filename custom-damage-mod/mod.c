@@ -8,11 +8,49 @@
 #define IS_HERO_MODE           1
 #define ENEMY_SPEED_MULTIPLIER 2.0f
 #define ACTOR_GROUP_ENEMY      2
+#define MAX_TRACKED_ACTORS     128
 
 static s16 s_prev_life       = -1;
 static int s_in_enemy_update = 0;
 static f32 s_saved_rate      = 1.0f;
 static int s_rate_modified   = 0;
+
+static fopAc_ac_c* s_scaled_actors[MAX_TRACKED_ACTORS];
+static int s_scaled_count = 0;
+
+static int is_actor_scaled(fopAc_ac_c* actor) {
+    for (int i = 0; i < s_scaled_count; i++) {
+        if (s_scaled_actors[i] == actor) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static void mark_actor_scaled(fopAc_ac_c* actor) {
+    for (int i = 0; i < s_scaled_count; i++) {
+        if (s_scaled_actors[i] == 0) {
+            s_scaled_actors[i] = actor;
+            return;
+        }
+    }
+    if (s_scaled_count < MAX_TRACKED_ACTORS) {
+        s_scaled_actors[s_scaled_count++] = actor;
+    } else {
+        static int s_ring_idx = 0;
+        s_scaled_actors[s_ring_idx] = actor;
+        s_ring_idx = (s_ring_idx + 1) % MAX_TRACKED_ACTORS;
+    }
+}
+
+static void unmark_actor_scaled(fopAc_ac_c* actor) {
+    for (int i = 0; i < s_scaled_count; i++) {
+        if (s_scaled_actors[i] == actor) {
+            s_scaled_actors[i] = 0;
+            return;
+        }
+    }
+}
 
 /* 1. Speed up enemy & boss skeletal animations to 2.0x during their execute step */
 WWHD_HOOK(WWHD_ADDR_J3DFrameCtrl_ct_l, J3DFrameCtrl_update_pre, (J3DFrameCtrl* self)) {
@@ -30,14 +68,19 @@ WWHD_HOOK_RETURN(WWHD_ADDR_J3DFrameCtrl_ct_l, J3DFrameCtrl_update_post, (J3DFram
     }
 }
 
-/* 2. Double enemy & boss HP (0.5x damage dealt) + flag enemy tick for 2.0x animation speed */
+/* 2. Double enemy & boss HP (0.5x damage dealt) ONCE per spawn + flag enemy tick */
 WWHD_HOOK(WWHD_ADDR_fopAc_Execute, fopAc_Execute_pre, (fopAc_ac_c* actor)) {
     if (actor != 0 && actor->group == ACTOR_GROUP_ENEMY) {
-        /* Doubles initial HP on spawn AND catches mid-fight boss phase HP resets */
-        if (actor->max_health > 0 && actor->health == actor->max_health && actor->max_health <= 63) {
-            s8 doubled = (s8)(actor->max_health * 2);
-            actor->max_health = doubled;
-            actor->health = doubled;
+        if (actor->health <= 0) {
+            unmark_actor_scaled(actor);
+        } else if (actor->max_health > 1 && actor->health == actor->max_health && !is_actor_scaled(actor)) {
+            int doubled = (int)actor->max_health * 2;
+            if (doubled > 127) {
+                doubled = 127;
+            }
+            actor->max_health = (s8)doubled;
+            actor->health = (s8)doubled;
+            mark_actor_scaled(actor);
         }
         s_in_enemy_update++;
     }
