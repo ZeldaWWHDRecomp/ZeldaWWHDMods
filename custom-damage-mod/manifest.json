@@ -1,20 +1,12 @@
 {
   "format_version": 1,
   "game_id": "wwhd",
-  "minimum_manager_version": "1.13.0",
-  "id": "custom-damage-mod",
+  "minimum_manager_version": "1.5.0",
+  "id": "veteran-mode",
   "name": "Veteran Mode",
-  "version": "1.0.0",
-  "author": "CrowDite",
-  "description": "This mod increases enemy attack movement and speed by 2x, whilst doubling their health and their damage to create a harder challenge for players",
-  "licences": [
-    "MPL-2.0"
-  ],
-  "builds": [
-    "USA",
-    "EU"
-  ],
-  "requires": [],
+  "version": "1.0.2",
+  "author": "Crowdite",
+  "description": "This mod increases enemy and boss attack speed by 2x and their movement speed by 1.5x, whilst increasing their health by 2.5x and damage to Link to 3x, to create a harder challenge for players (NOTE) THIS VERSION ONLY WORKS IF PLAYING ON HERO MODE. Bosses are untested at the moment, will test soon, 60fps and 30fps tested",
   "kind": "guest",
   "guest": {
     "api_version": 1,
@@ -27,8 +19,6 @@
       "type": "build_guest_mod",
       "title": "Build Veteran Mode for this installation"
     }
-  ],
-  "port_versions": {
-    "minimum": "0.5.2"
-  }
+  ]
 }
+
