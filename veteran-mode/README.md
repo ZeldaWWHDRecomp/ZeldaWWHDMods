@@ -13,7 +13,7 @@ Works in Normal and Hero Mode.
 - Melee, dive and leap attacks follow Link until he dodges. ReDeads, Floormasters, Wizzrobes, Seahats, Octorok rocks and bosses keep their own aim. Pauses between attacks are shorter.
 - About 1 in 4 attacks shows a red "!" and can't be blocked or parried, only dodged.
 - About 1 in 5 of the others is a feint: held back for a moment. Bosses do this too.
-- A defeated enemy may leave a Keese (20%), a Fire Keese (15%), or a Darknut (5%). These Poes turn solid when you swing at them.
+- A defeated enemy may leave a Keese (20%), a Fire Keese (15%), or a Darknut (5%).
 - Bosses keep their normal speed, and some keep their normal health because the game uses it to pick phases.
 - The Bokoblin's jump kick keeps its normal speed, but follows Link in the air.
 
