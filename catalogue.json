@@ -521,15 +521,47 @@
         "minimum": "0.5.2"
       },
       "experimental": true
-    },   {
-      "id": "custom-damage-mod",
-      "name": "Veteran Mode",
-      "author": "CrowDite",
-      "version": "1.0.0",
+    },
+    {
+      "id": "sea-chart-tracker",
+      "name": "Sea Chart Tracker",
+      "description": "A small Great Sea chart in the corner of the TV showing how many randomizer checks you can do on each island right now, like the web tracker. Collected checks tick off by themselves. The View option, or D-pad down, lists the checks where you are.",
+      "authors": [
+        "Daniel-M-Wilson"
+      ],
+      "version": "1.1.0",
       "kind": "guest",
-      "description": "This mod increases enemy attack movement and speed by 2x, whilst doubling their health and their damage to create a harder challenge for players",
       "licences": [
         "MPL-2.0"
+      ],
+      "builds": [
+        "USA",
+        "EU"
+      ],
+      "requires": [],
+      "setup": [
+        {
+          "id": "build",
+          "type": "build_guest_mod",
+          "title": "Build Sea Chart Tracker for this installation"
+        }
+      ],
+      "port_versions": {
+        "minimum": "0.6.2"
+      },
+      "experimental": true
+    },
+    {
+      "id": "veteran-mode",
+      "name": "Veteran Mode",
+      "description": "Souls-style combat, in Normal and Hero Mode. Enemies have 2.5x health, attack faster and follow you, and some attacks can only be dodged. Link takes 2x damage (3x in Hero Mode) and has stamina that grows with his hearts. A phantom ambushes you every 5 minutes. Boss fights are not fully tested yet.",
+      "authors": [
+        "Crowdite"
+      ],
+      "version": "1.19.2",
+      "kind": "guest",
+      "licences": [
+        "MIT"
       ],
       "builds": [
         "USA",
@@ -545,8 +577,8 @@
       ],
       "port_versions": {
         "minimum": "0.5.2"
-      }
+      },
+      "experimental": true
     }
-
   ]
 }

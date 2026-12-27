@@ -1,0 +1,484 @@
+{
+  "note": "Checks that are collected when story event bits are set, taken from the [watch] lines of the in-game log (all confirmed in the game). Every selector listed must be set (byte in the high byte, mask in the low byte, as wwhd_save_event_test takes them). gen_chest_table.py adds them to src/chest_table.h.",
+  "events": [
+    {
+      "name": "Windfall Island - Cafe Postman Delivery",
+      "selectors": [
+        "0x6A02"
+      ]
+    },
+    {
+      "name": "Windfall Island - Pompie & Vera Secret Meeting Photo",
+      "selectors": [
+        "0x6904"
+      ]
+    },
+    {
+      "name": "Great Sea - Cyclos",
+      "selectors": [
+        "0x3D01",
+        "0x2710"
+      ]
+    },
+    {
+      "name": "Great Sea - Salvage Corp Gift",
+      "selectors": [
+        "0x6980"
+      ],
+      "note": "USA randomized game: 0x1410 is never set, 0x6980 is."
+    },
+    {
+      "name": "Tower of the Gods - Stone Tablet",
+      "selectors": [
+        "0x2510"
+      ],
+      "note": "Seen in stage Siren as the tablet was read; no second bit was logged."
+    },
+    {
+      "name": "Tingle Island - Ankle All Statues Reward",
+      "selectors": [
+        "0x1240",
+        "0x1D08"
+      ],
+      "note": "Seen together with 0x1D01, 0x1D02 and 0x1D04 when all five statues were handed over; two selectors are the most an entry can hold."
+    },
+    {
+      "name": "Windfall Island - Tott Teach Rhythm",
+      "selectors": [
+        "0x0B08",
+        "0x0C40"
+      ]
+    },
+    {
+      "name": "Dragon Roost Island - Wind Shrine",
+      "selectors": [
+        "0x2708"
+      ]
+    },
+    {
+      "name": "Dragon Roost Island - Baito Mail Game",
+      "selectors": [
+        "0x2702"
+      ]
+    },
+    {
+      "name": "Windfall Island - Kreeb Light the Lighthouse",
+      "selectors": [
+        "0x1B20"
+      ]
+    },
+    {
+      "name": "Windfall Island - Linda and Anton",
+      "selectors": [
+        "0x2280"
+      ]
+    },
+    {
+      "name": "Outset Island - Orca Give 10 Knight's Crests",
+      "selectors": [
+        "0x0B20"
+      ]
+    },
+    {
+      "name": "Dragon Roost Island - Hoskit Give 20 Golden Feathers",
+      "selectors": [
+        "0x2180"
+      ]
+    },
+    {
+      "name": "Windfall Island - Auction 40 Rupee",
+      "selectors": [
+        "0x0F01"
+      ]
+    },
+    {
+      "name": "Windfall Island - Auction 5 Rupee",
+      "selectors": [
+        "0x1080"
+      ]
+    },
+    {
+      "name": "Windfall Island - Auction 60 Rupee",
+      "selectors": [
+        "0x1040"
+      ]
+    },
+    {
+      "name": "Windfall Island - Auction 80 Rupee",
+      "selectors": [
+        "0x1020"
+      ]
+    },
+    {
+      "name": "Windfall Island - Ivan Catch Killer Bees",
+      "selectors": [
+        "0x1340"
+      ]
+    },
+    {
+      "name": "Windfall Island - Mrs. Marie Catch Killer Bees",
+      "selectors": [
+        "0x1F80"
+      ]
+    },
+    {
+      "name": "Windfall Island - Mrs. Marie 21 Joy Pendant",
+      "selectors": [
+        "0x1C08"
+      ]
+    },
+    {
+      "name": "Windfall Island - Mrs. Marie 40 Joy Pendant",
+      "selectors": [
+        "0x1C04"
+      ]
+    },
+    {
+      "name": "Mailbox - Letter from Hoskit's Girlfriend",
+      "selectors": [
+        "0xAE03"
+      ]
+    },
+    {
+      "name": "Mailbox - Letter from Baito's Mother",
+      "selectors": [
+        "0xAC03"
+      ]
+    },
+    {
+      "name": "Mailbox - Letter from Baito",
+      "selectors": [
+        "0x7C03"
+      ]
+    },
+    {
+      "name": "Mailbox - Letter from Komali's Father",
+      "selectors": [
+        "0xB503"
+      ]
+    },
+    {
+      "name": "Mailbox - Letter Advertising Bombs",
+      "selectors": [
+        "0x7D03"
+      ],
+      "note": "confirmed in game: 0x7D01 set when claimed"
+    },
+    {
+      "name": "Mailbox - Letter Advertising Rock Spire Shop Ship",
+      "selectors": [
+        "0x7A03"
+      ]
+    },
+    {
+      "name": "Mailbox - Beedle's Silver Membership Reward",
+      "selectors": [
+        "0xB003"
+      ]
+    },
+    {
+      "name": "Mailbox - Beedle's Gold Membership Reward",
+      "selectors": [
+        "0xAF03"
+      ]
+    },
+    {
+      "name": "Mailbox - Letter from Orca",
+      "selectors": [
+        "0x7B03"
+      ]
+    },
+    {
+      "name": "Mailbox - Letter from Grandma",
+      "selectors": [
+        "0x9D03"
+      ]
+    },
+    {
+      "name": "Mailbox - Letter from Aryll",
+      "selectors": [
+        "0x8B03"
+      ]
+    },
+    {
+      "name": "Mailbox - Letter from Tingle",
+      "selectors": [
+        "0xB203"
+      ]
+    },
+    {
+      "name": "Great Sea - Beedle Shop 20 Rupee Item",
+      "selectors": [
+        "0x6902"
+      ],
+      "note": "seen in the game's log when buying the 20 rupee item (stage Obshop)"
+    },
+    {
+      "name": "Outset Island - Orca Hit 500 Times",
+      "selectors": [
+        "0x0F10"
+      ]
+    },
+    {
+      "name": "Windfall Island - Tingle Second Gift",
+      "selectors": [
+        "0x0B80"
+      ],
+      "note": "seen in the log when Tingle gave the second gift (Maggie's Letter; byte 0x86 0xFF->0x9A, byte 0x92 bit 0x40); the HD decompilation shows 0x0B80 is Tingle's rescue (d_a_npc_tc.cpp statusDemoRescue), which is when both gifts are given"
+    },
+    {
+      "name": "Windfall Island - Tingle First Gift",
+      "selectors": [
+        "0x0B80"
+      ],
+      "note": "no flag of its own was seen (the first gift only raised the rupee byte by 20); marked collected when the second gift is, which cannot happen first; the HD decompilation shows 0x0B80 is Tingle's rescue (d_a_npc_tc.cpp statusDemoRescue), which is when both gifts are given"
+    },
+    {
+      "name": "Windfall Island - Maggie Free Item",
+      "selectors": [
+        "0x6A01"
+      ],
+      "note": "seen in the log when Maggie gave her free item (stage Orichh); 0x1501 is also set at her house but is shared with her father's check, so it is not used USA randomized game: 0x6A08 is never set."
+    },
+    {
+      "name": "Windfall Island - Maggie's Father Give 20 Skull Necklaces",
+      "selectors": [
+        "0xC510",
+        "0x1420"
+      ],
+      "note": "seen in the log when giving the 20 skull necklaces (necklace count byte 0x9C dropped by 20); 0x1420 is set after the necklaces are taken; 0xC504 and 0x1501 (shared with Maggie's own check) not used"
+    },
+    {
+      "name": "Two Eye Reef - Big Octo Great Fairy",
+      "selectors": [
+        "0x3180"
+      ],
+      "note": "confirmed by the HD decompilation: d_a_bigelf.cpp l_eventFlags[6] = 0x3180 is the Big Octo fairy's flag (seen in the game log as well)"
+    },
+    {
+      "name": "Windfall Island - Dampa Pig Minigame",
+      "selectors": [
+        "0x2620"
+      ],
+      "note": "the reward was Treasure Chart 46; 0x2620 was set at the end of the log just before the chart appeared (byte 0xD7 bit 0x80); the log also showed 0x2440, 0x2640 (probably the minigame starting) and a flickering 0x2680"
+    },
+    {
+      "name": "Northern Fairy Island - Great Fairy",
+      "selectors": [
+        "0x3020"
+      ],
+      "note": "seen in the game log (stage Fairy01)"
+    },
+    {
+      "name": "Eastern Fairy Island - Great Fairy",
+      "selectors": [
+        "0x3008"
+      ],
+      "note": "seen in the game log (stage Fairy02)"
+    },
+    {
+      "name": "Western Fairy Island - Great Fairy",
+      "selectors": [
+        "0x3002"
+      ],
+      "note": "seen in the game log (stage Fairy03)"
+    },
+    {
+      "name": "Southern Fairy Island - Great Fairy",
+      "selectors": [
+        "0x3004"
+      ],
+      "note": "seen in the game log (stage Fairy06)"
+    },
+    {
+      "name": "Outset Island - Great Fairy",
+      "selectors": [
+        "0x3010"
+      ],
+      "note": "the HD decompilation has six fairy bits (d_a_bigelf.cpp l_eventFlags) and the other four are seen"
+    },
+    {
+      "name": "Thorned Fairy Island - Great Fairy",
+      "selectors": [
+        "0x3001"
+      ],
+      "note": "the HD decompilation has six fairy bits (d_a_bigelf.cpp l_eventFlags) and the other four are seen"
+    },
+    {
+      "name": "Rock Spire Isle - Beedle 900 Rupee Item",
+      "selectors": [
+        "0x2008"
+      ],
+      "note": "seen in the game log (stage Obshop) when buying the 900 rupee item; the shop sets it for the slot whatever the randomizer puts in it"
+    },
+    {
+      "name": "Rock Spire Isle - Beedle 500 Rupee Item",
+      "selectors": [
+        "0x2020"
+      ],
+      "note": "like the 900 rupee item: d_a_npc_bs1_msg.cpp sets 0x2020 for the bottle slot"
+    },
+    {
+      "name": "Rock Spire Isle - Beedle 950 Rupee Item",
+      "selectors": [
+        "0x2010"
+      ],
+      "note": "like the 900 rupee item: d_a_npc_bs1_msg.cpp sets 0x2010 for the heart piece slot"
+    },
+    {
+      "name": "Windfall Island - Zunari Exotic Flower",
+      "selectors": [
+        "0x6940"
+      ],
+      "note": "seen in the game log (stage sea) when handing over the Exotic Flower, the step that gives the Magic Armor; a single bit"
+    },
+    {
+      "name": "Windfall Island - Kane Decorate Shop Guru",
+      "selectors": [
+        "0x2410"
+      ],
+      "note": "seen in the game log (stage sea); Kane's four decorations each set one bit in byte 36"
+    },
+    {
+      "name": "Windfall Island - Kane Decorate Postman Statue",
+      "selectors": [
+        "0x2408"
+      ],
+      "note": "seen in the game log (stage sea)"
+    },
+    {
+      "name": "Windfall Island - Kane Decorate Six Flags",
+      "selectors": [
+        "0x2404"
+      ],
+      "note": "seen in the game log (stage sea)"
+    },
+    {
+      "name": "Windfall Island - Kane Decorate Six Idols",
+      "selectors": [
+        "0x2402"
+      ],
+      "note": "seen in the game log (stage sea)"
+    },
+    {
+      "name": "Windfall Island - Sam Decorate Island",
+      "selectors": [
+        "0x1B10"
+      ],
+      "note": "seen in the game log (stage sea); the HD decompilation sets it in d_a_npc_people_msg.cpp"
+    },
+    {
+      "name": "Windfall Island - Kamo Full Moon Picture",
+      "selectors": [
+        "0x6910"
+      ],
+      "note": "seen in the game log (stage sea); a single bit"
+    },
+    {
+      "name": "Windfall Island - Battle Squid First Prize",
+      "selectors": [
+        "0xFE01"
+      ],
+      "note": "the win counter is a 3-bit register at 0xFE07 (d_a_npc_kg1_dialogue.cpp): 1 = first prize (0xFE01 set), 2 = second prize (0xFE01 cleared, 0xFE02 set). Seen in the game log. 0xFE01 only shows between the first and second prize, so the tracker has to see it once; the mark is kept afterwards"
+    },
+    {
+      "name": "Windfall Island - Battle Squid Second Prize",
+      "selectors": [
+        "0xFE02"
+      ],
+      "note": "win counter value 2 (0xFE02 set, 0xFE01 cleared), seen in the game log; also set at value 3"
+    },
+    {
+      "name": "Windfall Island - Battle Squid Under 20 Prize",
+      "selectors": [
+        "0xFF01"
+      ],
+      "note": "first high-score reward: register 0xFF07 in d_a_npc_kg1_dialogue.cpp (value 1 gives item 0xF1); 0xFF01 was set in the game log when the first and the under-20 reward came together"
+    },
+    {
+      "name": "Windfall Island - Auction 100 Rupee",
+      "selectors": [
+        "0x1002"
+      ],
+      "note": "seen in the game log (stage Orichh) with 0x1408 and 0x6B01; 0x1002 is in the same byte as the other auction items' bits (0x1080, 0x1040, 0x1020). 0x1408 is set by the HD decompilation in the auction dialogue when you agree to bid (d_a_npc_auction.cpp, message 0x27DF), so it is not used. 0x6B01 is unexplained"
+    },
+    {
+      "name": "Spectacle Island - Barrel Shooting First Prize",
+      "selectors": [
+        "0x2508",
+        "0xB701"
+      ]
+    },
+    {
+      "name": "Spectacle Island - Barrel Shooting Second Prize",
+      "selectors": [
+        "0xB702"
+      ]
+    },
+    {
+      "name": "Flight Control Platform - First Prize",
+      "selectors": [
+        "0x2B40"
+      ]
+    },
+    {
+      "name": "Windfall Island - Potion Shop 15 Blue Chu",
+      "selectors": [
+        "0x0D02"
+      ]
+    },
+    {
+      "name": "Windfall Island - Potion Shop 15 Green Chu",
+      "selectors": [
+        "0x0D04"
+      ]
+    },
+    {
+      "name": "Needle Rock Isle - Golden Gunboat",
+      "selectors": [
+        "0x3E80"
+      ],
+      "note": "The other gunboat on the isle (salvage kind 2, chart 1) set no event bit and is not a check."
+    },
+    {
+      "name": "Windfall Island - Mila Catch Thief",
+      "selectors": [
+        "0x0E08"
+      ],
+      "note": "0x6A04 in the same log is the Dragon Tingle Statue the seed placed here, so it depends on the seed and is not used."
+    },
+    {
+      "name": "Windfall Island - Mrs. Marie 1 Joy Pendant",
+      "selectors": [
+        "0xC001"
+      ]
+    },
+    {
+      "name": "Windfall Island - Minenco Miss Windfall Picture",
+      "selectors": [
+        "0x6908"
+      ],
+      "note": "Seen with 0x1D10 and 0x2504; 0x6908 is the photo reward bit, like Pompie & Vera's 0x6904."
+    },
+    {
+      "name": "Windfall Island - Lenzo Become Assistant",
+      "selectors": [
+        "0x6920"
+      ],
+      "note": "Set after the last picture and the reward, in the same 0x69xx family as the other photo rewards. 0xC401-0xC404 are Lenzo's progress counter and are not used."
+    },
+    {
+      "name": "Great Sea - Goron Trading Reward",
+      "selectors": [
+        "0x3E04"
+      ]
+    },
+    {
+      "name": "Great Sea - Withered Trees",
+      "selectors": [
+        "0x2E20"
+      ],
+      "note": "the log also set 0x0102, 0x9A04, 0x9E04 and 0x9B02; 0x2E20 is the reward bit."
+    }
+  ]
+}
