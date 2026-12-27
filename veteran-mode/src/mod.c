@@ -89,7 +89,6 @@
 
 /* What may appear where an enemy dies, in percent. Never from bosses, Keese or Poes */
 #define DARKNUT_CHANCE     5       /* one, of any of the three kinds */
-#define POE_CHANCE         10      /* one */
 #define FIRE_KEESE_CHANCE  15      /* one */
 #define KEESE_CHANCE       20      /* one */
 #define KEESE_LIMIT        6       /* no more appear with this many about */
@@ -111,7 +110,7 @@
 #define AMBUSH_REST        150.0f  /* how close he comes between spins */
 #define AMBUSH_CLIMB       45.0f   /* units a frame up or down after Link */
 #define AMBUSH_SWORD       70.0f   /* how high on Link the sword hits */
-#define BIG_LIMIT          2       /* same, for Poes and for Darknuts */
+#define BIG_LIMIT          2       /* same, for Darknuts */
 
 #define ACTOR_GROUP_ENEMY  2
 #define MAX_TRACKED_ACTORS 128
@@ -491,8 +490,6 @@ static void note_threat(fopAc_ac_c* actor) {
 static unsigned long long s_crowd_step = 0;
 static int s_keese_now = 0;
 static int s_keese = 0;
-static int s_poes_now = 0;
-static int s_poes = 0;
 static int s_knights_now = 0;
 static int s_knights = 0;
 static f32 s_boss_near = 0.0f; /* seconds since a boss was last seen, counting down */
@@ -502,14 +499,11 @@ static void note_crowd(fopAc_ac_c* actor) {
         s_crowd_step = wwhd_logic_step();
         s_keese = s_keese_now;
         s_keese_now = 0;
-        s_poes = s_poes_now;
-        s_poes_now = 0;
         s_knights = s_knights_now;
         s_knights_now = 0;
     }
     int name = actor_name(actor);
     s_keese_now += name == 0xD7;
-    s_poes_now += name == 0xD4;
     s_knights_now += name == 0xBF;
     if (is_boss(actor) && !is_copy(actor)) {
         s_boss_near = 2.0f;
@@ -1622,42 +1616,7 @@ WWHD_HOOK_RETURN(WWHD_ADDR_daBPW_Execute, jalhalla_post, (void* p)) {
         boss_timer(p, BK_FIELD(p, s16, 0x562) == 0x29, 0x56A, 20, 12);
     }
 }
-static u32 s_ghosts[4]; /* the Poes this mod brought, by process number */
-static int s_ghost_next = 0;
-WWHD_GAME_FUNC(0x0244A4A8, void, game_drop_lantern, (void* poe));
-
-/* A Poe can't be touched until light falls on it, and most of the game has no light to
-   use. So one this mod brought turns solid when Link swings at it, just as if it had been
-   lit: solid for 12 seconds, then a ghost again */
-static void ghost_touch(void* p) {
-    u32 id = BK_FIELD(p, u32, 0x04);
-    if (id == 0 || id == 0xFFFFFFFFu ||
-        (id != s_ghosts[0] && id != s_ghosts[1] && id != s_ghosts[2] && id != s_ghosts[3])) {
-        return;
-    }
-    s16 mode = S16(p, 0x484);
-    if (s_link == 0 || U8(p, 0x45A) != 0 || S16(p, 0x482) != 0 || mode == 27 || mode == 28 ||
-        S16(p, 0x462) == -1 || S16(p, 0x49E) != 0 || ((fopAc_ac_c*)p)->health <= 0) {
-        return; /* solid already, attacking, or still appearing */
-    }
-    s32 proc = BK_FIELD(s_link, s32, 0x65F0);
-    f32 dy = ((fopAc_ac_c*)p)->current.pos.y - s_link->current.pos.y;
-    if (proc < 0x41 || proc > 0x5E || dy > 300.0f || dy < -200.0f || !link_within(p, 260.0f)) {
-        return;
-    }
-    game_drop_lantern(p);
-    S16(p, 0x4B6) = 255;                 /* fully visible */
-    S16(p, 0x4AA) = 0;
-    U8(p, 0x45A) = 1;                    /* solid */
-    BK_FIELD(p, u32, 0x7D8) |= 2;        /* and can be hit, */
-    BK_FIELD(p, u32, 0x76C) = 0xFF3DFEFF; /* by anything */
-    S16(p, 0x484) = 100;
-}
-
 WWHD_HOOK_RETURN(WWHD_ADDR_pw_execute, poe_post, (void* p)) {
-    if (p != 0) {
-        ghost_touch(p);
-    }
     if (p == 0 || (s_jalhalla_step != 0 && wwhd_logic_step() - s_jalhalla_step + 2 < 30)) return;
     int attack = S16(p, 0x482) == 1;
     if (homing(p, attack && S16(p, 0x484) == 34)) S16(p, 0x4A8) = angle_to_link(p);
@@ -1754,17 +1713,6 @@ WWHD_HOOK(WWHD_ADDR_fopAcM_createDisappear, defeated, (fopAc_ac_c* actor)) {
         return;
     }
     roll -= DARKNUT_CHANCE;
-    if (roll < POE_CHANCE) {
-        if (s_poes < BIG_LIMIT && has_sword()) {
-            /* No path, usual sight, lantern color 0-5 */
-            s_ghosts[s_ghost_next] = spawn(actor, 0xD4, 0xFFFF0000u | (u32)(roll_100() % 6) << 9, 0, 0.0f, 40.0f, 0);
-            s_ghost_next = (s_ghost_next + 1) % 4;
-            s_poes++;
-            s_poes_now++;
-        }
-        return;
-    }
-    roll -= POE_CHANCE;
     if (roll >= FIRE_KEESE_CHANCE + KEESE_CHANCE) {
         return;
     }
