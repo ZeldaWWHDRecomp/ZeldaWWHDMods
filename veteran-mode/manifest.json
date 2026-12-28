@@ -1,0 +1,50 @@
+{
+  "format_version": 1,
+  "game_id": "wwhd",
+  "minimum_manager_version": "1.5.0",
+  "id": "veteran-mode",
+  "name": "Veteran Mode",
+  "version": "1.19.2",
+  "author": "Crowdite",
+  "description": "Souls-style combat, in Normal and Hero Mode. Enemies have 2.5x health, attack faster and follow you, and some attacks can only be dodged. Link takes 2x damage (3x in Hero Mode) and has stamina that grows with his hearts. A phantom ambushes you every 5 minutes. Boss fights are not fully tested yet.",
+  "experimental": true,
+  "kind": "guest",
+  "guest": {
+    "api_version": 1,
+    "elf": "mod.elf",
+    "heap_size": 262144
+  },
+  "setup": [
+    {
+      "id": "build",
+      "type": "build_guest_mod",
+      "title": "Build Veteran Mode for this installation"
+    }
+  ],
+  "options": [
+    {
+      "id": "idle_time",
+      "type": "number",
+      "name": "Enemy idle time (seconds)",
+      "default": 0.5,
+      "min": 0.1,
+      "max": 1.5
+    },
+    {
+      "id": "stamina_all_hearts",
+      "type": "number",
+      "name": "Stamina with all 20 hearts (you start with 100)",
+      "default": 200,
+      "min": 100,
+      "max": 300
+    },
+    {
+      "id": "phantom_damage",
+      "type": "number",
+      "name": "Phantom ambush damage (hearts per hit)",
+      "default": 1,
+      "min": 0.5,
+      "max": 4
+    }
+  ]
+}
